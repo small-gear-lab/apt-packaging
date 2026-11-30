@@ -6,7 +6,7 @@ not a general-purpose tool.
 
 | Where | What |
 |---|---|
-| `docs/` | how the repository works, and one build note per package family (`kitty-build.md`, `curl-build.md`, `rustls-build.md`, `openssl4-build.md`, `mozc-build.md`, `neovim-build.md`, `neovide-patched.md`, `aria2-build.md`, `photocraft-build.md`) |
+| `docs/` | how the repository works, and one build note per package family (`kitty-build.md`, `curl-build.md`, `rustls-build.md`, `openssl4-build.md`, `mozc-build.md`, `neovim-build.md`, `neovide-patched.md`, `aria2-build.md`, `photocraft-build.md`, `mutter-input-method.md`) |
 | `packaging/` | one directory per package: `build.sh` and the `debian/` tree it builds from |
 | `pubkeys/` | the public key that signs the repository |
 | `repos/small-gear-lab/conf/` | reprepro's configuration (the generated `db/`, `dists/` and `pool/` are not kept) |
@@ -35,6 +35,9 @@ Packages built here:
   nvim-treesitter needs 0.26.1 or later to build parsers. `resolute-testing` also has a `neovide` built from source
   with a patch series (see `docs/neovide-patched.md`)
 - `aria2` 1.37.0 with SOCKS5 proxy support (Ubuntu's packaging plus one patch)
+- `mutter` 50.1 (Ubuntu's packaging plus one patch): input-method-v2 and virtual-keyboard-v1 for fcitx5's Wayland
+  frontend in GNOME Shell, off until an experimental feature is turned on (`docs/mutter-input-method.md`). In
+  `resolute-testing`
 - `libssl4`: only the OpenSSL 4 runtime libraries, which Ubuntu 26.04 does not have (needed by the mainline kernel headers)
 - `clang`, `llvm`, `lld`, `lldb` and the other unversioned LLVM names: `llvm-defaults` meta packages that follow LLVM 24
   (apt.llvm.org's still point at 23). In `resolute-testing`

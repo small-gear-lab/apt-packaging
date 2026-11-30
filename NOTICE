@@ -18,6 +18,13 @@ packaging/curl/debian/ and packaging/kitty/debian/
     kitty  - upstream: Kovid Goyal, GPL-3+; debian/: James McCoy and Maytham Alsudany, with Ubuntu's changes.
   The kitty patches 0016 to 0019 written here change kitty's own source and follow kitty's license (GPL-3).
 
+packaging/mutter/patches/
+  The patch written here changes mutter's own source (it adds src/wayland/meta-wayland-input-method.c and the
+  changes that go with it) and follows mutter's license, GPL-2.0-or-later; the files it adds carry that notice.
+  The two protocol description files it adds (input-method-unstable-v2.xml, virtual-keyboard-unstable-v1.xml)
+  keep the license notices they have in them (MIT-style). The rest of packaging/mutter (build.sh, tests, docs)
+  is under the license of the repository.
+
 packaging/neovim/debian/
   Debian and Ubuntu's packaging of neovim (James McCoy, Apache-2.0 for debian/*), adapted here: the test suite and
   the tree-sitter-*-src build dependencies are dropped, and debian/rules builds the tree-sitter grammars that
@@ -51,6 +58,7 @@ Software that the recipes download and build, under its own license and not incl
 
   curl           https://curl.se/                         curl license
   kitty          https://github.com/kovidgoyal/kitty     GPL-3
+  mutter         https://gitlab.gnome.org/GNOME/mutter    GPL-2.0-or-later
   rustls-ffi     https://github.com/rustls/rustls-ffi     Apache-2.0 OR ISC OR MIT
   rustls-ffi-quic  https://github.com/small-gear-lab/rustls-ffi-quic
                  rustls-ffi with a QUIC API; Apache-2.0 OR ISC OR MIT, as rustls-ffi
