@@ -1,3 +1,16 @@
+openssl (4.1.1-1ubuntu1~smallgearlab1) resolute; urgency=medium
+
+  * Upstream 4.1.1 on top of the local 4.1.0 packaging (Ubuntu has no 4.1 yet).
+    The tarball is OpenSSL's release, signature and GitHub digest verified.
+    libssl4 only, as before.
+  * fips/crypto-Fallback-to-default-provider-when-FIPS-provider.patch: refreshed
+    for 4.1.1, whose provider_activate_fallbacks() reuses a fallback provider
+    that was loaded explicitly. That path now follows the same rules as the
+    rest of the patch: an active "fips" keeps "default" from being loaded, and
+    a "fips" that fails to activate falls back to "default" with a warning.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Wed, 02 Dec 2026 09:43:14 +0900
+
 openssl (4.1.0-1ubuntu1~smallgearlab1) resolute; urgency=medium
 
   * Upstream 4.1.0 on top of the local 4.0.3 packaging, because Ubuntu has no

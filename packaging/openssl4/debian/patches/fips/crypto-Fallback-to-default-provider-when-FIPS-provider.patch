@@ -12,10 +12,10 @@ Forwarded: not-needed
 ---
  crypto/fips_mode.c           | 39 ++++++++++++++++++++++++++++++++++++++-
  crypto/fips_mode.h           |  1 +
- crypto/provider_core.c       | 25 +++++++++++++++++++++++++
+ crypto/provider_core.c       | 43 +++++++++++++++++++++++++++++++++++++++++++
  crypto/provider_predefined.c |  2 +-
  test/fips_auto_enable_test.c |  6 +++---
- 5 files changed, 68 insertions(+), 5 deletions(-)
+ 5 files changed, 86 insertions(+), 5 deletions(-)
 
 --- a/crypto/fips_mode.c
 +++ b/crypto/fips_mode.c
@@ -96,7 +96,7 @@ Forwarded: not-needed
  #endif
 --- a/crypto/provider_core.c
 +++ b/crypto/provider_core.c
-@@ -19,6 +19,7 @@
+@@ -20,6 +20,7 @@
  #include "crypto/decoder.h" /* ossl_decoder_store_cache_flush */
  #include "crypto/encoder.h" /* ossl_encoder_store_cache_flush */
  #include "crypto/store.h" /* ossl_store_loader_store_cache_flush */
@@ -104,17 +104,17 @@ Forwarded: not-needed
  #endif
  #include "crypto/evp.h" /* evp_method_store_cache_flush */
  #include "crypto/rand.h"
-@@ -1444,6 +1445,9 @@
+@@ -1449,6 +1450,9 @@
      int activated_fallback_count = 0;
      int ret = 0;
      const OSSL_PROVIDER_INFO *p;
 +#ifndef FIPS_MODULE
 +    int fips_is_active = 0;
 +#endif
- 
-     if (!CRYPTO_THREAD_read_lock(store->lock))
-         return 0;
-@@ -1470,6 +1474,11 @@
+     OSSL_PROVIDER tmpl = {
+         0,
+     };
+@@ -1479,6 +1483,11 @@
          if (!p->is_fallback)
              continue;
  
@@ -123,10 +123,37 @@ Forwarded: not-needed
 +            strcmp(p->name, "default") == 0)
 +          continue;
 +#endif
-         for (i = 0; i < store->numprovinfo; info++, i++) {
-             if (strcmp(info->name, p->name) != 0)
-                 continue;
-@@ -1497,6 +1506,18 @@
+         /*
+          * Reuse an explicitly loaded fallback and take the activation
+          * reference normally owned by automatic fallback loading.
+@@ -1501,9 +1510,25 @@
+                 goto err;
+             activate_count = provider_activate(prov, 0, 0);
+             CRYPTO_THREAD_unlock(prov->flag_lock);
+-            if (activate_count < 0)
++            if (activate_count < 0) {
++#ifndef FIPS_MODULE
++                if (strcmp(p->name, "fips") == 0 &&
++                    ossl_fips_mode() != FIPS_MODE_DISABLED) {
++                  fprintf(stderr, "Failed to activate \"fips\" provider.\n");
++                  fprintf(stderr, "Falling back to \"default\" provider.\n");
++                  fprintf(stderr, "Library will not be in FIPS mode.\n");
++                  ossl_set_fips(FIPS_MODE_DISABLED);
++                  evp_default_properties_enable_fips_int(store->libctx, 0, 0);
++                  continue;
++                }
++#endif
+                 goto err;
++            }
+             activated_fallback_count++;
++#ifndef FIPS_MODULE
++            if (strcmp(p->name, "fips") == 0)
++              fips_is_active = 1;
++#endif
+             continue;
+         }
+ 
+@@ -1534,6 +1559,18 @@
           */
          if (provider_activate(prov, 0, 0) < 0) {
              ossl_provider_free(prov);
@@ -145,7 +172,7 @@ Forwarded: not-needed
              goto err;
          }
          prov->store = store;
-@@ -1505,6 +1526,10 @@
+@@ -1542,6 +1579,10 @@
              goto err;
          }
          activated_fallback_count++;
@@ -156,7 +183,7 @@ Forwarded: not-needed
      }
  
      if (activated_fallback_count > 0) {
-@@ -1513,10 +1538,12 @@
+@@ -1550,10 +1591,12 @@
      }
  err:
      CRYPTO_THREAD_unlock(store->lock);

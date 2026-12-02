@@ -5,7 +5,7 @@ Only the runtime libraries of OpenSSL 4 (`libssl.so.4`, `libcrypto.so.4`), as th
 
 | Package | Version | Suite |
 |---|---|---|
-| `libssl4` | `4.1.0-1ubuntu1~smallgearlab1` | `resolute` |
+| `libssl4` | `4.1.1-1ubuntu1~smallgearlab1` | `resolute` |
 
 ## Why
 
@@ -71,6 +71,25 @@ Ubuntu had no 4.1, so our 4.0.3 `debian/` was put on the upstream 4.1.0 tarball.
   `str.index` that does not match raises, and a script that goes on after it builds with the old file.)
 - `lintian` is clean (the changelog lines must stay under 80 characters). After the build, `sign-file` of the
   installed headers (7.3.6) signed a test module with the new `libcrypto.so.4`.
+
+### 4.1.0 to 4.1.1 (2026-12-02)
+
+Ubuntu had no 4.1.1 either, so the tarball is OpenSSL's release (`build.sh fetch 4.1.1`). One patch needed work:
+
+- `fips/crypto-Fallback-to-default-provider-when-FIPS-provider.patch`: two hunks of `provider_core.c` failed.
+  4.1.1 added a branch to `provider_activate_fallbacks()` that reuses a fallback provider which was loaded explicitly
+  (`retain_fallbacks`); it takes the activation reference and `continue`s. The patch was refreshed against it, and the
+  branch follows the patch's rules too: an active `fips` keeps `default` from being loaded (`fips_is_active`), and a
+  `fips` that fails to activate falls back to `default` with the warning. Ubuntu's own 4.0.3 patch does not have
+  this part (nothing there to copy); the rest of the patch is the same lines as Ubuntu's.
+- The build runs with `nocheck` (it is `no-fips`), so the tests were run on a copy of the tree with the patches
+  applied (`dpkg-source --before-build`, then `make -C build_shared test TESTS=...`): `test_auto_fips_mode` (5 of 7,
+  the two that need the FIPS module are not run; `-fips -badfips` is the fallback path), `test_provider_fallback`,
+  `test_provider`, `test_internal_provider`, `test_provfetch`, `test_prov_config`, `test_provider_status` and
+  `test_defltfips` all passed. Not tested: the new branch with a working FIPS module, since none is built here.
+  Do not run `make test` in the work tree itself: after the build its patches are unapplied while the objects are
+  not, so make would rebuild without them.
+- `libssl4.symbols` needed no change.
 
 `upstream-watch` follows the `openssl-4.1` branch's `CHANGES.md`. When 4.2 comes, change the branch name and the pattern.
 
