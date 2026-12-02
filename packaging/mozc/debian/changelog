@@ -1,3 +1,10 @@
+mozc (3.35.6354.2+dfsg-2.2build1.1~smallgearlab2) resolute; urgency=medium
+
+  * debian/patches/0003-publish-composition-mode.patch: fcitx5-mozc writes the composition mode of the focused
+    input context to $XDG_RUNTIME_DIR/fcitx5-mozc-mode, so a program can tell whether typing `ka` gives か.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Wed, 02 Dec 2026 09:30:32 +0900
+
 mozc (3.35.6354.2+dfsg-2.2build1.1~smallgearlab1) resolute; urgency=medium
 
   * Rebuild of phoepsilonix/mozc-deb (Mozc 3.35.6354, Bazel build with the
