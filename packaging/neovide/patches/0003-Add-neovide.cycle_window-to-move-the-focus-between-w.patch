@@ -1,7 +1,8 @@
-From 19963f6059101729a3269bb3a2ade1fe19087fec Mon Sep 17 00:00:00 2001
+From 11254c63f5b1cdadc88a2fea90909a7a7bdec67e Mon Sep 17 00:00:00 2001
 From: small-gear-lab <289302950+marie-222@users.noreply.github.com>
 Date: Tue, 10 Nov 2026 14:33:55 +0900
-Subject: [PATCH] Add neovide.cycle_window to move the focus between windows
+Subject: [PATCH 03/12] Add neovide.cycle_window to move the focus between
+ windows
 
 A notification that focuses the next or previous window in creation
 order, so an editor can switch windows without the window manager.
@@ -12,7 +13,7 @@ order, so an editor can switch windows without the window manager.
  3 files changed, 39 insertions(+)
 
 diff --git a/src/bridge/handler.rs b/src/bridge/handler.rs
-index 16b0712..fe0063f 100644
+index e9e56d9..2e644d3 100644
 --- a/src/bridge/handler.rs
 +++ b/src/bridge/handler.rs
 @@ -369,6 +369,14 @@ impl Handler for NeovimHandler {
@@ -44,7 +45,7 @@ index 44acd37..afea97d 100644
      TouchpadPressure {
          col: i64,
 diff --git a/src/window/wrapper/mod.rs b/src/window/wrapper/mod.rs
-index cb24232..236d237 100644
+index b06b37b..116d8d7 100644
 --- a/src/window/wrapper/mod.rs
 +++ b/src/window/wrapper/mod.rs
 @@ -492,6 +492,9 @@ impl WinitWindowWrapper {
@@ -57,7 +58,7 @@ index cb24232..236d237 100644
              WindowCommand::FocusWindow => {
                  if let Some(route) = &self.routes.get(&target_window_id) {
                      let window = &route.window.winit_window;
-@@ -2120,6 +2123,32 @@ impl WinitWindowWrapper {
+@@ -2130,6 +2133,32 @@ impl WinitWindowWrapper {
          }
      }
  

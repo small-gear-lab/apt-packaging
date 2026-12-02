@@ -1,7 +1,7 @@
-From 3efbee12ae8c572ed492ed41372ec99754e4e5c7 Mon Sep 17 00:00:00 2001
+From 198111d9c5bf2719bb1347974c1cdbda6b28e34e Mon Sep 17 00:00:00 2001
 From: small-gear-lab <289302950+marie-222@users.noreply.github.com>
 Date: Tue, 10 Nov 2026 18:12:49 +0900
-Subject: [PATCH] Show animated GIFs and SVG images
+Subject: [PATCH 10/12] Show animated GIFs and SVG images
 
 GIFs keep all their frames (up to 512 MB) with their delays; the frame to
 draw follows the time, and the renderer reports that it is animating so the
@@ -14,7 +14,7 @@ SVG files are rasterized with resvg (longer side 4096 px, system fonts).
  3 files changed, 149 insertions(+), 27 deletions(-)
 
 diff --git a/Cargo.toml b/Cargo.toml
-index 3c5c51d..cc08b10 100644
+index ed26921..56f1e5e 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -58,6 +58,7 @@ glamour = { version = "0.18.0", features = ["serde"] }
@@ -293,10 +293,10 @@ index 9981e17..f5471d9 100644
          }
          canvas.restore();
 diff --git a/src/renderer/mod.rs b/src/renderer/mod.rs
-index f48f3dc..ccd765d 100644
+index bf4cbbd..4e4a406 100644
 --- a/src/renderer/mod.rs
 +++ b/src/renderer/mod.rs
-@@ -544,6 +544,8 @@ impl Renderer {
+@@ -550,6 +550,8 @@ impl Renderer {
          let progress_bar_settings = self.settings.get::<ProgressBarSettings>();
          self.progress_bar.animate(&progress_bar_settings, dt);
          animating |= self.progress_bar.is_active();

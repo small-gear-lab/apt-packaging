@@ -1,8 +1,8 @@
-From 43a641b5c776a2fec298dbdea57fd11daef8912c Mon Sep 17 00:00:00 2001
+From 696b6383f68ca68f12d823a2c4a5867b6974009a Mon Sep 17 00:00:00 2001
 From: small-gear-lab <289302950+marie-222@users.noreply.github.com>
 Date: Tue, 10 Nov 2026 14:56:40 +0900
-Subject: [PATCH] Add neovide.focus_route and g:neovide_route_id to focus a
- chosen window
+Subject: [PATCH 05/12] Add neovide.focus_route and g:neovide_route_id to focus
+ a chosen window
 
 Each Neovim gets its window's number as g:neovide_route_id, and
 neovide.focus_route takes such a number, so an editor can list its windows
@@ -15,7 +15,7 @@ and move to the one the user picks.
  4 files changed, 30 insertions(+), 1 deletion(-)
 
 diff --git a/src/bridge/handler.rs b/src/bridge/handler.rs
-index 8ccc34b..f87ad35 100644
+index 0bd00e5..cb924be 100644
 --- a/src/bridge/handler.rs
 +++ b/src/bridge/handler.rs
 @@ -385,6 +385,11 @@ impl Handler for NeovimHandler {
@@ -66,7 +66,7 @@ index afea97d..e467aec 100644
          static NEXT_ROUTE_ID: AtomicU64 = AtomicU64::new(1);
          Self(NEXT_ROUTE_ID.fetch_add(1, Ordering::Relaxed))
 diff --git a/src/window/wrapper/mod.rs b/src/window/wrapper/mod.rs
-index 236d237..7bbc7f0 100644
+index 116d8d7..78163ee 100644
 --- a/src/window/wrapper/mod.rs
 +++ b/src/window/wrapper/mod.rs
 @@ -495,6 +495,9 @@ impl WinitWindowWrapper {
@@ -79,7 +79,7 @@ index 236d237..7bbc7f0 100644
              WindowCommand::FocusWindow => {
                  if let Some(route) = &self.routes.get(&target_window_id) {
                      let window = &route.window.winit_window;
-@@ -2137,7 +2140,22 @@ impl WinitWindowWrapper {
+@@ -2147,7 +2150,22 @@ impl WinitWindowWrapper {
              return;
          };
          let next = if direction < 0 { (index + count - 1) % count } else { (index + 1) % count };

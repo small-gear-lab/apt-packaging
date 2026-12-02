@@ -15,7 +15,7 @@ Once a testing version is installed, `ButAutomaticUpgrades` lets `apt upgrade` f
 
 ## What the patches do
 
-`packaging/neovide/patches/` (written against 0.17.2, and adjusted to build on 0.17.4; applied in order):
+`packaging/neovide/patches/` (written against 0.17.2, adjusted to build on 0.17.4 and refreshed for 0.17.6; applied in order):
 
 | Patch | Change |
 |---|---|
@@ -52,3 +52,11 @@ to through `[patch.crates-io]`:
   build is silently unpatched (no focus change on Wayland), so the script now stops when it cannot add it. A patched build
   shows `Compiling winit v0.30.13 (<path>/winit-0.30.13)` in the cargo log. Patch 0009 uses `background` (renamed from
   `default_background`).
+- 0.17.6: the series no longer applied as it was (`src/cmd_line.rs`, patch 0001). Do not fix it with `git apply` and
+  `--reject`: put the old series on the old tag as commits (`git am --3way patches/*.patch` on 0.17.4), then
+  `git rebase --onto 0.17.6 0.17.4` and `git format-patch`. Only 0001 conflicted, because upstream added a
+  macOS-only function right above `argv_chdir`; it stays macOS-only, and `argv_chdir` keeps `#[cfg(unix)]`.
+  The other 11 patches merged by themselves, and all 12 have the same added and removed lines as before (only
+  context and line numbers changed). winit is still 0.30.13, so its patch is unchanged. The build has no warnings.
+  A build is patched when the cargo log has `Compiling winit v0.30.13 (<path>/winit-0.30.13)` and the binary contains
+  `open_window`, `focus_route`, `image_clear` and `route_id` (the official release has none of them).

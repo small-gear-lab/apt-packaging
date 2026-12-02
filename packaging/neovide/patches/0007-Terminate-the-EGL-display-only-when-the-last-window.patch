@@ -1,7 +1,7 @@
-From 14294b9d199fa2a05e9d1c78b4214cd751df489a Mon Sep 17 00:00:00 2001
+From 60283e23914c747b1c3c8aba47da7a5934b3cf61 Mon Sep 17 00:00:00 2001
 From: small-gear-lab <289302950+marie-222@users.noreply.github.com>
 Date: Tue, 10 Nov 2026 15:57:44 +0900
-Subject: [PATCH] Terminate the EGL display only when the last window's
+Subject: [PATCH 07/12] Terminate the EGL display only when the last window's
  renderer is dropped
 
 The EGL display is shared by all the windows. Closing one of several windows

@@ -1,7 +1,7 @@
-From 7e5f1f57332c9dceb81fc2727e62269fe36ce8b9 Mon Sep 17 00:00:00 2001
+From 532c07d53e0cd2129f1e6e364c8a006b510d4e61 Mon Sep 17 00:00:00 2001
 From: small-gear-lab <289302950+marie-222@users.noreply.github.com>
 Date: Tue, 10 Nov 2026 18:20:27 +0900
-Subject: [PATCH] Remove the unused code of the Linux port
+Subject: [PATCH 11/12] Remove the unused code of the Linux port
 
 The launch config of a route is read only by the macOS code that opens a new
 window like the focused one, and require_active_handler only by the macOS
@@ -108,7 +108,7 @@ index 4bc03ec..95da672 100644
      pub fn activate_and_focus_window(&self, window_id: WindowId) -> bool {
          let Some(route) = self.routes.get(&window_id) else {
 diff --git a/src/window/wrapper/mod.rs b/src/window/wrapper/mod.rs
-index 1318e1c..7bebdce 100644
+index b8ab584..bdb928c 100644
 --- a/src/window/wrapper/mod.rs
 +++ b/src/window/wrapper/mod.rs
 @@ -199,7 +199,7 @@ pub struct Route {
@@ -120,7 +120,7 @@ index 1318e1c..7bebdce 100644
      launch_config: platform::RouteLaunchConfig,
  }
  
-@@ -1254,7 +1254,7 @@ impl WinitWindowWrapper {
+@@ -1267,7 +1267,7 @@ impl WinitWindowWrapper {
          // Capture per-route launch config before args is consumed into OpenMode.
          // For the initial window (args is None, uses OpenMode::Startup), pull from
          // CmdLineSettings so "New Window" can clone the initial invocation's config.
@@ -129,7 +129,7 @@ index 1318e1c..7bebdce 100644
          let route_launch_config =
              self.route_launch_config_for_window_creation(args.as_ref(), creating_initial_window);
  
-@@ -1475,7 +1475,7 @@ impl WinitWindowWrapper {
+@@ -1489,7 +1489,7 @@ impl WinitWindowWrapper {
              cwd: route_cwd,
              pending_initial_window_size,
              state,

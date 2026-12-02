@@ -1,7 +1,7 @@
-From c887b7a84a355227cbaff84c4ef80f7b1c33ea72 Mon Sep 17 00:00:00 2001
+From 5a076114984d5acd666b7787d49fcf1b74af6bb4 Mon Sep 17 00:00:00 2001
 From: small-gear-lab <289302950+marie-222@users.noreply.github.com>
 Date: Tue, 10 Nov 2026 14:19:58 +0900
-Subject: [PATCH 2/2] Make the OpenGL context current before drawing each
+Subject: [PATCH 02/12] Make the OpenGL context current before drawing each
  window
 
 The context was made current only when the window was created, so with

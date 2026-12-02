@@ -1,7 +1,8 @@
-From c6de1840c8569cdb5225063857bb830885257ca0 Mon Sep 17 00:00:00 2001
+From b151571bca329027d7d13c01a63a3d98984dd8b3 Mon Sep 17 00:00:00 2001
 From: small-gear-lab <289302950+marie-222@users.noreply.github.com>
 Date: Tue, 10 Nov 2026 14:19:58 +0900
-Subject: [PATCH 1/2] Enable the handoff and multi-window file opening on Linux
+Subject: [PATCH 01/12] Enable the handoff and multi-window file opening on
+ Linux
 
 --reuse-instance, --new-window and --chdir were macOS-only. Build the
 handoff listener, the OpenFiles event and the new-window path on all unix
@@ -136,10 +137,10 @@ index 25aba69..c087646 100644
      if handler.mark_ui_command_started() {
          return;
 diff --git a/src/cmd_line.rs b/src/cmd_line.rs
-index a8b5b15..87a293e 100644
+index 9906928..30f7329 100644
 --- a/src/cmd_line.rs
 +++ b/src/cmd_line.rs
-@@ -4,14 +4,14 @@ use std::process::ExitStatus;
+@@ -6,14 +6,14 @@ use std::process::ExitStatus;
  use anyhow::Context;
  use anyhow::Result;
  use clap::ArgAction;
@@ -156,7 +157,7 @@ index a8b5b15..87a293e 100644
  use clap::parser::ValueSource;
  use winit::window::CursorIcon;
  
-@@ -64,12 +64,12 @@ pub struct CmdLineSettings {
+@@ -66,12 +66,12 @@ pub struct CmdLineSettings {
      pub server: Option<String>,
  
      /// Open files in an existing Neovide app instance if one is already running
@@ -171,8 +172,8 @@ index a8b5b15..87a293e 100644
      #[arg(long = "new-window", requires = "reuse_instance", action = ArgAction::SetTrue, default_value = "0", value_parser = FalseyValueParser::new())]
      pub new_window: bool,
  
-@@ -369,7 +369,7 @@ pub fn handle_command_line_arguments(args: Vec<String>, settings: &Settings) ->
-     Ok(())
+@@ -408,7 +408,7 @@ fn parse_system_switcher_glass_style(value: &str) -> Result<Option<String>, Infa
+     Ok(matches!(value, "regular" | "clear").then(|| value.to_owned()))
  }
  
 -#[cfg(target_os = "macos")]
@@ -413,7 +414,7 @@ index 886f7de..4bc03ec 100644
 +    }
 +}
 diff --git a/src/window/wrapper/mod.rs b/src/window/wrapper/mod.rs
-index a5c8508..cb24232 100644
+index 5aa6499..b06b37b 100644
 --- a/src/window/wrapper/mod.rs
 +++ b/src/window/wrapper/mod.rs
 @@ -199,7 +199,7 @@ pub struct Route {
@@ -425,7 +426,7 @@ index a5c8508..cb24232 100644
      launch_config: platform::RouteLaunchConfig,
  }
  
-@@ -1238,7 +1238,7 @@ impl WinitWindowWrapper {
+@@ -1251,7 +1251,7 @@ impl WinitWindowWrapper {
          // Capture per-route launch config before args is consumed into OpenMode.
          // For the initial window (args is None, uses OpenMode::Startup), pull from
          // CmdLineSettings so "New Window" can clone the initial invocation's config.
@@ -434,7 +435,7 @@ index a5c8508..cb24232 100644
          let route_launch_config =
              self.route_launch_config_for_window_creation(args.as_ref(), creating_initial_window);
  
-@@ -1459,7 +1459,7 @@ impl WinitWindowWrapper {
+@@ -1473,7 +1473,7 @@ impl WinitWindowWrapper {
              cwd: route_cwd,
              pending_initial_window_size,
              state,

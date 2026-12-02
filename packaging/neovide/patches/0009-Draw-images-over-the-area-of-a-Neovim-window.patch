@@ -1,7 +1,7 @@
-From a75010ce97eeb5a252d3a58eb1d4f2edc8b47559 Mon Sep 17 00:00:00 2001
+From 0d99108f9020815d3e1f944971c57cfad2b82418 Mon Sep 17 00:00:00 2001
 From: small-gear-lab <289302950+marie-222@users.noreply.github.com>
 Date: Tue, 10 Nov 2026 18:02:51 +0900
-Subject: [PATCH] Draw images over the area of a Neovim window
+Subject: [PATCH 09/12] Draw images over the area of a Neovim window
 
 neovide.image_set takes the handle of a Neovim window and a map of options
 (path, path2, mode, zoom, actual, x, y, opacity, split, gain, background);
@@ -23,7 +23,7 @@ Each rendered window remembers the handle of its Neovim window.
  create mode 100644 src/renderer/image_overlay.rs
 
 diff --git a/Cargo.toml b/Cargo.toml
-index 25ccc9a..3c5c51d 100644
+index 07126ae..ed26921 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -57,7 +57,7 @@ gl = "0.14.0"
@@ -36,7 +36,7 @@ index 25ccc9a..3c5c51d 100644
  itertools = "0.14.0"
  log = "0.4.22"
 diff --git a/src/bridge/handler.rs b/src/bridge/handler.rs
-index c275fbb..ae12a76 100644
+index 452e4f9..179d333 100644
 --- a/src/bridge/handler.rs
 +++ b/src/bridge/handler.rs
 @@ -395,6 +395,18 @@ impl Handler for NeovimHandler {
@@ -406,7 +406,7 @@ index 0000000..9981e17
 +    }
 +}
 diff --git a/src/renderer/mod.rs b/src/renderer/mod.rs
-index 725e868..f48f3dc 100644
+index 02a03f0..bf4cbbd 100644
 --- a/src/renderer/mod.rs
 +++ b/src/renderer/mod.rs
 @@ -6,6 +6,7 @@ pub mod grid_renderer;
@@ -426,7 +426,7 @@ index 725e868..f48f3dc 100644
      /// committed with this route grids, including before its OS window exists.
      #[cfg(target_os = "macos")]
      pub scrollbar_snapshot: Option<ScrollbarSnapshot>,
-@@ -253,6 +256,7 @@ impl Renderer {
+@@ -255,6 +258,7 @@ impl Renderer {
  
          Renderer {
              rendered_windows,
@@ -434,7 +434,7 @@ index 725e868..f48f3dc 100644
              #[cfg(target_os = "macos")]
              scrollbar_snapshot: None,
              cursor_renderer,
-@@ -378,23 +382,30 @@ impl Renderer {
+@@ -384,23 +388,30 @@ impl Renderer {
          };
  
          let max_root_x = max_window_max_x(&root_windows, grid_scale);
@@ -523,7 +523,7 @@ index e467aec..db22124 100644
      CycleWindow(i32),
      /// Focus the window whose route has this id (the value of g:neovide_route_id in its Neovim).
 diff --git a/src/window/wrapper/mod.rs b/src/window/wrapper/mod.rs
-index 7bbc7f0..1318e1c 100644
+index 78163ee..b8ab584 100644
 --- a/src/window/wrapper/mod.rs
 +++ b/src/window/wrapper/mod.rs
 @@ -492,6 +492,16 @@ impl WinitWindowWrapper {

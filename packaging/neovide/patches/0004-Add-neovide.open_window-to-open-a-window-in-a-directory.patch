@@ -1,7 +1,7 @@
-From 818a265ed5b0325104ecb89efe86a15f77d42499 Mon Sep 17 00:00:00 2001
+From 901fbf0ecfb2e982529d9f01db0a0e36901ffedd Mon Sep 17 00:00:00 2001
 From: small-gear-lab <289302950+marie-222@users.noreply.github.com>
 Date: Tue, 10 Nov 2026 14:53:10 +0900
-Subject: [PATCH] Add neovide.open_window to open a window in a directory
+Subject: [PATCH 04/12] Add neovide.open_window to open a window in a directory
 
 A notification that opens a new window (its own Neovim) with the given
 working directory, so an editor can restore several workspaces at start.
@@ -10,7 +10,7 @@ working directory, so an editor can restore several workspaces at start.
  1 file changed, 16 insertions(+)
 
 diff --git a/src/bridge/handler.rs b/src/bridge/handler.rs
-index fe0063f..8ccc34b 100644
+index 2e644d3..0bd00e5 100644
 --- a/src/bridge/handler.rs
 +++ b/src/bridge/handler.rs
 @@ -369,6 +369,22 @@ impl Handler for NeovimHandler {

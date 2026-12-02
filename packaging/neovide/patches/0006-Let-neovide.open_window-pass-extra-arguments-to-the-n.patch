@@ -1,7 +1,7 @@
-From 58f4a81a5ede548e1a2113c4ece4228dc87ae646 Mon Sep 17 00:00:00 2001
+From e9fda11b71c302b0a2f00ba129656313fdbde62f Mon Sep 17 00:00:00 2001
 From: small-gear-lab <289302950+marie-222@users.noreply.github.com>
 Date: Tue, 10 Nov 2026 15:37:21 +0900
-Subject: [PATCH] Let neovide.open_window pass extra arguments to the new
+Subject: [PATCH 06/12] Let neovide.open_window pass extra arguments to the new
  Neovim
 
 An optional second argument is a list of arguments for the new Neovim
@@ -12,7 +12,7 @@ given state.
  1 file changed, 12 insertions(+), 2 deletions(-)
 
 diff --git a/src/bridge/handler.rs b/src/bridge/handler.rs
-index f87ad35..c275fbb 100644
+index cb924be..452e4f9 100644
 --- a/src/bridge/handler.rs
 +++ b/src/bridge/handler.rs
 @@ -369,10 +369,20 @@ impl Handler for NeovimHandler {

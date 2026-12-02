@@ -1,7 +1,7 @@
-From 310b2513f31548eabc3fa13a5c1499520c82a1d3 Mon Sep 17 00:00:00 2001
+From 7eef381fb574ebcd094643ec8ed559efbf108d7f Mon Sep 17 00:00:00 2001
 From: small-gear-lab <289302950+marie-222@users.noreply.github.com>
 Date: Tue, 10 Nov 2026 16:21:05 +0900
-Subject: [PATCH] Draw the git branch symbols (U+F5D0..U+F5FB) natively
+Subject: [PATCH 08/12] Draw the git branch symbols (U+F5D0..U+F5FB) natively
 
 The private use area symbols for git-like graphs (lines, curves, joints and
 commit circles; designed for vim-flog and also drawn by kitty) are drawn with
