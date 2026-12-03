@@ -5,6 +5,9 @@ kitty (0.51.1-1~smallgearlab1) resolute; urgency=medium
     write outside the target directory through a symlink in the dnd kitten.
   * 0015 to 0020 apply unchanged (0015: the toolchain line is still
     go1.26.11).
+  * 0009 (skips two file transmission tests on ppc64el; the tests are not run
+    here) is refreshed: the context of its second hunk changed in
+    kitty_tests/file_transmission.py, so it did not apply to 0.51.1.
 
  -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Wed, 25 Nov 2026 08:00:00 +0900
 

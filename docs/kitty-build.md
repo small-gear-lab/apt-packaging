@@ -167,6 +167,22 @@ is drawn in reverse video in `screen_draw_overlay_line` (`kitty/screen.c`, one h
 the text (typing kana) or -1 marks nothing. With fcitx5 + Mozc the cursor is the start of the selected clause, the end
 of the clause is not sent, so only its first character is marked.
 
+## Redoing the patches for 0.51.1
+
+`0015` to `0020` apply unchanged. `0009` (Debian's, it skips two file transmission tests on ppc64el) did not: upstream's
+0.51.1 changed the code above `test_transfer_receive` in `kitty_tests/file_transmission.py`, and the second hunk
+failed (`dpkg-source: error ... 0009-skip-two-tests-on-ppc64.patch`, `Hunk #2 FAILED`). Its leading context was
+rewritten; the added lines are the same. The tests are not run here, so the binaries do not change.
+`build.sh build` does not make the work tree of a new version, it only copies `debian/` into it. Make it by hand:
+
+1. Download `kitty-<v>.tar.xz` and its `.sig` from the GitHub release into an empty directory (`~/.cache/kitty-dl/src-v<v>/`),
+   and check the signature with `https://calibre-ebook.com/signatures/kovid.gpg` in a throw-away `GNUPGHOME`
+   (the fingerprint is `kovid_fpr` in `build.sh`).
+2. Unpack it to `~/.cache/kitty-dl/deb/build/kitty-<v>/` and copy the tarball to `kitty_<v>.orig.tar.xz` next to it.
+3. `go mod vendor` in the tree, in an empty environment with `GOFLAGS=-mod=mod GOTOOLCHAIN=local`.
+4. Try the series on a clean unpack first: `patch -p1 -F0 -N` for every name in `debian/patches/series`, in that order
+   (`0017` is last). `dpkg-source` allows no fuzz, so a patch that only applies with fuzz fails the build.
+
 ## Redoing the patches for 0.51.0
 
 `0015` (`toolchain go1.26.11`) was redone; `0016`, `0018`-`0020` applied with offsets only (`program_status.py`,
