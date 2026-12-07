@@ -3,7 +3,7 @@
 #
 # Usage: build.sh [--no-clean] [version] [smallgearlab-number]
 #        (--no-clean is accepted for the same interface as the other build.sh and changes nothing)
-#        build.sh 0.4.6 1        ->  gemini-api-cli_0.4.6-1~smallgearlab1_amd64.deb
+#        build.sh 0.6.0 1        ->  gemini-api-cli_0.6.0-1~smallgearlab1_amd64.deb
 #
 # Why: Ubuntu has no package for the Gemini API CLI (https://github.com/google-gemini/gemini-api-cli).
 # Its install.sh only downloads gemini-api_Linux_x86_64.tar.gz from the GitHub release and moves the
@@ -22,7 +22,7 @@ for a in "$@"; do
 done
 set -- ${args[@]+"${args[@]}"}
 
-version=${1:-0.4.6}
+version=${1:-0.6.0}
 number=${2:-1}
 deb_version="${version}-1~smallgearlab${number}"
 repo=google-gemini/gemini-api-cli
