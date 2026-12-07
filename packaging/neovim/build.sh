@@ -2,7 +2,7 @@
 # Build the neovim debs (neovim, neovim-runtime) of a newer upstream release on top of Ubuntu's packaging.
 #
 # Usage: build.sh [--no-clean] [version]
-#        build.sh                 ->  builds 0.12.6 with the debian/ in this directory
+#        build.sh                 ->  builds 0.12.7 with the debian/ in this directory
 #        build.sh --no-clean      ->  keeps build/ of the work tree (recompile only what changed)
 #
 # What it does:
@@ -29,7 +29,7 @@ for a in "$@"; do
     if [ "$a" = --no-clean ]; then noclean=1; else args+=("$a"); fi
 done
 set -- ${args[@]+"${args[@]}"}
-version=${1:-0.12.6}
+version=${1:-0.12.7}
 dl=$HOME/.cache/nvim-dl/dl
 root=$HOME/.cache/nvim-dl/build
 work=$root/neovim-$version

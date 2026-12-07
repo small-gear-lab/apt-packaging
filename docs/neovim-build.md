@@ -1,6 +1,6 @@
 # neovim / neovide
 
-Both are in `resolute` (normal suite). Installed 2026-11-10: neovim 0.12.6, neovide 0.17.2. `resolute-testing` also
+Both are in `resolute` (normal suite). Installed: neovim 0.12.7 (2026-12-07); neovide 0.17.2 is the unpatched one in this suite (this machine runs the patched testing build). `resolute-testing` also
 has a neovide built from source with patches: see `neovide-patched.md`.
 
 ## neovim (`packaging/neovim/`)
@@ -17,7 +17,7 @@ and `rules` compiles them with `$(CC)` (same layout as upstream's cmake.deps: ev
 - Built against Ubuntu's libtree-sitter 0.25.9 and luv 1.51.0 (upstream bundles 0.26.13 / 1.52.1). It built and
   every grammar loads with its highlight query, but if something odd shows up in treesitter, look here first.
 - `vim`/`vi` alternatives keep pointing at vim.basic (priority 30 is below vim's).
-- Ubuntu's own security updates of neovim are not followed: 0.12.6-1~smallgearlab1 is newer than 0.11.6-1.
+- Ubuntu's own security updates of neovim are not followed: 0.12.7-1~smallgearlab1 is newer than 0.11.6-1.
 
 ## neovide (`packaging/neovide/`)
 

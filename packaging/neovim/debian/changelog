@@ -1,3 +1,12 @@
+neovim (0.12.7-1~smallgearlab1) resolute; urgency=medium
+
+  * Rebuild of upstream 0.12.7 on Ubuntu's 0.11.6-1 packaging.
+  * Tree-sitter parsers are built from the versions pinned in upstream's
+    cmake.deps/deps.txt (fetched and sha256-checked by build.sh).
+  * Test suite not run.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Mon, 07 Dec 2026 15:23:23 +0900
+
 neovim (0.12.6-1~smallgearlab1) resolute; urgency=medium
 
   * Rebuild of upstream 0.12.6 on Ubuntu's 0.11.6-1 packaging.
