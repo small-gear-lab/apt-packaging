@@ -1,0 +1,21 @@
+#!/usr/bin/make -f
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+%:
+	dh $@ --buildsystem=cmake+ninja
+
+# The libraries (OpenCV, ONNX Runtime, curl) are those of the system; the models are in the source (data/models).
+# CMAKE_SKIP_INSTALL_RPATH: the plugin's CMake puts /usr/local/lib in the RUNPATH of the module.
+override_dh_auto_configure:
+	dh_auto_configure -- -DCMAKE_BUILD_TYPE=Release -DCMAKE_SKIP_INSTALL_RPATH=ON
+
+override_dh_auto_test:
+
+# libobs comes from the obs-studio package of the OBS Project or from libobs0t64 of Ubuntu: Depends names both, so the
+# obs-studio that dpkg-shlibdeps adds on its own is taken out (it would make the alternative useless). The version of
+# libcurl4t64 that it finds is the one installed here (a newer build of this repository); what the module needs is
+# libcurl.so.4 of any 7.16.2 or later.
+override_dh_shlibdeps:
+	dh_shlibdeps --dpkg-shlibdeps-params=--ignore-missing-info
+	sed -i -e 's/, obs-studio\b[^,]*//' -e 's/libcurl4t64 (>= [^)]*)/libcurl4t64 (>= 7.16.2)/' debian/obs-backgroundremoval.substvars

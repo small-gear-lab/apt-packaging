@@ -41,6 +41,9 @@ Packages built here:
 - `evdi` 1.15.1-197 (Synaptics' DisplayLink package, repacked with one patch to the DKMS source): the cursor plane of a
   DisplayLink output is sent as rectangles to cosmic-comp too, and the place of a cursor that goes away is sent
   (`docs/evdi-cursor.md`). In `resolute-testing`
+- `obs-backgroundremoval` 1.4.1: the OBS Studio plugin that removes the background of a video source, built from the tag of
+  royshil/obs-backgroundremoval against the system's OpenCV and ONNX Runtime and the libobs of the OBS Project's
+  `obs-studio` (upstream has no `debian/`, and its .deb files depend on Ubuntu's libobs, which excludes that `obs-studio`)
 - `libssl4`: only the OpenSSL 4 runtime libraries, which Ubuntu 26.04 does not have (needed by the mainline kernel headers)
 - `clang`, `llvm`, `lld`, `lldb` and the other unversioned LLVM names: `llvm-defaults` meta packages that follow LLVM 24
   (apt.llvm.org's still point at 23). In `resolute-testing`

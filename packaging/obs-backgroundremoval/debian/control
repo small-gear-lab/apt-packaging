@@ -1,0 +1,34 @@
+Source: obs-backgroundremoval
+Section: video
+Priority: optional
+Maintainer: marie-222 <289302950+marie-222@users.noreply.github.com>
+Build-Depends:
+ debhelper-compat (= 13),
+ cmake (>= 3.28),
+ ninja-build,
+ pkgconf,
+ obs-studio (>= 33) | libobs-dev (>= 32),
+ libsimde-dev,
+ libopencv-dev,
+ libonnxruntime-dev,
+ libomp-dev,
+ libcurl4-rustls-dev | libcurl4-openssl-dev,
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/royshil/obs-backgroundremoval
+
+Package: obs-backgroundremoval
+Architecture: amd64
+Depends:
+ ${misc:Depends},
+ ${shlibs:Depends},
+ obs-studio (>= 32) | libobs0t64 (>= 32.1.0-0ubuntu3),
+Description: OBS Studio plugin that removes the background of a video source
+ A filter for OBS Studio that cuts a person (or the main subject) out of a
+ camera or another video source. The neural networks run on the CPU through
+ ONNX Runtime (OpenCV does the image work): background removal and blur, low
+ light enhancement and depth estimation. The models are in the package, in
+ the ORT format of ONNX Runtime.
+ .
+ Built against the libobs of the OBS Studio of the OBS Project (obs-studio),
+ or against the libobs of Ubuntu.

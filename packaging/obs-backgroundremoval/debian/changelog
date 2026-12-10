@@ -1,0 +1,11 @@
+obs-backgroundremoval (1.4.1-1~smallgearlab1) resolute; urgency=medium
+
+  * obs-backgroundremoval 1.4.1 (marked "Latest" by the project), built for
+    Ubuntu 26.04 from the tag tarball against the system's OpenCV 4.10 and
+    ONNX Runtime 1.23, and against the libobs headers of the OBS Studio of
+    the OBS Project (33). Upstream has no debian/ directory; the .deb files
+    of its releases are built for Debian forky and depend on libobs0t64,
+    which cannot be installed together with the obs-studio package of the
+    OBS Project.
+
+ -- marie-222 <289302950+marie-222@users.noreply.github.com>  Thu, 10 Dec 2026 23:00:00 +0900
