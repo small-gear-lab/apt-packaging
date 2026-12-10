@@ -29,12 +29,12 @@ CONFIGURE_ARGS += --enable-httpsrr \
 # Everything else upstream still offers: SCRAM via libgsasl.
 CONFIGURE_ARGS += --with-libgsasl
 
-# What only the OpenSSL flavour has: HTTP/3 through a proxy, NTLM (opt-in since 8.20.0), and OpenSSL's
-# built-in CA store as a fallback. ECH needs an OpenSSL that has it (3.5 does not).
-CONFIGURE_ARGS_openssl = --enable-proxy-http3 --enable-ntlm --with-ca-fallback
+# What only the OpenSSL flavour has: HTTP/3 through a proxy and OpenSSL's built-in CA store as a fallback
+# (NTLM is gone upstream since 8.24.0). ECH needs an OpenSSL that has it (3.5 does not).
+CONFIGURE_ARGS_openssl = --enable-proxy-http3 --with-ca-fallback
 
-# The Rustls flavour: Encrypted Client Hello, and HTTP/3 through rustls-ffi-quic. NTLM needs DES from the TLS
-# library, pinning and --capath need support that Rustls does not have, the others are OpenSSL's. It exports
+# The Rustls flavour: Encrypted Client Hello, and HTTP/3 through rustls-ffi-quic. The rest of what the OpenSSL
+# flavour has (HTTP/3 through a proxy, the built-in CA fallback) is OpenSSL's. It exports
 # the symbols of the OpenSSL flavour (CURL_OPENSSL_4), so that it replaces that one for the programs that use
 # libcurl.so.4.
 CONFIGURE_ARGS_rustls = --enable-ech --enable-versioned-symbols=OPENSSL_

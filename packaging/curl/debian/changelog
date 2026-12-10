@@ -1,3 +1,28 @@
+curl (8.24.0-1~smallgearlab1) resolute; urgency=medium
+
+  * New upstream release 8.24.0 (security release: the fixes for the CVEs
+    published on 2026-12-09, see https://curl.se/docs/security.html).
+  * NTLM is gone upstream: no --enable-ntlm for the OpenSSL flavour any more,
+    and NTLM is no longer named in the package descriptions.
+  * Patches refreshed for 8.24.0:
+    - rustls-http3-ngtcp2-quic.patch: the ngtcp2 calls go through
+      Curl_ngtcp2_conn_* (lib/vquic/ngtcp2_shim.h) now; the ECH lookup uses
+      Curl_dns_cf_get_https.
+    - rustls-pinned-public-key.patch: Curl_pin_peer_pubkey computes the
+      SHA-256 itself and the TLS backends have no sha256sum entry any more,
+      so the backend's own cr_sha256sum is dropped.
+    - rustls-capath.patch, rustls-pinned-public-key-quic.patch: moved context
+      only.
+  * New patch rustls-sha256.patch: 8.24.0 removed curl's own SHA-256 and lists
+    Rustls as unsupported, so Curl_sha256it() failed with CURLE_NOT_BUILT_IN in
+    the Rustls flavour (every --pinnedpubkey sha256// pin failed, Digest
+    SHA-256 and AWS SigV4 had no hash). The SHA-256 of rustls-ffi-quic
+    (rustls_default_crypto_provider_sha256_start and rustls_sha256_context_*,
+    in 0.15.7+quic4) is used for it: configure looks for it.
+    - Build-Depends: librustls-quic-dev (>= 0.15.7+quic4).
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Thu, 10 Dec 2026 12:00:00 +0900
+
 curl (8.23.0-1~smallgearlab6) resolute; urgency=medium
 
   * Rustls flavour: --pinnedpubkey works over HTTP/3 too.

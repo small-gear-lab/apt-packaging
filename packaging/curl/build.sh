@@ -32,7 +32,7 @@ set -- ${args[@]+"${args[@]}"}
 nc=()
 [ "$noclean" = 1 ] && nc=(-nc)
 cmd=${1:-}
-version=${2:-8.23.0}
+version=${2:-8.24.0}
 dl=$HOME/.cache/curl-dl
 orig=$dl/orig/curl-$version.tar.xz
 bd=$dl/deb/build

@@ -14,13 +14,12 @@ Description: HTTP/3 over Rustls, through ngtcp2 and the rustls-ffi-quic library
  Against plain rustls-ffi nothing changes: no QUIC, the same functions called.
 Author: Marie <289302950+marie-222@users.noreply.github.com>
 Forwarded: no
-Last-Update: 2026-10-30
+Last-Update: 2026-12-10
 ---
 diff --git a/configure.ac b/configure.ac
-index 49886c5..76866d9 100644
 --- a/configure.ac
 +++ b/configure.ac
-@@ -3640,6 +3640,63 @@ if test "$USE_NGTCP2" = "1" && test "$WOLFSSL_ENABLED" = "1"; then
+@@ -3637,6 +3637,63 @@ if test "$USE_NGTCP2" = "1" && test "$WOLFSSL_ENABLED" = "1"; then
    fi
  fi
  
@@ -85,7 +84,6 @@ index 49886c5..76866d9 100644
  dnl Check for nghttp3 (HTTP/3 with ngtcp2)
  dnl **********************************************************************
 diff --git a/lib/vquic/cf-ngtcp2-cmn.c b/lib/vquic/cf-ngtcp2-cmn.c
-index 12a4d2b..2f27db8 100644
 --- a/lib/vquic/cf-ngtcp2-cmn.c
 +++ b/lib/vquic/cf-ngtcp2-cmn.c
 @@ -43,6 +43,9 @@
@@ -98,10 +96,10 @@ index 12a4d2b..2f27db8 100644
  #endif
  
  #include <nghttp3/nghttp3.h>
-@@ -1105,6 +1108,15 @@ static CURLcode cf_connect_start(struct Curl_cfilter *cf,
-   ngtcp2_conn_set_tls_native_handle(ctx->qconn, ctx->tls.gtls.session);
+@@ -1135,6 +1138,16 @@ static CURLcode cf_connect_start(struct Curl_cfilter *cf,
+   Curl_ngtcp2_conn_set_tls_native_handle(&ctx->qconn, ctx->tls.gtls.session);
  #elif defined(USE_WOLFSSL)
-   ngtcp2_conn_set_tls_native_handle(ctx->qconn, ctx->tls.wssl.ssl);
+   Curl_ngtcp2_conn_set_tls_native_handle(&ctx->qconn, ctx->tls.wssl.ssl);
 +#elif defined(USE_RUSTLS)
 +  ctx->tls.rustls.session = ngtcp2_crypto_rustls_session_new(
 +    ctx->tls.rustls.config, &ctx->conn_ref, ctx->tls.rustls.hostname,
@@ -110,12 +108,12 @@ index 12a4d2b..2f27db8 100644
 +    failf(data, "ngtcp2_crypto_rustls_session_new failed");
 +    return CURLE_OUT_OF_MEMORY;
 +  }
-+  ngtcp2_conn_set_tls_native_handle(ctx->qconn, ctx->tls.rustls.session);
++  Curl_ngtcp2_conn_set_tls_native_handle(&ctx->qconn,
++                                         ctx->tls.rustls.session);
  #else
  #error "ngtcp2 TLS backend not defined"
  #endif
 diff --git a/lib/vquic/cf-ngtcp2-cmn.h b/lib/vquic/cf-ngtcp2-cmn.h
-index 2ead50e..cce6f95 100644
 --- a/lib/vquic/cf-ngtcp2-cmn.h
 +++ b/lib/vquic/cf-ngtcp2-cmn.h
 @@ -49,6 +49,9 @@
@@ -129,7 +127,6 @@ index 2ead50e..cce6f95 100644
  
  #ifdef HAVE_NETINET_UDP_H
 diff --git a/lib/vquic/cf-ngtcp2.h b/lib/vquic/cf-ngtcp2.h
-index 0ea7933..bc444ed 100644
 --- a/lib/vquic/cf-ngtcp2.h
 +++ b/lib/vquic/cf-ngtcp2.h
 @@ -42,6 +42,8 @@
@@ -142,7 +139,6 @@ index 0ea7933..bc444ed 100644
  
  struct Curl_cfilter;
 diff --git a/lib/vquic/vquic-tls.c b/lib/vquic/vquic-tls.c
-index 99c0553..1591f80 100644
 --- a/lib/vquic/vquic-tls.c
 +++ b/lib/vquic/vquic-tls.c
 @@ -24,7 +24,8 @@
@@ -187,7 +183,7 @@ index 99c0553..1591f80 100644
  #else
  #error "no TLS lib in used, should not happen"
    return CURLE_FAILED_INIT;
-@@ -115,6 +127,9 @@ void Curl_vquic_tls_cleanup(struct curl_tls_ctx *ctx)
+@@ -112,6 +124,9 @@ void Curl_vquic_tls_cleanup(struct curl_tls_ctx *ctx)
      wolfSSL_free(ctx->wssl.ssl);
    if(ctx->wssl.ssl_ctx)
      wolfSSL_CTX_free(ctx->wssl.ssl_ctx);
@@ -198,7 +194,6 @@ index 99c0553..1591f80 100644
    memset(ctx, 0, sizeof(*ctx));
  }
 diff --git a/lib/vquic/vquic-tls.h b/lib/vquic/vquic-tls.h
-index 0e7f34d..42ff896 100644
 --- a/lib/vquic/vquic-tls.h
 +++ b/lib/vquic/vquic-tls.h
 @@ -26,7 +26,8 @@
@@ -229,10 +224,9 @@ index 0e7f34d..42ff896 100644
  };
  
 diff --git a/lib/vtls/rustls.c b/lib/vtls/rustls.c
-index 72edac9..3c84ffd 100644
 --- a/lib/vtls/rustls.c
 +++ b/lib/vtls/rustls.c
-@@ -663,20 +663,20 @@ cleanup:
+@@ -702,20 +702,20 @@ cleanup:
  
  static void
  init_config_builder_alpn(struct Curl_easy *data,
@@ -259,7 +253,7 @@ index 72edac9..3c84ffd 100644
    infof(data, VTLS_INFOF_ALPN_OFFER_1STR, proto.data);
  }
  
-@@ -957,6 +957,7 @@ cleanup:
+@@ -996,6 +996,7 @@ cleanup:
  static CURLcode
  init_config_builder_ech(struct Curl_easy *data,
                          struct Curl_cfilter *cf,
@@ -267,21 +261,21 @@ index 72edac9..3c84ffd 100644
                          struct rustls_client_config_builder *builder)
  {
    struct ssl_filter_config *conn_config = Curl_ssl_cf_get_filter_config(cf);
-@@ -1008,11 +1009,10 @@ init_config_builder_ech(struct Curl_easy *data,
+@@ -1047,11 +1048,10 @@ init_config_builder_ech(struct Curl_easy *data,
      }
    }
    else {
 -    const struct ssl_connect_data *connssl = cf->ctx;
      const struct Curl_https_rrinfo *rinfo =
--      Curl_conn_dns_get_https(data, cf->sockindex, connssl->peer.origin);
-+      Curl_conn_dns_get_https(data, cf->sockindex, origin);
+-      Curl_dns_cf_get_https(data, cf, connssl->peer.origin);
++      Curl_dns_cf_get_https(data, cf, origin);
  
 -    if(!Curl_httpsrr_is_for_peer(connssl->peer.origin, rinfo) ||
 +    if(!Curl_httpsrr_is_for_peer(origin, rinfo) ||
         !rinfo->echconfiglist) {
        failf(data, "rustls: ECH requested but no ECHConfig available");
        result = CURLE_SSL_CONNECT_ERROR;
-@@ -1043,14 +1043,17 @@ cleanup:
+@@ -1082,14 +1082,17 @@ cleanup:
  }
  #endif /* USE_ECH */
  
@@ -303,7 +297,7 @@ index 72edac9..3c84ffd 100644
    struct rustls_client_config_builder *config_builder = NULL;
  
    const struct curl_blob *ca_info_blob = conn_config->ca_info_blob;
-@@ -1060,16 +1063,14 @@ static CURLcode cr_init_backend(struct Curl_cfilter *cf,
+@@ -1099,16 +1102,14 @@ static CURLcode cr_init_backend(struct Curl_cfilter *cf,
    CURLcode result = CURLE_OK;
    rustls_result rr;
  
@@ -323,7 +317,7 @@ index 72edac9..3c84ffd 100644
    }
  
    if(!conn_config->verifypeer) {
-@@ -1114,7 +1115,7 @@ static CURLcode cr_init_backend(struct Curl_cfilter *cf,
+@@ -1153,7 +1154,7 @@ static CURLcode cr_init_backend(struct Curl_cfilter *cf,
  
  #ifdef USE_ECH
    if(Curl_ssl_ech_enabled(cf)) {
@@ -332,7 +326,7 @@ index 72edac9..3c84ffd 100644
      if((result != CURLE_OK) && (conn_config->ech == CURLECH_HARD)) {
        rustls_client_config_builder_free(config_builder);
        return result;
-@@ -1128,11 +1129,30 @@ static CURLcode cr_init_backend(struct Curl_cfilter *cf,
+@@ -1167,11 +1168,30 @@ static CURLcode cr_init_backend(struct Curl_cfilter *cf,
      return result;
    }
  
@@ -364,7 +358,7 @@ index 72edac9..3c84ffd 100644
  
    DEBUGASSERT(!rconn);
    rr = rustls_client_connection_new(backend->config,
-@@ -1435,12 +1455,60 @@ static void cr_close(struct Curl_cfilter *cf, struct Curl_easy *data)
+@@ -1472,12 +1492,60 @@ static void cr_close(struct Curl_cfilter *cf, struct Curl_easy *data)
    }
  }
  
@@ -427,7 +421,6 @@ index 72edac9..3c84ffd 100644
                            size_t length)
  {
 diff --git a/lib/vtls/rustls.h b/lib/vtls/rustls.h
-index b6ddbd1..57d6383 100644
 --- a/lib/vtls/rustls.h
 +++ b/lib/vtls/rustls.h
 @@ -29,5 +29,34 @@
@@ -466,7 +459,6 @@ index b6ddbd1..57d6383 100644
  #endif /* USE_RUSTLS */
  #endif /* HEADER_CURL_RUSTLS_H */
 diff --git a/m4/curl-rustls.m4 b/m4/curl-rustls.m4
-index 86bed3c..d14c29b 100644
 --- a/m4/curl-rustls.m4
 +++ b/m4/curl-rustls.m4
 @@ -56,7 +56,7 @@ if test "x$OPT_RUSTLS" != "xno"; then

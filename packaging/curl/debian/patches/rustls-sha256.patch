@@ -1,0 +1,107 @@
+Description: SHA-256 for the Rustls flavour, from rustls-ffi-quic
+ curl 8.24.0 removed the local crypto implementations it had for builds
+ without a crypto library, and lists Rustls as "not supported" for SHA-256.
+ Curl_sha256it() then returns CURLE_NOT_BUILT_IN, which makes every
+ --pinnedpubkey sha256// pin fail (the error code of a mismatch changes from 90
+ to 4 too) and leaves Digest SHA-256 and AWS SigV4 without a hash.
+ rustls-ffi-quic (0.15.7+quic4) has an incremental SHA-256 with the hash of its
+ crypto provider (rustls_default_crypto_provider_sha256_start and
+ rustls_sha256_context_*): configure looks for it, and sha256.c uses it as one
+ more backend. Against a library without it nothing changes: there is no
+ SHA-256, as upstream.
+Author: Marie <289302950+marie-222@users.noreply.github.com>
+Forwarded: no
+Last-Update: 2026-12-10
+---
+diff --git a/lib/curl_sha256.h b/lib/curl_sha256.h
+--- a/lib/curl_sha256.h
++++ b/lib/curl_sha256.h
+@@ -35,7 +35,7 @@
+    2. USE_WOLFSSL
+    3. USE_GNUTLS
+    4. USE_MBEDTLS
+-   5. USE_RUSTLS (not supported)
++   5. USE_RUSTLS (only with rustls-ffi-quic)
+    6. __APPLE__
+    7. _WIN32
+  */
+@@ -70,6 +70,12 @@
+ #endif
+ #endif
+ 
++#if !defined(CURL_HAVE_SHA256) && defined(USE_RUSTLS) && \
++  defined(HAVE_RUSTLSQ_DEFAULT_CRYPTO_PROVIDER_SHA256_START)
++#define USE_RUSTLS_SHA256
++#define CURL_HAVE_SHA256
++#endif
++
+ #if !defined(CURL_HAVE_SHA256) && \
+   (defined(__MAC_OS_X_VERSION_MAX_ALLOWED) && \
+            __MAC_OS_X_VERSION_MAX_ALLOWED >= 1040) || \
+diff --git a/lib/sha256.c b/lib/sha256.c
+--- a/lib/sha256.c
++++ b/lib/sha256.c
+@@ -252,6 +252,49 @@ static CURLcode my_sha256_final(uint8_t *digest, void *pctx)
+   return result;
+ }
+ 
++#elif defined(USE_RUSTLS_SHA256)
++#include <rustls.h>
++
++/* The SHA-256 of the crypto provider of rustls-ffi-quic. The names of
++ * rustls-ffi are mapped to the ones of rustls-ffi-quic by its header. */
++typedef struct rustls_sha256_context *my_sha256_ctx;
++
++static CURLcode my_sha256_init(void *pctx)
++{
++  struct rustls_sha256_context **ctx = pctx;
++
++  *ctx = NULL;
++  if(rustls_default_crypto_provider_sha256_start(ctx) != RUSTLS_RESULT_OK) {
++    *ctx = NULL;
++    return CURLE_FAILED_INIT;
++  }
++  return CURLE_OK;
++}
++
++static CURLcode my_sha256_update(void *pctx,
++                                 const void *input, size_t input_len)
++{
++  struct rustls_sha256_context **ctx = pctx;
++
++  if(!input_len)
++    return CURLE_OK;
++  if(rustls_sha256_context_update(*ctx, input, input_len) != RUSTLS_RESULT_OK)
++    return CURLE_BAD_FUNCTION_ARGUMENT;
++  return CURLE_OK;
++}
++
++static CURLcode my_sha256_final(uint8_t *digest, void *pctx)
++{
++  struct rustls_sha256_context **ctx = pctx;
++  CURLcode result = CURLE_OK;
++
++  if(rustls_sha256_context_finish(*ctx, digest) != RUSTLS_RESULT_OK)
++    result = CURLE_BAD_FUNCTION_ARGUMENT;
++  rustls_sha256_context_free(*ctx);
++  *ctx = NULL;
++  return result;
++}
++
+ #endif /* CRYPTO LIBS */
+ 
+ const struct HMAC_params Curl_HMAC_SHA256 = {
+diff --git a/m4/curl-rustls.m4 b/m4/curl-rustls.m4
+--- a/m4/curl-rustls.m4
++++ b/m4/curl-rustls.m4
+@@ -195,6 +195,10 @@ if test "x$OPT_RUSTLS" != "xno"; then
+ 
+       dnl rustls-ffi-quic has the QUIC API
+       AC_CHECK_FUNCS([rustlsq_quic_client_connection_new], [QUIC_ENABLED=yes])
++
++      dnl rustls-ffi-quic has a SHA-256 (curl has none of its own for Rustls
++      dnl since 8.24.0)
++      AC_CHECK_FUNCS([rustlsq_default_crypto_provider_sha256_start])
+     else
+       AC_CHECK_LIB(rustls, rustls_supported_hpke,
+           [

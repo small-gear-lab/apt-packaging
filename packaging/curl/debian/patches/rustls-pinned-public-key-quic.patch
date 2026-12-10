@@ -6,14 +6,14 @@ Description: Check a pinned public key over HTTP/3 with Rustls
  rustlsq_quic_connection_peer_certificate. The check is the same as over TCP.
 Author: Marie <289302950+marie-222@users.noreply.github.com>
 Forwarded: no
-Last-Update: 2026-10-30
+Last-Update: 2026-12-10
 ---
 diff --git a/lib/vquic/vquic-tls.c b/lib/vquic/vquic-tls.c
 --- a/lib/vquic/vquic-tls.c
 +++ b/lib/vquic/vquic-tls.c
-@@ -185,10 +185,17 @@
-     cf, data, ctx->gtls.session, conn_config, &data->set.ssl, peer,
-     CURL_EASY_STR(data, STRING_SSL_PINNEDPUBLICKEY));
+@@ -181,10 +181,17 @@ CURLcode Curl_vquic_tls_verify_peer(struct curl_tls_ctx *ctx,
+   result = Curl_gtls_verifyserver(
+     cf, data, ctx->gtls.session, conn_config, &data->set.ssl, peer);
  #elif defined(USE_RUSTLS)
 -  (void)ctx;
 -  /* The certificate cannot be had from the QUIC session here: a pinned

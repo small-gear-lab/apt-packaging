@@ -1,4 +1,4 @@
-# curl 8.23.0 (HTTP/3) packaging
+# curl 8.24.0 (HTTP/3) packaging
 
 Two flavours from one source, built from the signed upstream tarball on top of Ubuntu's `debian/`: **OpenSSL**
 (`curl-openssl`) and **Rustls** (`curl-rustls`). `curl` and `libcurl4t64` are metapackages that pick one.
@@ -6,7 +6,7 @@ Two flavours from one source, built from the signed upstream tarball on top of U
 | Suite | Version | What |
 |---|---|---|
 | `resolute` (priority 500) | `8.23.0-1~smallgearlab2` | OpenSSL only, the old layout (`curl`, `libcurl4t64` are real packages). `apt upgrade` takes it. |
-| `resolute-testing` (priority 100) | `8.23.0-1~smallgearlab6` | both flavours, the layout below. Only for `apt install -t resolute-testing ...`. |
+| `resolute-testing` (priority 100) | `8.24.0-1~smallgearlab1` | both flavours, the layout below. Only for `apt install -t resolute-testing ...`. |
 
 The Rustls flavour was installed on this machine on 2026-10-30 (see "Switching").
 
@@ -25,7 +25,7 @@ Why a metapackage: other packages depend on the **name** `libcurl4t64` and use t
 file can belong to one package at a time. The metapackage keeps the name; the flavours own the file. Two things make
 switching invisible to the packages that use libcurl:
 
-- The shlibs of `libcurl.so.4` (a file in each flavour: `libcurl4t64-*.shlibs`) say `libcurl 4 libcurl4t64 (>= 8.23.0)`,
+- The shlibs of `libcurl.so.4` (a file in each flavour: `libcurl4t64-*.shlibs`) say `libcurl 4 libcurl4t64 (>= 8.24.0)`,
   so programs built against either flavour depend on `libcurl4t64`.
 - The Rustls flavour exports the same symbol version tag as the OpenSSL one: `--enable-versioned-symbols=OPENSSL_`
   gives `CURL_OPENSSL_4` (102 symbols in both; checked with `objdump -T`). Programs linked against `libcurl.so.4`
@@ -43,12 +43,10 @@ symbols file of their own (it would bind other packages to a flavour).
 
 - TLS by Rustls (`rustls-ffi-quic`, packages `librustls-quic0.15.7` and `-dev`), HTTP/3 by ngtcp2 with the helper
   `libngtcp2-crypto-rustls` (see `packaging/ngtcp2-crypto-rustls`). **Encrypted Client Hello** works, over HTTP/3 too.
-- **It has no NTLM** (`--ntlm`: the NTLM code needs DES from a TLS library) and none of the OpenSSL-only options
-  (`--enable-proxy-http3`, `--with-ca-fallback`). The CA is `/etc/ssl/certs/ca-certificates.crt`, read at run time.
+- **None of the OpenSSL-only options** (`--enable-proxy-http3`, `--with-ca-fallback`). (NTLM is gone upstream since 8.24.0.) The CA is `/etc/ssl/certs/ca-certificates.crt`, read at run time.
 - **`--pinnedpubkey` works**, over TCP and over HTTP/3 (`rustls-pinned-public-key.patch`, and `-quic.patch` for HTTP/3:
   the certificate comes from `ngtcp2_crypto_rustls_session_peer_certificate`, which has it from
-  `rustlsq_quic_connection_peer_certificate`). The backend needed a `sha256sum`: without one `Curl_pin_peer_pubkey`
-  fails every `sha256//` pin. A pin on a connection whose certificate cannot be had fails; it is never ignored.
+  `rustlsq_quic_connection_peer_certificate`). The SHA-256 for it comes from `rustls-ffi-quic` (see "SHA-256" below). A pin on a connection whose certificate cannot be had fails; it is never ignored.
 - **`--capath` works** (`rustls-capath.patch`): the PEM files of the directory are read into the root store when the
   config is built (Rustls has no lookup by name). Only a directory that the application sets itself is read: the one that
   `configure` names (`--with-ca-path`, `/etc/ssl/certs`) is not, as it holds what the bundle holds and would add to the
@@ -158,6 +156,19 @@ waiting for the build to finish.
   `Conflicts: libcurl4-gnutls-dev`.
 - The 60-odd CVE patches for 8.18.0 are dropped (upstream has the fixes). Kept: `11_omit-directories-from-config.patch`
   and the krb5 patch, which was regenerated for 8.23.0 (only the line numbers moved).
+
+## SHA-256 in the Rustls flavour
+
+curl 8.24.0 removed its own SHA-256 ("removed local crypto implementations") and lists Rustls as not supported for it.
+`Curl_sha256it()` then returns `CURLE_NOT_BUILT_IN`, which broke every `--pinnedpubkey sha256//` pin (the error was 4
+instead of 90 for a mismatch, and a right pin failed too), and leaves Digest SHA-256 and AWS SigV4 without a hash.
+
+`rustls-sha256.patch` uses the SHA-256 of `librustls-quic` (0.15.7+quic4: `rustlsq_default_crypto_provider_sha256_start`
+and `rustlsq_sha256_context_{update,finish,free}`, the hash of the TLS 1.3 cipher suites of aws-lc-rs) as one more
+backend of `lib/sha256.c`. `configure` looks for the function (`HAVE_RUSTLSQ_DEFAULT_CRYPTO_PROVIDER_SHA256_START`);
+**check `checking for rustlsq_default_crypto_provider_sha256_start... yes` in the log of the Rustls build**: with `no`
+the build still succeeds and pinning is broken (this is how it was found). Checked on the built debs: right and wrong
+pins over TCP and over HTTP/3 (200 and 90), Digest with SHA-256, and `--aws-sigv4` (same `Authorization` as the OpenSSL flavour).
 
 ## Maintenance
 

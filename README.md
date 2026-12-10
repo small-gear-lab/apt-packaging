@@ -17,8 +17,8 @@ Packages built here:
 
 - `kitty` 0.51.0 with a few IME patches and a local status-symbol option, and the `kitty-slang-compiler` it needs to
   build; `fonts-sgl-status-icons` is the font that option uses
-- `curl` 8.23.0 with HTTP/3 (ngtcp2 + nghttp3), in two flavours: `curl-openssl` on top of Ubuntu's OpenSSL 3.5, and
-  `curl-rustls` with Rustls (Encrypted Client Hello, `--capath` and `--pinnedpubkey`; no NTLM). `curl` and `libcurl4t64`
+- `curl` 8.24.0 (the security release of 2026-12-09) with HTTP/3 (ngtcp2 + nghttp3), in two flavours: `curl-openssl` on top of Ubuntu's OpenSSL 3.5, and
+  `curl-rustls` with Rustls (Encrypted Client Hello, `--capath` and `--pinnedpubkey`). `curl` and `libcurl4t64`
   are metapackages that pick one of them. The flavours are in `resolute-testing`.
 - `rustls-ffi-quic` (`librustls-quic`): rustls-ffi with a C API over `rustls::quic`, from
   <https://github.com/small-gear-lab/rustls-ffi-quic>, and `ngtcp2-crypto-rustls`, the ngtcp2 helper that uses

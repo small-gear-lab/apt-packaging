@@ -23,7 +23,7 @@ Build-Depends: debhelper-compat (= 13),
                libngtcp2-crypto-rustls-dev (>= 1.16.0-1~smallgearlab2),
                libngtcp2-dev,
                libpsl-dev,
-               librustls-quic-dev (>= 0.15.7+quic2),
+               librustls-quic-dev (>= 0.15.7+quic4),
                libssh2-1-dev,
                libssl-dev,
                libtool,
@@ -76,7 +76,7 @@ Description: command line tool for transferring data with URL syntax (OpenSSL fl
  .
  curl supports SSL certificates, HTTP POST, HTTP PUT, FTP uploading, HTTP form
  based upload, proxies, cookies, user+password authentication (Basic, Digest,
- NTLM, Negotiate, kerberos...), file transfer resume, proxy tunneling and a
+ Negotiate, kerberos...), file transfer resume, proxy tunneling and a
  busload of other useful tricks.
  .
  SSL support is provided by OpenSSL. HTTP/3 uses ngtcp2.
@@ -97,8 +97,7 @@ Description: command line tool for transferring data with URL syntax (Rustls fla
  POP3S, RTMP, RTSP, SCP, SFTP, SMTP, SMTPS, TELNET and TFTP.
  .
  SSL support is provided by Rustls, with HTTP/3 (ngtcp2) and Encrypted Client
- Hello. This flavour has no NTLM authentication: the NTLM code needs DES from
- a TLS library. Public key pinning (--pinnedpubkey) and --capath work, for
+ Hello. Public key pinning (--pinnedpubkey) and --capath work, for
  HTTPS over TCP and over HTTP/3.
 
 Package: libcurl4t64
@@ -146,7 +145,7 @@ Description: easy-to-use client-side URL transfer library (OpenSSL flavour)
  .
  libcurl supports SSL certificates, HTTP POST, HTTP PUT, FTP uploading, HTTP
  form based upload, proxies, cookies, user+password authentication (Basic,
- Digest, NTLM, Negotiate, Kerberos), file transfer resume, http proxy tunneling
+ Digest, Negotiate, Kerberos), file transfer resume, http proxy tunneling
  and more!
  .
  SSL support is provided by OpenSSL. HTTP/3 uses ngtcp2.
@@ -171,7 +170,7 @@ Description: easy-to-use client-side URL transfer library (Rustls flavour)
  RTMP, RTSP, SCP, SFTP, SMTP, SMTPS, TELNET and TFTP.
  .
  SSL support is provided by Rustls (rustls-ffi-quic), with HTTP/3 (ngtcp2) and
- Encrypted Client Hello. This flavour has no NTLM authentication.
+ Encrypted Client Hello.
  CURLOPT_PINNEDPUBLICKEY and CURLOPT_CAPATH work, over TCP and over HTTP/3. It
  exports the same symbols (CURL_OPENSSL_4) as the OpenSSL flavour, so programs
  built against either run with it.
@@ -270,7 +269,7 @@ Description: documentation for libcurl
  .
  libcurl supports SSL certificates, HTTP POST, HTTP PUT, FTP uploading, HTTP
  form based upload, proxies, cookies, user+password authentication (Basic,
- Digest, NTLM, Negotiate, Kerberos), file transfer resume, http proxy tunneling
+ Digest, Negotiate, Kerberos), file transfer resume, http proxy tunneling
  and more!
  .
  libcurl is free, thread-safe, IPv6 compatible, feature rich, well supported,
