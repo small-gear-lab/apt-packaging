@@ -1,0 +1,17 @@
+cosmic-comp (1.12.0-1~smallgearlab2) resolute; urgency=medium
+
+  * Patch 0001: zcosmic_toplevel_info_v1 and zcosmic_toplevel_handle_v1 go to version 4, and the handle gets a
+    `pid` event (the process that owns the window: the other end of the connection for a Wayland window,
+    _NET_WM_PID for an X11 one). A window locator for COSMIC (what the GNOME Shell extension window-locator of
+    hid-computer-use-mcp does) needs it to tie a window to the process AT-SPI names. Clients that bind version 3
+    or lower are not affected.
+
+ -- marie-222 <289302950+marie-222@users.noreply.github.com>  Thu, 10 Dec 2026 15:00:00 +0900
+
+cosmic-comp (1.12.0-1~smallgearlab1) resolute; urgency=medium
+
+  * COSMIC Epoch 1.12.0 (tag epoch-1.12.0 of cosmic-comp), built for Ubuntu 26.04 from the tag tarball with the
+    rustup toolchain; debian/ is upstream's, reworked: debhelper-compat 13 without dh-systemd, offline build of the
+    vendored crates, source format 3.0 (quilt).
+
+ -- marie-222 <289302950+marie-222@users.noreply.github.com>  Thu, 10 Dec 2026 12:00:00 +0900

@@ -1,0 +1,36 @@
+Source: cosmic-comp
+Section: x11
+Priority: optional
+Maintainer: marie-222 <289302950+marie-222@users.noreply.github.com>
+Build-Depends:
+    debhelper-compat (= 13),
+    cmake,
+    just,
+    libdisplay-info-dev,
+    libegl1-mesa-dev,
+    libfontconfig-dev,
+    libgbm-dev,
+    libinput-dev,
+    libpixman-1-dev,
+    libseat-dev,
+    libsystemd-dev,
+    libudev-dev,
+    libwayland-dev,
+    libxcb1-dev,
+    libxkbcommon-dev,
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/pop-os/cosmic-comp
+
+Package: cosmic-comp
+Architecture: amd64
+Depends:
+    ${misc:Depends},
+    ${shlibs:Depends},
+    libegl1,
+    libwayland-server0,
+Recommends:
+    cosmic-session,
+    libgl1-mesa-dri,
+Description: Wayland compositor of the COSMIC desktop
+ cosmic-comp is the compositor of System76's COSMIC desktop environment.

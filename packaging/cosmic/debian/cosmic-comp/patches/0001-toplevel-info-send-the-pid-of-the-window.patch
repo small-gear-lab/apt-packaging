@@ -1,0 +1,183 @@
+Description: send the process id of a window to a client of zcosmic_toplevel_info_v1
+ zcosmic_toplevel_info_v1 and zcosmic_toplevel_handle_v1 go to version 4, and the handle gets a `pid` event.
+ For a Wayland window the pid is the process on the other end of the connection (read from the socket by the
+ compositor); for an X11 window it is _NET_WM_PID. It is sent once, and again if it changes.
+ .
+ Why: a program that wants to tie a window to a process (an accessibility tool that knows the process from
+ AT-SPI and the window from here) has nothing else to go on: title and app_id do not tell two windows of
+ one application apart, and the process is not in any other protocol.
+ .
+ The protocol file lives in the vendored cosmic-protocols, so its checksum in .cargo-checksum.json is
+ updated too (cargo refuses a vendored file that does not match).
+Author: marie-222 <289302950+marie-222@users.noreply.github.com>
+Forwarded: no
+Last-Update: 2026-12-10
+---
+--- a/vendor/cosmic-protocols/unstable/cosmic-toplevel-info-unstable-v1.xml
++++ b/vendor/cosmic-protocols/unstable/cosmic-toplevel-info-unstable-v1.xml
+@@ -27,7 +27,7 @@
+     THIS SOFTWARE.
+   </copyright>
+ 
+-  <interface name="zcosmic_toplevel_info_v1" version="3">
++  <interface name="zcosmic_toplevel_info_v1" version="4">
+     <description summary="list toplevels and properties thereof">
+       The purpose of this protocol is to enable clients such as taskbars
+       or docks to access a list of opened applications and basic properties
+@@ -103,7 +103,7 @@
+     </event>
+   </interface>
+ 
+-  <interface name="zcosmic_toplevel_handle_v1" version="3">
++  <interface name="zcosmic_toplevel_handle_v1" version="4">
+     <description summary="an open toplevel">
+       A zcosmic_toplevel_handle_v1 object represents an open toplevel
+       window. A single app may have multiple open toplevels.
+@@ -258,5 +258,14 @@
+       </description>
+       <arg name="workspace" type="object" interface="ext_workspace_handle_v1"/>
+     </event>
++      <event name="pid" since="4">
++      <description summary="the process that owns the toplevel">
++        The id of the process that owns the toplevel: for a Wayland window the process on the other end of the
++        connection (as the compositor reads it from the socket), for an X11 window the process named by
++        _NET_WM_PID. It is sent once, and again if it changes (an X11 window can set _NET_WM_PID later).
++        It is not sent when the compositor does not know it.
++      </description>
++      <arg name="pid" type="uint" summary="process id"/>
++    </event>
+   </interface>
+ </protocol>
+--- a/vendor/cosmic-protocols/.cargo-checksum.json
++++ b/vendor/cosmic-protocols/.cargo-checksum.json
+@@ -1 +1 @@
+-{"files":{".editorconfig":"e7cdc2fbd037af724db853ad8e15da41b9cbfd9a91de3f5f6f5c1744999f359b",".github/workflows/ci.yml":"3b9ab0e17639daa59b4733902e393636da89e80f2bac4c324f68ac4c449c42ee","Cargo.toml":"b171ac3d460a5c0469ddddc2d339ba0713a46c7fe3c59917087d2692968ded9c","Makefile":"ce2a2928dc111730a110da88cab54306b8a4cbfcdf0d910a1e23caf0361d9b44","README.md":"efa179704670723885530efe9cea5fe53478495119d78ac94602f2dff3b4ed72","check.sh":"2fd562b5026c014b3e5491991ec6417745e3c21516c0ab8d6fdcce3ada418c87","cosmic-protocols.pc.in":"017f55d0898a7d1ca67fd182a3a1ebd195a3e7fa9c78efc93fa09b658d7c9b54","doc_index.html":"d47fc032bd4ab4754317df2211fe3a9a0f4d2bb9f6b16a6b3d93162ad9bca489","examples/toplevel-list.rs":"3bea75c6c551493ae7ede9da008295053eaf5cd4168d5510b51fecb3f0af3dbc","src/LICENSE":"89807acf2309bd285f033404ee78581602f3cd9b819a16ac2f0e5f60ff4a473e","src/lib.rs":"fa36d4bd21b3cd87be19ba7e530a8bbac58c1367c282669e87d398d6bd80145b","src/protocol_macro.rs":"a6333d62da8bd793d3d5c4e40b7cdb7a56262873ea5acddf836fc8fc21b155d3","unstable/cosmic-a11y-unstable-v1.xml":"91dbd11f3d1f104acf80e539c94bc614213f58fd68280086844280b7dac17e56","unstable/cosmic-corner-radius-unstable-v1.xml":"6cce8db4b16639c8d1a5615b1c6f16f249180c567cd814e0fd4b44a978a2da06","unstable/cosmic-image-capture-source-unstable-v1.xml":"cf5a4becac4f4a06ba8ed7cb6a18f2e8b5d2e8d2c0f2aaaa22bfc62ccf156387","unstable/cosmic-keyboard-layout-unstable-v1.xml":"b578e7fd35449dcbd003ecdef0bdc59e2651ec03dd6672002c26cae515aba915","unstable/cosmic-output-management-unstable-v1.xml":"27a1aec133d042bd5fe870e3ecbf3f2d915bd148b8b5a1f0704444b516cca59d","unstable/cosmic-overlap-notify-unstable-v1.xml":"e23ba6ee33e1c90341d81bf34c7c6b732511f272cfd12f3c4533da09beec3c6a","unstable/cosmic-session-lock-layer-v1.xml":"2848c7d2f8d023dca3d91c8f9434a3d92f32f9a22ab34091af8786728c160d49","unstable/cosmic-toplevel-info-unstable-v1.xml":"f1e9db30d1b69b7e9db1ff5401b1ae9bb13a13b089ad02c05c9163182fa83d91","unstable/cosmic-toplevel-management-unstable-v1.xml":"a625174bbf82304405c919bebcc43af7bf8720bb87243893e94707708fd0b224","unstable/cosmic-workspace-unstable-v1.xml":"c740e275fc0e7f893d6142eaa9322cde00c790d732c6364909f5b7b77498f3e4","unstable/cosmic-workspace-unstable-v2.xml":"18718216a8d1477af5a14d0e6a770515d45a10c678c5b08c92264713f2dde88d"},"package":null}
+\ ファイル末尾に改行がありません
++{"files":{".editorconfig":"e7cdc2fbd037af724db853ad8e15da41b9cbfd9a91de3f5f6f5c1744999f359b",".github/workflows/ci.yml":"3b9ab0e17639daa59b4733902e393636da89e80f2bac4c324f68ac4c449c42ee","Cargo.toml":"b171ac3d460a5c0469ddddc2d339ba0713a46c7fe3c59917087d2692968ded9c","Makefile":"ce2a2928dc111730a110da88cab54306b8a4cbfcdf0d910a1e23caf0361d9b44","README.md":"efa179704670723885530efe9cea5fe53478495119d78ac94602f2dff3b4ed72","check.sh":"2fd562b5026c014b3e5491991ec6417745e3c21516c0ab8d6fdcce3ada418c87","cosmic-protocols.pc.in":"017f55d0898a7d1ca67fd182a3a1ebd195a3e7fa9c78efc93fa09b658d7c9b54","doc_index.html":"d47fc032bd4ab4754317df2211fe3a9a0f4d2bb9f6b16a6b3d93162ad9bca489","examples/toplevel-list.rs":"3bea75c6c551493ae7ede9da008295053eaf5cd4168d5510b51fecb3f0af3dbc","src/LICENSE":"89807acf2309bd285f033404ee78581602f3cd9b819a16ac2f0e5f60ff4a473e","src/lib.rs":"fa36d4bd21b3cd87be19ba7e530a8bbac58c1367c282669e87d398d6bd80145b","src/protocol_macro.rs":"a6333d62da8bd793d3d5c4e40b7cdb7a56262873ea5acddf836fc8fc21b155d3","unstable/cosmic-a11y-unstable-v1.xml":"91dbd11f3d1f104acf80e539c94bc614213f58fd68280086844280b7dac17e56","unstable/cosmic-corner-radius-unstable-v1.xml":"6cce8db4b16639c8d1a5615b1c6f16f249180c567cd814e0fd4b44a978a2da06","unstable/cosmic-image-capture-source-unstable-v1.xml":"cf5a4becac4f4a06ba8ed7cb6a18f2e8b5d2e8d2c0f2aaaa22bfc62ccf156387","unstable/cosmic-keyboard-layout-unstable-v1.xml":"b578e7fd35449dcbd003ecdef0bdc59e2651ec03dd6672002c26cae515aba915","unstable/cosmic-output-management-unstable-v1.xml":"27a1aec133d042bd5fe870e3ecbf3f2d915bd148b8b5a1f0704444b516cca59d","unstable/cosmic-overlap-notify-unstable-v1.xml":"e23ba6ee33e1c90341d81bf34c7c6b732511f272cfd12f3c4533da09beec3c6a","unstable/cosmic-session-lock-layer-v1.xml":"2848c7d2f8d023dca3d91c8f9434a3d92f32f9a22ab34091af8786728c160d49","unstable/cosmic-toplevel-info-unstable-v1.xml":"200186a7ab0adf308b8eae6051eecba78233985c81c6edfb55bd2102a2f1b5c8","unstable/cosmic-toplevel-management-unstable-v1.xml":"a625174bbf82304405c919bebcc43af7bf8720bb87243893e94707708fd0b224","unstable/cosmic-workspace-unstable-v1.xml":"c740e275fc0e7f893d6142eaa9322cde00c790d732c6364909f5b7b77498f3e4","unstable/cosmic-workspace-unstable-v2.xml":"18718216a8d1477af5a14d0e6a770515d45a10c678c5b08c92264713f2dde88d"},"package":null}
+\ ファイル末尾に改行がありません
+--- a/src/shell/element/surface.rs
++++ b/src/shell/element/surface.rs
+@@ -212,6 +212,21 @@
+ struct GlobalGeometry(Mutex<Option<Rectangle<i32, Global>>>);
+ 
+ impl CosmicSurface {
++    /// The process that owns the window: for a Wayland window the one on the other end of the connection, for an
++    /// X11 window the one in _NET_WM_PID (Xwayland's own connection says nothing about the X client).
++    pub fn pid(&self, dh: &smithay::reexports::wayland_server::DisplayHandle) -> Option<u32> {
++        use smithay::reexports::wayland_server::Resource as _;
++        match self.0.underlying_surface() {
++            WindowSurface::Wayland(toplevel) => toplevel
++                .wl_surface()
++                .client()?
++                .get_credentials(dh)
++                .ok()
++                .and_then(|credentials| u32::try_from(credentials.pid).ok()),
++            WindowSurface::X11(surface) => surface.pid(),
++        }
++    }
++
+     pub fn title(&self) -> String {
+         let title = match self.0.underlying_surface() {
+             WindowSurface::Wayland(toplevel) => with_states(toplevel.wl_surface(), |states| {
+--- a/src/wayland/handlers/toplevel_info.rs
++++ b/src/wayland/handlers/toplevel_info.rs
+@@ -1,6 +1,9 @@
+ // SPDX-License-Identifier: GPL-3.0-only
+ 
+-use smithay::utils::{Rectangle, user_data::UserDataMap};
++use smithay::{
++    reexports::wayland_server::DisplayHandle,
++    utils::{Rectangle, user_data::UserDataMap},
++};
+ 
+ use crate::{
+     shell::CosmicSurface,
+@@ -59,6 +62,10 @@
+         CosmicSurface::global_geometry(self)
+     }
+ 
++    fn pid(&self, dh: &DisplayHandle) -> Option<u32> {
++        CosmicSurface::pid(self, dh)
++    }
++
+     fn user_data(&self) -> &UserDataMap {
+         CosmicSurface::user_data(self)
+     }
+--- a/src/wayland/protocols/toplevel_info.rs
++++ b/src/wayland/protocols/toplevel_info.rs
+@@ -42,6 +42,8 @@
+     fn is_sticky(&self) -> bool;
+     fn is_resizing(&self) -> bool;
+     fn global_geometry(&self) -> Option<Rectangle<i32, Global>>;
++    /// The process that owns the window, if known.
++    fn pid(&self, dh: &DisplayHandle) -> Option<u32>;
+     fn user_data(&self) -> &UserDataMap;
+ }
+ 
+@@ -97,6 +99,7 @@
+ pub struct ToplevelHandleStateInner<W: Window> {
+     outputs: Vec<Output>,
+     geometry: Option<Rectangle<i32, Global>>,
++    pid: Option<u32>,
+     wl_outputs: HashSet<WlOutput>,
+     workspaces: Vec<WorkspaceHandle>,
+     title: String,
+@@ -111,6 +114,7 @@
+         ToplevelHandleState::new(ToplevelHandleStateInner {
+             outputs: Vec::new(),
+             geometry: None,
++            pid: None,
+             wl_outputs: HashSet::new(),
+             workspaces: Vec::new(),
+             title: String::new(),
+@@ -124,6 +128,7 @@
+         ToplevelHandleState::new(ToplevelHandleStateInner {
+             outputs: Vec::new(),
+             geometry: None,
++            pid: None,
+             wl_outputs: HashSet::new(),
+             workspaces: Vec::new(),
+             title: String::new(),
+@@ -318,7 +323,7 @@
+         F: for<'a> Fn(&'a Client) -> bool + Send + Sync + Clone + 'static,
+     {
+         let global = dh.create_global::<D, ZcosmicToplevelInfoV1, _>(
+-            3,
++            4,
+             ToplevelInfoGlobalData {
+                 filter: Box::new(client_filter.clone()),
+             },
+@@ -537,6 +542,12 @@
+         None
+     };
+ 
++    let new_pid = if instance.version() >= zcosmic_toplevel_handle_v1::EVT_PID_SINCE {
++        window.pid(dh).filter(|pid| handle_state.pid != Some(*pid))
++    } else {
++        None
++    };
++
+     let geometry_changed = if !window.is_resizing() {
+         let geometry = window.global_geometry();
+         if handle_state.geometry != geometry {
+@@ -557,6 +568,7 @@
+     if new_title.is_none()
+         && new_app_id.is_none()
+         && new_states.is_none()
++        && new_pid.is_none()
+         && !geometry_changed
+         && !outputs_changed
+         && !workspaces_changed
+@@ -588,6 +600,12 @@
+         changed = true;
+     }
+ 
++    if let Some(pid) = new_pid {
++        handle_state.pid = Some(pid);
++        instance.pid(pid);
++        changed = true;
++    }
++
+     if let Some(states) = new_states {
+         handle_state.states = Some(states.clone());
+         let states = states
