@@ -6,7 +6,7 @@ by anything else, and none is installed by `apt upgrade`.
 | Source package | Binary packages | Version | Built from |
 |---|---|---|---|
 | `rustls-ffi` | `librustls0.15.7`, `librustls-dev` | `0.15.7-1~smallgearlab1` (in `resolute`) | the upstream release tag, <https://github.com/rustls/rustls-ffi> |
-| `rustls-ffi-quic` | `librustls-quic0.15.7`, `librustls-quic-dev` | `0.15.7+quic1-1~smallgearlab2` | a tag of <https://github.com/small-gear-lab/rustls-ffi-quic> (`REV` names it) |
+| `rustls-ffi-quic` | `librustls-quic0.15.7`, `librustls-quic-dev` | `0.15.7+quic4-1~smallgearlab1` | a tag of <https://github.com/small-gear-lab/rustls-ffi-quic> (`REV` names it) |
 | `ngtcp2-crypto-rustls` | `libngtcp2-crypto-rustls0`, `-dev` | `1.16.0-1~smallgearlab1` | Ubuntu's ngtcp2 1.16.0 source and `src/` of the packaging |
 
 `rustls-ffi` is the library as upstream has it (curl's `--with-rustls` works against it; no QUIC). curl does not use it

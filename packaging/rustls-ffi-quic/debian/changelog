@@ -1,3 +1,17 @@
+rustls-ffi-quic (0.15.7+quic4-1~smallgearlab1) resolute; urgency=medium
+
+  * From the tag v0.15.7+quic4 (on the branch renamed), which is on the
+    upstream main of 2026-12-07 now (11 commits after the release v0.15.7:
+    dependency and CI updates and two small cleanups; no new release yet).
+  * New functions rustlsq_default_crypto_provider_sha256_start and
+    rustlsq_sha256_context_{update,finish,free}: an incremental SHA-256 with
+    the hash of the crypto provider (aws-lc-rs). curl 8.24.0 has no SHA-256 of
+    its own any more, and none for Rustls, which --pinnedpubkey needs. The
+    soname is the same, so the dependency of the packages that use it names
+    the version (dh_makeshlibs -V).
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Thu, 10 Dec 2026 15:00:00 +0900
+
 rustls-ffi-quic (0.15.7+quic3-1~smallgearlab1) resolute; urgency=medium
 
   * The QUIC API follows the conventions of rustls-ffi (rustls_result for what
