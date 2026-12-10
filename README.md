@@ -38,6 +38,9 @@ Packages built here:
 - `mutter` 50.1 (Ubuntu's packaging plus one patch): input-method-v2 and virtual-keyboard-v1 for fcitx5's Wayland
   frontend in GNOME Shell, off until an experimental feature is turned on (`docs/mutter-input-method.md`). In
   `resolute-testing`
+- `evdi` 1.15.1-197 (Synaptics' DisplayLink package, repacked with one patch to the DKMS source): the cursor plane of a
+  DisplayLink output is sent as rectangles to cosmic-comp too, and the place of a cursor that goes away is sent
+  (`docs/evdi-cursor.md`). In `resolute-testing`
 - `libssl4`: only the OpenSSL 4 runtime libraries, which Ubuntu 26.04 does not have (needed by the mainline kernel headers)
 - `clang`, `llvm`, `lld`, `lldb` and the other unversioned LLVM names: `llvm-defaults` meta packages that follow LLVM 24
   (apt.llvm.org's still point at 23). In `resolute-testing`

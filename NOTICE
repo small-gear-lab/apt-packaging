@@ -25,6 +25,11 @@ packaging/mutter/patches/
   keep the license notices they have in them (MIT-style). The rest of packaging/mutter (build.sh, tests, docs)
   is under the license of the repository.
 
+packaging/evdi/patches/
+  The patch written here changes evdi's own source (the kernel module of DisplayLink's driver, in the package
+  of Synaptics) and follows evdi's license, GPL-2.0 for the module. The rest of packaging/evdi (build.sh) is under the
+  license of the repository.
+
 packaging/cosmic/debian/
   System76's packaging of the COSMIC desktop components for Pop!_OS (the debian/ of each component in
   https://github.com/pop-os/cosmic-epoch), adapted here: debhelper-compat 13, the Rust toolchain and the vendored

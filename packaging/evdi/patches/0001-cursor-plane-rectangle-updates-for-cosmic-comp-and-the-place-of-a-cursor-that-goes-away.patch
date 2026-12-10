@@ -1,0 +1,55 @@
+Description: send the cursor of a DisplayLink output as rectangles for cosmic-comp too, and send the place of a cursor that goes away
+ With the cursor events of the DisplayLink driver off, evdi draws the cursor plane into the picture itself and has to
+ tell the driver what changed. Two things were wrong for a compositor that uses the cursor plane:
+ .
+ 1. When the cursor plane was turned off (the pointer left the output) nothing was marked as changed, so the picture of
+    the cursor stayed on the screen. Now the rectangle where it was is marked.
+ 2. The rectangles of the old and the new place of the cursor (instead of the whole picture) were used only for a buffer
+    made by a task named "gnome-shell". The name is now read from the first thread of the process, and "cosmic-comp"
+    is accepted as well: its threads that make the buffers are named "surface-<output>", which never matched.
+Author: marie-222 <289302950+marie-222@users.noreply.github.com>
+Forwarded: not-yet
+Last-Update: 2026-12-10
+
+--- a/evdi_gem.c
++++ b/evdi_gem.c
+@@ -61,13 +61,20 @@
+ };
+ #endif
+ 
++/*
++ * The compositors that are known to move the cursor plane with the damage of the cursor only: the
++ * rectangles of the old and the new place of the cursor are enough for them (see evdi_cursor_atomic_update).
++ * The name is taken from the first thread of the process, not from the thread that makes the buffer:
++ * a compositor makes its buffers in threads of its own (cosmic-comp: "surface-<output>").
++ */
+ static bool evdi_was_called_by_mutter(void)
+ {
+ 	char task_comm[TASK_COMM_LEN] = { 0 };
+ 
+-	get_task_comm(task_comm, current);
++	get_task_comm(task_comm, current->group_leader);
+ 
+-	return strcmp(task_comm, "gnome-shell") == 0;
++	return strcmp(task_comm, "gnome-shell") == 0 ||
++	       strcmp(task_comm, "cosmic-comp") == 0;
+ }
+ 
+ static bool evdi_drm_gem_object_use_import_attach(struct drm_gem_object *obj)
+--- a/evdi_modeset.c
++++ b/evdi_modeset.c
+@@ -385,6 +385,14 @@
+ 					rect = evdi_painter_framebuffer_size(evdi->painter);
+ 				}
+ 				evdi_painter_mark_dirty(evdi, &rect);
++			} else if (old_state->fb != NULL) {
++				/*
++				 * The cursor plane is turned off. The picture of the cursor is part of what is
++				 * sent to the screen, so the place where it was has to be sent again, or it stays
++				 * on the screen.
++				 */
++				evdi_cursor_atomic_get_rect(&old_rect, old_state);
++				evdi_painter_mark_dirty(evdi, &old_rect);
+ 			}
+ 			return;
+ 		}
