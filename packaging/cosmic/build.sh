@@ -1,0 +1,148 @@
+#!/bin/bash
+# Build one COSMIC component (cosmic-comp, cosmic-session, ...) as a deb from the tag tarball of its release in the
+# pop-os repository (epoch-<version>), with the local rustup toolchain (not Ubuntu's rustc/cargo).
+#
+#   build.sh fetch <component>   download https://github.com/pop-os/<component>/archive/refs/tags/epoch-<version>.tar.gz
+#                                (<version> is the upstream version in debian/<component>/changelog), check that the
+#                                tarball is the commit the tag points at and that its sha256 is the one in SHA256SUMS
+#                                (recorded on first use), `cargo vendor` every crate, and write
+#                                ~/.cache/cosmic-dl/orig/<component>_<version>.orig.tar.xz
+#                                (needs the network; the only step that does)
+#   build.sh build <component> [--no-clean]
+#                                fresh unpack of that tarball, debian/<component>/ copied in, build offline
+#   build.sh diff <component>    what debian/<component>/ here changes in the debian/ that upstream ships in the
+#                                same tarball (needs only the tarball that `fetch` downloaded: works offline)
+#
+# debian/<component>/ in this directory is the source of truth (it started as upstream's debian/, which is for
+# Pop!_OS, and is changed for Ubuntu 26.04); the work tree is thrown away on every build.
+# The version is the COSMIC Epoch release (epoch-1.12.0 -> 1.12.0-1~smallgearlab<N>), not the crate's own version.
+# The debs end up in ~/.cache/cosmic-dl/out/. Add them with
+#   sgl-reprepro includedeb resolute-testing ~/.cache/cosmic-dl/out/<package>_<version>_*.deb
+set -euo pipefail
+# -h/--help: the comment at the top of this file, before anything else is read or done.
+for a in "$@"; do
+    case "$a" in -h|--help) sed -n '2,/^set -e/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; exit 0 ;; esac
+done
+
+here=$(cd "$(dirname "$0")" && pwd)
+noclean=0
+args=()
+for a in "$@"; do
+    if [ "$a" = --no-clean ]; then noclean=1; else args+=("$a"); fi
+done
+set -- ${args[@]+"${args[@]}"}
+nc=()
+[ "$noclean" = 1 ] && nc=(-nc)
+cmd=${1:-}
+comp=${2:-}
+[ -n "$comp" ] && [ -d "$here/debian/$comp" ] || { echo "usage: $0 fetch|build|diff <component> [--no-clean]   (see --help)" >&2; exit 2; }
+
+dl=$HOME/.cache/cosmic-dl
+out=$dl/out
+cl=$here/debian/$comp/changelog
+full=$(dpkg-parsechangelog -l "$cl" -S Version)          # 1.12.0-1~smallgearlab1
+upstream=${full%-*}                                       # 1.12.0
+# The upstream repository is named like the component, except for these.
+case "$comp" in
+pop-launcher) repo=https://github.com/pop-os/launcher ;;
+*) repo=https://github.com/pop-os/$comp ;;
+esac
+tag=epoch-$upstream
+tarball=$dl/src/$comp-$tag.tar.gz
+orig=$dl/orig/${comp}_$upstream.orig.tar.xz
+bd=$dl/deb/$comp-$upstream
+work=$bd/$comp-$upstream
+
+# The local toolchain is rustup's. The build runs in an empty environment, so this is the one place that names
+# where cargo lives.
+cargo_bin=$HOME/.cargo/bin
+build_env() {
+    env -i HOME="$HOME" LOGNAME="${LOGNAME:-$USER}" USER="${USER:-$LOGNAME}" LANG=C.UTF-8 TERM="${TERM:-dumb}" \
+        PATH="$cargo_bin:/usr/sbin:/usr/bin:/sbin:/bin" \
+        RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" \
+        PKG_CONFIG_LIBDIR=/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/lib/pkgconfig:/usr/share/pkgconfig \
+        "$@"
+}
+
+case "$cmd" in
+fetch)
+    mkdir -p "$dl/src" "$dl/orig"
+    [ -f "$tarball" ] || env -u LD_LIBRARY_PATH /usr/bin/curl -fsSL -o "$tarball" "$repo/archive/refs/tags/$tag.tar.gz"
+    # GitHub's tag tarballs are not signed. Tie it to the tag instead: the tarball records the commit it was
+    # made from, which must equal the commit the tag points at on the remote.
+    # (process substitution: git stops reading after one block, which would make gzip fail under pipefail)
+    tar_commit=$(git get-tar-commit-id < <(gzip -dc "$tarball"))
+    tag_commit=$(git ls-remote "$repo" "refs/tags/$tag^{}" "refs/tags/$tag" | awk 'END{print $1}')
+    [ -n "$tar_commit" ] && [ "$tar_commit" = "$tag_commit" ] \
+        || { echo "tarball commit '$tar_commit' != tag commit '$tag_commit'" >&2; exit 1; }
+    echo "tarball is the commit $tar_commit of $tag"
+    # Trust on first use for the bytes of the tarball: remember its sha256 next to this script.
+    name=$comp-$tag.tar.gz
+    sum=$(sha256sum "$tarball" | cut -d' ' -f1)
+    if rg -q -- "  $name\$" "$here/SHA256SUMS" 2>/dev/null; then
+        [ "$(rg -- "  $name\$" "$here/SHA256SUMS" | cut -d' ' -f1)" = "$sum" ] \
+            || { echo "sha256 of $tarball differs from SHA256SUMS" >&2; exit 1; }
+        echo "sha256 matches SHA256SUMS"
+    else
+        echo "$sum  $name" >> "$here/SHA256SUMS"
+        echo "recorded sha256 $sum in SHA256SUMS (first use)"
+    fi
+    tmp=$(mktemp -d "$dl/fetch.XXXXXX")
+    trap 'rm -rf "$tmp"' EXIT
+    tree=$tmp/$comp-$upstream
+    mkdir "$tree"
+    tar -xzf "$tarball" -C "$tree" --strip-components=1
+    rm -rf "$tree/debian"       # ours replaces it
+    cd "$tree"
+    if [ -f Cargo.toml ]; then
+        mkdir -p .cargo
+        build_env cargo vendor --locked vendor > .cargo/config.toml
+        printf '\n[env]\nGIT_HASH = "%s"\n' "$tar_commit" >> .cargo/config.toml
+    else
+        echo "no Cargo.toml: nothing to vendor"
+    fi
+    cd "$tmp"
+    tar -cJf "$orig" "$comp-$upstream"
+    echo "vendored into $orig ($(du -h "$orig" | cut -f1))"
+    ;;
+diff)
+    [ -f "$tarball" ] || { echo "run '$0 fetch $comp' first (the tarball is not there)" >&2; exit 1; }
+    tmp=$(mktemp -d "$dl/diff.XXXXXX")
+    trap 'rm -rf "$tmp"' EXIT
+    mkdir -p "$tmp/upstream"
+    # only the debian/ that upstream ships (the tarball has one top directory)
+    tar -xzf "$tarball" -C "$tmp/upstream" --strip-components=1 --wildcards '*/debian/*' 2>/dev/null || true
+    mkdir -p "$tmp/upstream/debian"
+    # the exit status of diff only says that the two differ
+    diff -ruN "$tmp/upstream/debian" "$here/debian/$comp" \
+        | sed "s|$tmp/upstream/debian|upstream/debian|g; s|$here/debian/$comp|packaging/cosmic/debian/$comp|g" || true
+    ;;
+build)
+    [ -f "$orig" ] || { echo "run '$0 fetch $comp' first" >&2; exit 1; }
+    mkdir -p "$bd" "$out"
+    cp -f "$orig" "$bd/"
+    if [ "$noclean" = 1 ] && [ -d "$work/vendor" ]; then
+        echo "--no-clean: reusing the work tree $work"
+    else
+        rm -rf "$work"
+        tar -xJf "$orig" -C "$bd"
+    fi
+    rsync -a --delete "$here/debian/$comp/" "$work/debian/"
+    cd "$work"
+    # -d: Build-Depends cannot see rustup's cargo/rustc, so dpkg's dependency check is skipped.
+    # -nc: no `clean` first (dh_clean deletes *.orig, which vendored crates list in their checksum files).
+    build_env \
+        CARGO_HOME="$work/debian/cargo-home" CARGO_NET_OFFLINE=true \
+        DEB_BUILD_OPTIONS="nocheck parallel=$(nproc)" \
+        dpkg-buildpackage -us -uc -b -d -nc 2>&1 | tee "$dl/log-$comp-$full.txt"
+    cp -v "$bd"/*.deb "$out"/
+    for d in "$out"/*_"$full"_*.deb; do
+        [ -f "$d" ] && dpkg-deb -f "$d" Package Version Depends | sed 's/^/  /'
+    done
+    echo "done: $out"
+    ;;
+*)
+    echo "usage: $0 fetch|build|diff <component> [--no-clean]" >&2
+    exit 2
+    ;;
+esac
