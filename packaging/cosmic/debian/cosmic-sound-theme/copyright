@@ -1,0 +1,11 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: cosmic-sound-theme
+Upstream-Contact: System76 <info@system76.com>
+Source: https://github.com/pop-os/cosmic-sound-theme
+
+Files: *
+Copyright: System76 and the authors named in AUTHORS (Ian Santopietro)
+License: CC-BY-SA-4.0
+ This work is licensed under the Creative Commons Attribution-ShareAlike 4.0 International License. The text of
+ the license is in /usr/share/doc/cosmic-sound-theme/LICENSE, and at
+ https://creativecommons.org/licenses/by-sa/4.0/legalcode

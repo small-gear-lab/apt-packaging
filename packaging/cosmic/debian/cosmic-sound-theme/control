@@ -1,0 +1,18 @@
+Source: cosmic-sound-theme
+Section: sound
+Priority: optional
+Maintainer: marie-222 <289302950+marie-222@users.noreply.github.com>
+Build-Depends:
+    debhelper-compat (= 13),
+    meson,
+    ninja-build,
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/pop-os/cosmic-sound-theme
+
+Package: cosmic-sound-theme
+Architecture: all
+Depends:
+    ${misc:Depends},
+Description: Sound theme of the COSMIC desktop
+ The sounds of System76's COSMIC desktop environment, as a freedesktop sound theme (COSMIC).

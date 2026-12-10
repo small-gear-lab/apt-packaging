@@ -1,0 +1,9 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: cosmic-applets
+Source: https://github.com/pop-os/cosmic-applets
+
+Files: *
+Copyright: Copyright 2022 System76
+License: GPL-3.0-only
+ The upstream debian/copyright names MPL-2.0; the LICENSE of the repository and the license of every crate in it is
+ the GNU General Public License, version 3 (GPL-3.0-only), which is what is meant here.

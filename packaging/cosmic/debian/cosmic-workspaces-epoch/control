@@ -1,0 +1,23 @@
+Source: cosmic-workspaces
+Section: admin
+Priority: optional
+Maintainer: marie-222 <289302950+marie-222@users.noreply.github.com>
+Build-Depends:
+  debhelper-compat (= 13),
+  libegl1-mesa-dev,
+  libgbm-dev,
+  libinput-dev,
+  libudev-dev,
+  libxkbcommon-dev,
+  libwayland-dev,
+  pkg-config,
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/pop-os/cosmic-workspaces-epoch
+
+Package: cosmic-workspaces
+Architecture: amd64
+Depends:
+  ${misc:Depends},
+  ${shlibs:Depends}
+Description: Cosmic workspaces

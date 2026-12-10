@@ -1,0 +1,7 @@
+#!/usr/bin/make -f
+
+# A meson project with no compiled code: it installs the index.theme and the sounds.
+%:
+	dh $@ --buildsystem=meson
+
+override_dh_auto_test:

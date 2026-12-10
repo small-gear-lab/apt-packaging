@@ -1,0 +1,16 @@
+#!/usr/bin/make -f
+
+# The crates are vendored in the source tree (.cargo/config.toml points cargo at them): no network here.
+# VENDOR stays 0: the Makefile's VENDOR=1 would unpack vendor.tar, which it makes itself.
+%:
+	dh $@
+
+override_dh_auto_clean:
+
+override_dh_auto_build:
+	make all prefix=/usr
+
+override_dh_auto_install:
+	make install DESTDIR=$(CURDIR)/debian/cosmic-workspaces prefix=/usr
+
+override_dh_auto_test:

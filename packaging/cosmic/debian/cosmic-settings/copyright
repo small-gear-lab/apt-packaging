@@ -1,0 +1,8 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: cosmic-settings
+Source: https://github.com/pop-os/cosmic-settings
+
+Files: *
+Copyright: Copyright System76
+License: GPL-3.0-only
+ Most files carry SPDX-License-Identifier: GPL-3.0-only; a few carry MPL-2.0, which their headers say.

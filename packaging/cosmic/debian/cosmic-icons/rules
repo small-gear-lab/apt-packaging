@@ -1,0 +1,14 @@
+#!/usr/bin/make -f
+
+# Icons only: nothing is compiled, `just install` puts the files in place.
+%:
+	dh $@
+
+override_dh_auto_clean:
+
+override_dh_auto_build:
+
+override_dh_auto_install:
+	just rootdir=$(CURDIR)/debian/cosmic-icons install
+
+override_dh_auto_test:

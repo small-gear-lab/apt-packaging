@@ -1,0 +1,15 @@
+Source: cosmic-icons
+Section: admin
+Priority: optional
+Maintainer: marie-222 <289302950+marie-222@users.noreply.github.com>
+Build-Depends:
+  debhelper-compat (= 13),
+  just,
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/pop-os/cosmic-icons
+
+Package: cosmic-icons
+Architecture: all
+Depends: pop-icon-theme
+Description: Cosmic Icons
