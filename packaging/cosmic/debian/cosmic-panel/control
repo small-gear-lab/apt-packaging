@@ -1,0 +1,21 @@
+Source: cosmic-panel
+Section: admin
+Priority: optional
+Maintainer: marie-222 <289302950+marie-222@users.noreply.github.com>
+Build-Depends:
+  debhelper-compat (= 13),
+  just,
+  libwayland-dev,
+  libxkbcommon-dev,
+  pkg-config,
+  desktop-file-utils,
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/pop-os/cosmic-panel
+
+Package: cosmic-panel
+Architecture: amd64
+Depends:
+  ${misc:Depends},
+  ${shlibs:Depends}
+Description: XDG Shell Wrapper Panel for COSMIC

@@ -1,0 +1,55 @@
+Source: cosmic-session
+Section: admin
+Priority: optional
+Maintainer: marie-222 <289302950+marie-222@users.noreply.github.com>
+Build-Depends:
+    debhelper-compat (= 13),
+    just,
+    orca,
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/pop-os/cosmic-session
+
+Package: cosmic-session
+Architecture: amd64
+Conflicts: seatd
+Depends:
+    ${misc:Depends},
+    ${shlibs:Depends},
+    cosmic-app-library,
+    cosmic-applets,
+    cosmic-bg,
+    cosmic-comp,
+    cosmic-files,
+    cosmic-icons,
+    cosmic-idle,
+    cosmic-launcher,
+    cosmic-notifications,
+    cosmic-osd,
+    cosmic-osk,
+    cosmic-panel,
+    cosmic-randr,
+    cosmic-screenshot,
+    cosmic-settings,
+    cosmic-settings-daemon,
+    cosmic-workspaces,
+    fonts-open-sans,
+    gnome-keyring,
+    libsecret-1-0,
+    switcheroo-control,
+    xdg-desktop-portal-cosmic,
+    xwayland,
+Recommends:
+    cosmic-edit,
+    cosmic-greeter,
+    cosmic-monitor,
+    cosmic-player,
+    cosmic-store,
+    cosmic-term,
+    cosmic-viewer,
+    cosmic-wallpapers,
+    orca,
+    system-config-printer,
+Description: The session for the COSMIC desktop
+ The session of System76's COSMIC desktop environment: cosmic-session, the start-cosmic script, the systemd
+ target and the entry for the display manager.

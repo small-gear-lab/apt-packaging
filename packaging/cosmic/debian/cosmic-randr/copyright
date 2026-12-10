@@ -1,0 +1,6 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: cosmic-randr
+Source: https://github.com/pop-os/cosmic-randr
+Files: *
+Copyright: System76 <info@system76.com>
+License: MPL-2.0

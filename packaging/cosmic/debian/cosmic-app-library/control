@@ -1,0 +1,20 @@
+Source: cosmic-app-library
+Section: admin
+Priority: optional
+Maintainer: marie-222 <289302950+marie-222@users.noreply.github.com>
+Build-Depends:
+  debhelper-compat (= 13),
+  just,
+  pkg-config,
+  libxkbcommon-dev,
+  libwayland-dev,
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/pop-os/cosmic-app-library
+
+Package: cosmic-app-library
+Architecture: amd64
+Depends:
+  ${misc:Depends},
+  ${shlibs:Depends}
+Description: Cosmic App Library

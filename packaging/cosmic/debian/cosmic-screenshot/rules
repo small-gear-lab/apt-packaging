@@ -1,0 +1,18 @@
+#!/usr/bin/make -f
+
+# The crates are vendored in the source tree (.cargo/config.toml points cargo at them): no network here.
+%:
+	dh $@
+
+override_dh_auto_clean:
+
+override_dh_auto_build:
+	just build-release --frozen --offline
+
+override_dh_auto_install:
+	just rootdir=$(CURDIR)/debian/cosmic-screenshot install
+
+override_dh_auto_test:
+
+override_dh_shlibdeps:
+	dh_shlibdeps --dpkg-shlibdeps-params=--ignore-missing-info

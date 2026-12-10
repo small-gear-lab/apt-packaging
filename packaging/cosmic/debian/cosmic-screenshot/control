@@ -1,0 +1,15 @@
+Source: cosmic-screenshot
+Section: admin
+Priority: optional
+Maintainer: marie-222 <289302950+marie-222@users.noreply.github.com>
+Build-Depends:
+  debhelper-compat (= 13),
+    just (>= 1.13.0),
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/pop-os/cosmic-screenshot
+
+Package: cosmic-screenshot
+Architecture: amd64
+Depends: ${misc:Depends}, ${shlibs:Depends}
+Description: Cosmic Screenshot Utility

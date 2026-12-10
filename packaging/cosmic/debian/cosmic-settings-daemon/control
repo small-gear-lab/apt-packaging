@@ -1,0 +1,32 @@
+Source: cosmic-settings-daemon
+Section: admin
+Priority: optional
+Maintainer: marie-222 <289302950+marie-222@users.noreply.github.com>
+Build-Depends:
+  debhelper-compat (= 13),
+  just,
+  libclang-dev,
+  libudev-dev,
+  libinput-dev,
+  libpipewire-0.3-dev,
+  libspa-0.2-dev,
+  libssl-dev,
+  libxkbcommon-dev,
+  pkg-config,
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/pop-os/cosmic-settings-daemon
+
+Package: cosmic-settings-daemon
+Architecture: amd64
+Depends:
+  acpid,
+  pulseaudio-utils,
+  ${misc:Depends},
+  ${shlibs:Depends}
+Recommends:
+  breeze-icon-theme,
+  playerctl,
+  qt5ct,
+  qt6ct,
+Description: Cosmic settings daemon

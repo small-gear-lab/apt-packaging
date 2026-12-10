@@ -1,0 +1,7 @@
+cosmic-osk (1.12.0-1~smallgearlab1) resolute; urgency=medium
+
+  * COSMIC Epoch 1.12.0 (tag epoch-1.12.0 of cosmic-osk), built for Ubuntu 26.04 from the tag tarball with the
+    rustup toolchain; debian/ is upstream's, reworked: debhelper-compat 13, offline build of the vendored
+    crates, source format 3.0 (quilt).
+
+ -- marie-222 <289302950+marie-222@users.noreply.github.com>  Thu, 10 Dec 2026 13:00:00 +0900

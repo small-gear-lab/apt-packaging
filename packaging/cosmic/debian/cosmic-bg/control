@@ -1,0 +1,23 @@
+Source: cosmic-bg
+Section: admin
+Priority: optional
+Maintainer: marie-222 <289302950+marie-222@users.noreply.github.com>
+Build-Depends:
+  debhelper-compat (= 13),
+  just,
+  libdav1d-dev,
+  libwayland-dev,
+  libxkbcommon-dev,
+  mold,
+  nasm,
+  pkg-config,
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/pop-os/cosmic-bg
+
+Package: cosmic-bg
+Architecture: amd64
+Depends:
+  ${misc:Depends},
+  ${shlibs:Depends}
+Description: Cosmic Background

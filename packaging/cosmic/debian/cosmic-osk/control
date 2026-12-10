@@ -1,0 +1,21 @@
+Source: cosmic-osk
+Section: admin
+Priority: optional
+Maintainer: marie-222 <289302950+marie-222@users.noreply.github.com>
+Build-Depends:
+  debhelper-compat (= 13),
+    just (>= 1.13.0),
+    libudev-dev,
+    libxkbcommon-dev,
+    pkg-config,
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/pop-os/cosmic-osk
+
+Package: cosmic-osk
+Architecture: amd64
+Depends:
+    cosmic-icons,
+    ${misc:Depends},
+    ${shlibs:Depends}
+Description: COSMIC On-Screen Keyboard
