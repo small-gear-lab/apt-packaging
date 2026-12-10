@@ -8,8 +8,13 @@
 #                                (recorded on first use), `cargo vendor` every crate, and write
 #                                ~/.cache/cosmic-dl/orig/<component>_<version>.orig.tar.xz
 #                                (needs the network; the only step that does)
-#   build.sh build <component> [--no-clean]
+#   build.sh build <component> [--no-clean | --fresh-target]
 #                                fresh unpack of that tarball, debian/<component>/ copied in, build offline
+#                                The compiled crates are kept between builds (see "Kept target directory" in the build step of this script).
+#                                --fresh-target drops them for this component first. --no-clean keeps the whole work
+#                                tree of the last build instead (its debian/ is still copied in again): use it only when
+#                                nothing but debian/ metadata changed. A change of the source or of a patch is not that:
+#                                the tree would still have the old source and the old patch applied.
 #   build.sh diff <component>    what debian/<component>/ here changes in the debian/ that upstream ships in the
 #                                same tarball (needs only the tarball that `fetch` downloaded: works offline)
 #
@@ -18,7 +23,7 @@
 # The version is the COSMIC Epoch release (epoch-1.12.0 -> 1.12.0-1~smallgearlab<N>), not the crate's own version.
 # cosmic-ext-applet-runcat is the exception: its own releases, v0.1.0 -> 0.1.0-1~smallgearlab<N>.
 # The debs end up in ~/.cache/cosmic-dl/out/. Add them with
-#   sgl-reprepro includedeb resolute-testing ~/.cache/cosmic-dl/out/<package>_<version>_*.deb
+#   sgl-reprepro includedeb resolute ~/.cache/cosmic-dl/out/<package>_<version>_*.deb
 set -euo pipefail
 # -h/--help: the comment at the top of this file, before anything else is read or done.
 for a in "$@"; do
@@ -27,16 +32,21 @@ done
 
 here=$(cd "$(dirname "$0")" && pwd)
 noclean=0
+freshtarget=0
 args=()
 for a in "$@"; do
-    if [ "$a" = --no-clean ]; then noclean=1; else args+=("$a"); fi
+    case "$a" in
+    --no-clean) noclean=1 ;;
+    --fresh-target) freshtarget=1 ;;
+    *) args+=("$a") ;;
+    esac
 done
 set -- ${args[@]+"${args[@]}"}
 nc=()
 [ "$noclean" = 1 ] && nc=(-nc)
 cmd=${1:-}
 comp=${2:-}
-[ -n "$comp" ] && [ -d "$here/debian/$comp" ] || { echo "usage: $0 fetch|build|diff <component> [--no-clean]   (see --help)" >&2; exit 2; }
+[ -n "$comp" ] && [ -d "$here/debian/$comp" ] || { echo "usage: $0 fetch|build|diff <component> [--no-clean | --fresh-target]   (see --help)" >&2; exit 2; }
 
 dl=$HOME/.cache/cosmic-dl
 out=$dl/out
@@ -131,7 +141,35 @@ build)
         tar -xJf "$orig" -C "$bd"
     fi
     rsync -a --delete "$here/debian/$comp/" "$work/debian/"
+    # A crate of the tree whose build.rs does not say `rerun-if-changed` (cosmic-comp, cosmic-files, cosmic-notifications)
+    # has the whole package directory as its input, debian/ included: a debian/ file newer than the last build, which
+    # an edit of debian/control makes, would compile the crate again. Cargo only asks whether a file is *newer* than
+    # the last build, so debian/ is given one old date, and an edit there is no reason to compile.
+    find "$work/debian" -exec touch -h -d '2000-01-01 00:00:00 UTC' {} +
     cd "$work"
+    # Kept target directory: the source is unpacked fresh every time (so that the source and the patches are what
+    # they say), but the compiled crates stay in $dl/target/<component>, which the target directory of the tree links
+    # to. Cargo tells a changed source file of a crate of the tree by its time, and a vendored crate by its version
+    # only: a patch that changes a file of a vendored crate (our cosmic-protocols XML) must drop that crate's
+    # compiled files, or the old ones are used without a word. Not CARGO_TARGET_DIR: the justfiles of cosmic-applets,
+    # cosmic-settings and pop-launcher look in ./target for what they install.
+    # With --no-clean the tree already has the target directory that it was built with.
+    if [ "$noclean" != 1 ]; then
+        cache=$dl/target/$comp
+        [ "$freshtarget" = 1 ] && rm -rf "$cache"
+        mkdir -p "$cache"
+        rm -rf "$work/target"
+        ln -s "$cache" "$work/target"
+        for dir in $(sed -nP 's|^\+\+\+ b/vendor/([^/]+)/.*|\1|p' "$here/debian/$comp"/patches/*.patch 2>/dev/null | sort -u); do
+            spec=$dir
+            # two versions of one crate are vendored as <name>-<version>: cargo wants name@version
+            if [[ $dir =~ ^(.+)-([0-9]+\.[0-9]+\.[0-9]+.*)$ ]]; then spec=${BASH_REMATCH[1]}@${BASH_REMATCH[2]}; fi
+            echo "a patch changes the vendored crate $dir: dropping its compiled files from $cache"
+            build_env CARGO_HOME="$work/debian/cargo-home" CARGO_NET_OFFLINE=true \
+                cargo clean --release --offline -p "$spec" \
+                || { echo "could not drop $spec: dropping all of $cache" >&2; rm -rf "$cache"; mkdir -p "$cache"; }
+        done
+    fi
     # -d: Build-Depends cannot see rustup's cargo/rustc, so dpkg's dependency check is skipped.
     # -nc: no `clean` first (dh_clean deletes *.orig, which vendored crates list in their checksum files).
     build_env \
@@ -145,7 +183,7 @@ build)
     echo "done: $out"
     ;;
 *)
-    echo "usage: $0 fetch|build|diff <component> [--no-clean]" >&2
+    echo "usage: $0 fetch|build|diff <component> [--no-clean | --fresh-target]" >&2
     exit 2
     ;;
 esac

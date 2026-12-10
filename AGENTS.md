@@ -23,6 +23,12 @@ package family. This file is only the working rules.
 - Do not use `--no-clean` when the source, a patch, the compiler flags or `debian/rules` changed: build fresh.
   Where a package is built in a work tree that is always kept (`mozc`) or has nothing to compile (the fonts
   packages, `kitty-slang-compiler`), the option is accepted and does nothing.
+- `packaging/cosmic/build.sh` also keeps the compiled crates between builds, in `~/.cache/cosmic-dl/target/<component>`
+  (the `target` of the work tree is a link to it; the source is unpacked fresh every time). So a change of the source
+  or of a patch of the component's own code is rebuilt for what changed, and a new version reuses the vendored crates.
+  Cargo does not see a change in a vendored crate of the same version, so the script drops the compiled files of every
+  `vendor/<crate>/` that a patch touches. If something is changed there in another way, or a build looks stale, run it
+  with `--fresh-target`: that drops the kept crates of that component first. Judge a release by a build with it.
 - Keep the log of a long build: `./build.sh build 2>&1 | tee ~/.cache/<name>-dl/log-<what>.txt`. The scripts do
   not write one themselves.
 
