@@ -1,3 +1,12 @@
+cosmic-comp (1.12.0-1~smallgearlab3) resolute; urgency=medium
+
+  * The cursor plane of an evdi (DisplayLink) output is used again: the pointer moves on such an output without a new
+    frame at every step. COSMIC_DISABLE_EVDI_CURSOR_PLANE=1 gives the old behaviour (for an evdi that is not
+    patched, see the evdi package of this repository)
+    (patches/0002-kms-use-the-cursor-plane-of-evdi-unless-it-is-turned-off.patch).
+
+ -- marie-222 <289302950+marie-222@users.noreply.github.com>  Thu, 10 Dec 2026 21:00:00 +0900
+
 cosmic-comp (1.12.0-1~smallgearlab2) resolute; urgency=medium
 
   * Patch 0001: zcosmic_toplevel_info_v1 and zcosmic_toplevel_handle_v1 go to version 4, and the handle gets a

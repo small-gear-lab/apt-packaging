@@ -1,0 +1,47 @@
+Description: use the cursor plane of evdi (DisplayLink) outputs, unless it is turned off by an environment variable
+ cosmic-comp emptied the list of cursor planes of an evdi device ("Cursor planes on evdi sometimes don't disappear
+ correctly"). The cursor then goes into the picture of the output, and every move of the pointer on a DisplayLink
+ output is a new frame: drawn on the render device, copied into a buffer of evdi and sent over USB. On an output of the
+ render device the cursor plane moves it without a new frame. Measured on a laptop with two outputs on the Intel GPU
+ and two on DisplayLink: the evdi cursor plane was never part of a commit.
+ .
+ The two causes in evdi (the cursor that went away stays on the screen; only gnome-shell gets rectangles of the
+ cursor instead of the whole picture) are fixed in the patched evdi of this repository, which knows cosmic-comp by
+ name. With an evdi that is not patched, COSMIC_DISABLE_EVDI_CURSOR_PLANE=1 gives the old behaviour.
+Author: marie-222 <289302950+marie-222@users.noreply.github.com>
+Forwarded: not-needed
+Last-Update: 2026-12-10
+
+--- a/src/backend/kms/mod.rs
++++ b/src/backend/kms/mod.rs
+@@ -1147,15 +1147,21 @@
+                         }) {
+                             planes.overlay = vec![];
+                         }
+-                        // QUIRK: Cursor planes on evdi sometimes don't disappear correctly.
+-                        // TODO: Debug and figure out, as they can be a nice improvement.
+-                        if driver.as_ref().is_some_and(|driver| {
+-                            driver
+-                                .name()
+-                                .to_string_lossy()
+-                                .to_lowercase()
+-                                .contains("evdi")
+-                        }) {
++                        // QUIRK: Cursor planes on evdi did not disappear when they were turned off: with the cursor
++                        // events of the DisplayLink driver off, evdi draws the cursor into the picture itself and
++                        // did not send the place of a cursor that went away again. It also sent the whole picture
++                        // at every move of the cursor unless the compositor was gnome-shell. Both are fixed in the
++                        // evdi of this repository (cosmic-comp is known to it by name), so the cursor plane is used.
++                        // For an evdi without that fix, COSMIC_DISABLE_EVDI_CURSOR_PLANE=1 turns it off again.
++                        if crate::utils::env::bool_var("COSMIC_DISABLE_EVDI_CURSOR_PLANE").unwrap_or(false)
++                            && driver.as_ref().is_some_and(|driver| {
++                                driver
++                                    .name()
++                                    .to_string_lossy()
++                                    .to_lowercase()
++                                    .contains("evdi")
++                            })
++                        {
+                             planes.cursor = vec![];
+                         }
+ 
