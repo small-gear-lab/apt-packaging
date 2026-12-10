@@ -6,3 +6,5 @@ Files: *
 Copyright: Copyright System76
 License: GPL-3.0-only
  Most files carry SPDX-License-Identifier: GPL-3.0-only; a few carry MPL-2.0, which their headers say.
+ On Debian systems, the complete text of the GNU General Public License version 3 can be found in
+ /usr/share/common-licenses/GPL-3.
