@@ -30,7 +30,9 @@ packaging/cosmic/debian/
   https://github.com/pop-os/cosmic-epoch), adapted here: debhelper-compat 13, the Rust toolchain and the vendored
   crates built offline, packages for Ubuntu 26.04. The license of each component is given in the debian/copyright
   of its tree; they differ: GPL-3.0 (only, or or-later, as each component states it) for most, MPL-2.0 for
-  cosmic-randr, cosmic-bg, cosmic-applets and pop-launcher, CC-BY-SA-4.0 for cosmic-icons.
+  cosmic-randr, cosmic-bg and pop-launcher, CC-BY-SA-4.0 for cosmic-icons and cosmic-sound-theme. (The
+  debian/copyright that upstream ships with cosmic-applets says MPL-2.0; the code is GPL-3.0-only, which is what
+  the copyright of that tree says.)
 
 packaging/cosmic/debian/cosmic-comp/patches/
   The patch written here changes cosmic-comp's own source and follows its license, GPL-3.0-only. Its part in the
