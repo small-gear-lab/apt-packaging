@@ -1,0 +1,76 @@
+Description: end the alt-tab view when the compositor says that the modifiers were let go (cosmic-launcher alt-tab-commit)
+ The alt-tab view ended by what the keyboard told it about the modifiers. When the view got the keyboard focus it was told at once
+ that Alt was released (it was held), and a later real release could be missed. The view then closed by itself after about 90 ms,
+ taking the item that was selected at that moment: when the list of windows was late (the title of kitty changes all the time)
+ that was the window already in front, and Alt+Tab did nothing.
+ .
+ The compositor knows the state of the modifiers (GNOME Shell reads it itself for the same reason), so it now runs
+ `cosmic-launcher alt-tab-commit` when they are let go (patch of cosmic-comp). The view ends with that, and no more with its own
+ reading of the modifiers. Needs the cosmic-comp that sends it.
+Author: marie-222 <289302950+marie-222@users.noreply.github.com>
+Forwarded: not-yet
+Last-Update: 2026-12-10
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -40,7 +40,7 @@
+ use cosmic::widget::{autosize, button, divider, icon, id_container, mouse_area, scrollable, text};
+ use cosmic::{Element, keyboard_nav};
+ use cosmic_launch::gpu;
+-use iced::keyboard::{Key, Modifiers};
++use iced::keyboard::Key;
+ use iced::{Alignment, Color};
+ use pop_launcher::{ContextOption, GpuPreference, IconSource, SearchResult};
+ use serde::{Deserialize, Serialize};
+@@ -83,6 +83,8 @@
+     AltTabApps,
+     #[clap(about = "Like shift-alt-tab, with one entry for each application (the window used last)")]
+     ShiftAltTabApps,
++    #[clap(about = "Go to the selected window and close the alt-tab view (the compositor sends it when the modifiers are let go)")]
++    AltTabCommit,
+     #[clap(about = "Start the launcher with an input")]
+     Input { input: Option<String> },
+     #[clap(about = "Close the launcher if open")]
+@@ -368,10 +370,6 @@
+     }
+ }
+ 
+-fn alt_tab_modifier_is_released(modifiers: Modifiers) -> bool {
+-    !modifiers.alt() && !modifiers.logo() && !modifiers.control()
+-}
+-
+ impl cosmic::Application for CosmicLauncher {
+     type Message = Message;
+     type Executor = cosmic::executor::single::Executor;
+@@ -928,6 +926,14 @@
+                         self.request(launcher::Request::Search(String::new()));
+                         self.queue.push_back(Message::ShiftAltTab);
+                     }
++                    LauncherTasks::AltTabCommit => {
++                        // The compositor knows when the modifiers of the shortcut are let go, and says so. A round of the
++                        // alt-tab view ends with this (or with Escape or a click), not with what the keyboard reports about
++                        // the modifiers to this window.
++                        if self.alt_tab {
++                            return self.update(Message::AltRelease);
++                        }
++                    }
+                     LauncherTasks::Input { input } => {
+                         self.request(launcher::Request::Search(String::new()));
+                         if let Some(input) = input {
+@@ -1271,17 +1277,6 @@
+                 cosmic::iced::Event::PlatformSpecific(PlatformSpecific::Wayland(
+                     wayland::Event::Output(event, _),
+                 )) => Some(Message::Output(event)),
+-                cosmic::iced::Event::Keyboard(iced::keyboard::Event::KeyReleased {
+-                    key: Key::Named(Named::Alt | Named::Super | Named::Control),
+-                    ..
+-                }) => Some(Message::AltRelease),
+-                cosmic::iced::Event::Keyboard(iced::keyboard::Event::KeyReleased {
+-                    modifiers,
+-                    ..
+-                }) if alt_tab_modifier_is_released(modifiers) => Some(Message::AltRelease),
+-                cosmic::iced::Event::Keyboard(iced::keyboard::Event::ModifiersChanged(
+-                    modifiers,
+-                )) if alt_tab_modifier_is_released(modifiers) => Some(Message::AltRelease),
+                 cosmic::iced::Event::Keyboard(iced::keyboard::Event::KeyPressed {
+                     key,
+                     text: _,

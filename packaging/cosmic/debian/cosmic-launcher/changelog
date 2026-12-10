@@ -1,3 +1,19 @@
+cosmic-launcher (1.12.0-1~smallgearlab3) resolute; urgency=medium
+
+  * The alt-tab view ends when the compositor runs the new subcommand alt-tab-commit (the modifier key of the shortcut was let go),
+    and no more by its own reading of the modifiers, which went wrong when the view got the focus
+    (patches/0002-alt-tab-commit-from-the-compositor.patch). Needs the cosmic-comp that sends it (1.12.0-1~smallgearlab4).
+
+ -- marie-222 <289302950+marie-222@users.noreply.github.com>  Thu, 10 Dec 2026 22:30:00 +0900
+
+cosmic-launcher (1.12.0-1~smallgearlab2) resolute; urgency=medium
+
+  * New subcommands alt-tab-apps and shift-alt-tab-apps: the alt-tab view with one entry for each application (the window used
+    last), like the application switcher of GNOME Shell on Super+Tab
+    (patches/0001-alt-tab-apps-one-entry-for-each-application.patch).
+
+ -- marie-222 <289302950+marie-222@users.noreply.github.com>  Thu, 10 Dec 2026 21:30:00 +0900
+
 cosmic-launcher (1.12.0-1~smallgearlab1) resolute; urgency=medium
 
   * COSMIC Epoch 1.12.0 (tag epoch-1.12.0 of cosmic-launcher), built for Ubuntu 26.04 from the tag tarball with the

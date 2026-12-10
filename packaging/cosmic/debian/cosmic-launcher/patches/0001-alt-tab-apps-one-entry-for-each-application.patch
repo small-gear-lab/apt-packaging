@@ -1,0 +1,99 @@
+Description: add an alt-tab view with one entry for each application (cosmic-launcher alt-tab-apps)
+ The window switcher of COSMIC (cosmic-launcher alt-tab) lists every window of every application, side by side. GNOME
+ Shell has a second switcher, on Super+Tab, that groups the windows by application: one entry for each, going to the window
+ of it that was used last. The new subcommands alt-tab-apps and shift-alt-tab-apps open the same view and keep only the
+ first window of each application in the list (the list is ordered by use, the window used last first). Everything else is
+ shared with alt-tab: the view stays while the modifier is held, Tab and Shift+Tab move, and releasing the modifier goes to
+ the entry. Bind them with a custom shortcut (Spawn "cosmic-launcher alt-tab-apps").
+Author: marie-222 <289302950+marie-222@users.noreply.github.com>
+Forwarded: not-yet
+Last-Update: 2026-12-10
+
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -79,6 +79,10 @@
+     AltTab,
+     #[clap(about = "Toggle the launcher and switch to the alt-tab view")]
+     ShiftAltTab,
++    #[clap(about = "Like alt-tab, with one entry for each application (the window used last)")]
++    AltTabApps,
++    #[clap(about = "Like shift-alt-tab, with one entry for each application (the window used last)")]
++    ShiftAltTabApps,
+     #[clap(about = "Start the launcher with an input")]
+     Input { input: Option<String> },
+     #[clap(about = "Close the launcher if open")]
+@@ -159,6 +163,8 @@
+     last_hide: Instant,
+     alt_tab: bool,
+     alt_tab_released: bool,
++    /// The alt-tab view shows one entry for each application, not one for each window.
++    alt_tab_group: bool,
+     window_id: window::Id,
+     queue: VecDeque<Message>,
+     result_ids: Vec<Id>,
+@@ -275,6 +281,7 @@
+         self.focused = 0;
+         self.alt_tab = false;
+         self.alt_tab_released = false;
++        self.alt_tab_group = false;
+         self.queue.clear();
+         self.hand_over.clear();
+ 
+@@ -409,6 +416,7 @@
+             last_hide: Instant::now(),
+             alt_tab: false,
+             alt_tab_released: false,
++            alt_tab_group: false,
+             window_id: SurfaceId::unique(),
+             queue: VecDeque::new(),
+             result_ids: (0..10)
+@@ -596,6 +604,13 @@
+                             let b = i32::from(b.window.is_none());
+                             a.cmp(&b)
+                         });
++                        if self.alt_tab && self.alt_tab_group {
++                            // One entry for each application: its first window in the list (the one used last).
++                            let mut seen = std::collections::HashSet::new();
++                            list.retain(|item| {
++                                item.window.is_none() || seen.insert(item.name.clone())
++                            });
++                        }
+                         self.launcher_items.splice(.., list);
+                         if self.result_ids.len() < self.launcher_items.len() {
+                             self.result_ids.extend(
+@@ -873,8 +888,13 @@
+                     self.surface_state = SurfaceState::WaitingToBeShown;
+                 }
+ 
++                let group = matches!(
++                    cmd,
++                    LauncherTasks::AltTabApps | LauncherTasks::ShiftAltTabApps
++                );
++
+                 match cmd {
+-                    LauncherTasks::AltTab => {
++                    LauncherTasks::AltTab | LauncherTasks::AltTabApps => {
+                         if self.alt_tab {
+                             if self.surface_state == SurfaceState::WaitingToBeShown
+                                 || self.launcher_items.is_empty()
+@@ -887,10 +907,11 @@
+ 
+                         self.alt_tab = true;
+                         self.alt_tab_released = false;
++                        self.alt_tab_group = group;
+                         self.request(launcher::Request::Search(String::new()));
+                         self.queue.push_back(Message::AltTab);
+                     }
+-                    LauncherTasks::ShiftAltTab => {
++                    LauncherTasks::ShiftAltTab | LauncherTasks::ShiftAltTabApps => {
+                         if self.alt_tab {
+                             if self.surface_state == SurfaceState::WaitingToBeShown
+                                 || self.launcher_items.is_empty()
+@@ -903,6 +924,7 @@
+ 
+                         self.alt_tab = true;
+                         self.alt_tab_released = false;
++                        self.alt_tab_group = group;
+                         self.request(launcher::Request::Search(String::new()));
+                         self.queue.push_back(Message::ShiftAltTab);
+                     }
