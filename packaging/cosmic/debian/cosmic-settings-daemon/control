@@ -21,6 +21,7 @@ Package: cosmic-settings-daemon
 Architecture: amd64
 Depends:
   acpid,
+  cosmic-sound-theme,
   pulseaudio-utils,
   ${misc:Depends},
   ${shlibs:Depends}
