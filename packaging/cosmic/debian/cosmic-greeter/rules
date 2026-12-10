@@ -1,0 +1,29 @@
+#!/usr/bin/make -f
+
+# The crates are vendored in the source tree (.cargo/config.toml points cargo at them): no network here.
+# The tarball has no .git, which build.rs (vergen) asks for: the commit of the tag epoch-1.12.0 and its date are given.
+export VERGEN_GIT_SHA = d01786a53f82e1f1ad1fa9ca1634f0a4906fd84c
+export VERGEN_GIT_COMMIT_DATE = 2026-11-25
+export DESTDIR = debian/tmp
+
+%:
+	dh $@
+
+override_dh_auto_clean:
+
+override_dh_auto_build:
+	just build-release --frozen --offline
+
+override_dh_auto_install:
+	just rootdir=$(CURDIR)/$(DESTDIR) install-debian
+
+override_dh_auto_test:
+
+execute_after_dh_install:
+	dh_installpam
+	dh_installsysusers
+
+# the greeter is started when the person chooses it as the display manager, not by the installation
+override_dh_installsystemd:
+	dh_installsystemd -pcosmic-greeter --no-start -r cosmic-greeter.service
+	dh_installsystemd -pcosmic-greeter-daemon cosmic-greeter-daemon.service

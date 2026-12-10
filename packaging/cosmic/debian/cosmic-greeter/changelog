@@ -1,0 +1,9 @@
+cosmic-greeter (1.12.0-1~smallgearlab1) resolute; urgency=medium
+
+  * COSMIC Epoch 1.12.0 (tag epoch-1.12.0 of cosmic-greeter), built for Ubuntu 26.04 from the tag tarball with the
+    rustup toolchain.
+  * The clock, the user and the password field of the login screen and of the screen lock are only on the outputs that
+    `ui_outputs` of the config names (none named is there: the first output; not set: every output, as upstream)
+    (patches/0001-lock-and-login-screens-show-the-clock-and-password-field-only-on-the-outputs-of-ui_outputs.patch).
+
+ -- marie-222 <289302950+marie-222@users.noreply.github.com>  Thu, 10 Dec 2026 22:30:00 +0900

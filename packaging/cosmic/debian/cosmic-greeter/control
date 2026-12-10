@@ -1,0 +1,46 @@
+Source: cosmic-greeter
+Section: admin
+Priority: optional
+Maintainer: marie-222 <289302950+marie-222@users.noreply.github.com>
+Build-Depends:
+    debhelper-compat (= 13),
+    just,
+    libclang-dev,
+    libdav1d-dev,
+    libinput-dev,
+    libpam-dev,
+    libwayland-dev,
+    libxkbcommon-dev,
+    pkg-config,
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/pop-os/cosmic-greeter
+
+Package: cosmic-greeter
+Architecture: amd64
+Pre-Depends: greetd,
+Depends:
+    adduser,
+    cosmic-comp,
+    cosmic-greeter-daemon,
+    cosmic-randr,
+    dbus,
+    libpam-gnome-keyring,
+    ${misc:Depends},
+    ${shlibs:Depends}
+Recommends: xinit
+Suggests: libpam-fprintd
+Provides: x-display-manager
+Description: Login screen and lock screen of the COSMIC desktop
+ The greeter that greetd runs (inside a cosmic-comp of its own, as the user cosmic-greeter), and the screen lock
+ that cosmic-session starts for the user's session. It unlocks the keyring of the user (pam_gnome_keyring) at the login.
+ Installing the package asks which display manager is the default (debconf); it is not started by the installation.
+
+Package: cosmic-greeter-daemon
+Architecture: amd64
+Depends:
+    ${misc:Depends},
+    ${shlibs:Depends}
+Description: Daemon of the login screen of the COSMIC desktop
+ The D-Bus service (com.system76.CosmicGreeter) that cosmic-greeter asks for the settings of the users (background,
+ time format, ...), which the greeter's own user cannot read.
