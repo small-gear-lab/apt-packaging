@@ -1,0 +1,7 @@
+cosmic-ext-applet-runcat (0.1.0-1~smallgearlab1) resolute; urgency=medium
+
+  * First package: a COSMIC panel applet, a cat that runs faster as the CPU gets busier (RunCat for GNOME Shell,
+    written again in Rust for libcosmic), from the tag v0.1.0 of small-gear-lab/cosmic-ext-applet-runcat. Built with
+    the rustup toolchain, the crates vendored and built offline.
+
+ -- marie-222 <289302950+marie-222@users.noreply.github.com>  Thu, 10 Dec 2026 17:00:00 +0900

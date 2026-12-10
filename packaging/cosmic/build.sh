@@ -16,6 +16,7 @@
 # debian/<component>/ in this directory is the source of truth (it started as upstream's debian/, which is for
 # Pop!_OS, and is changed for Ubuntu 26.04); the work tree is thrown away on every build.
 # The version is the COSMIC Epoch release (epoch-1.12.0 -> 1.12.0-1~smallgearlab<N>), not the crate's own version.
+# cosmic-ext-applet-runcat is the exception: its own releases, v0.1.0 -> 0.1.0-1~smallgearlab<N>.
 # The debs end up in ~/.cache/cosmic-dl/out/. Add them with
 #   sgl-reprepro includedeb resolute-testing ~/.cache/cosmic-dl/out/<package>_<version>_*.deb
 set -euo pipefail
@@ -42,12 +43,14 @@ out=$dl/out
 cl=$here/debian/$comp/changelog
 full=$(dpkg-parsechangelog -l "$cl" -S Version)          # 1.12.0-1~smallgearlab1
 upstream=${full%-*}                                       # 1.12.0
-# The upstream repository is named like the component, except for these.
+# The upstream repository is named like the component and a release is the tag epoch-<version>, except for these.
+tag=epoch-$upstream
 case "$comp" in
 pop-launcher) repo=https://github.com/pop-os/launcher ;;
+# not part of COSMIC Epoch: an applet of our own, released as v<version>
+cosmic-ext-applet-runcat) repo=https://github.com/small-gear-lab/$comp; tag=v$upstream ;;
 *) repo=https://github.com/pop-os/$comp ;;
 esac
-tag=epoch-$upstream
 tarball=$dl/src/$comp-$tag.tar.gz
 orig=$dl/orig/${comp}_$upstream.orig.tar.xz
 bd=$dl/deb/$comp-$upstream

@@ -1,0 +1,16 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: cosmic-ext-applet-runcat
+Source: https://github.com/small-gear-lab/cosmic-ext-applet-runcat
+
+Files: *
+Copyright: 2026 Small Gear Lab, 2026 Marie
+License: GPL-3.0
+ The GNU General Public License, version 3, as RunCat for GNOME Shell (https://github.com/win0err/gnome-runcat,
+ Copyright Sergei Kolesnikov), which the program is derived from; neither says whether it is "only" or "or later".
+ The text is in /usr/share/common-licenses/GPL-3.
+
+Files: res/cat/*
+Copyright: 2018 Takuto Nakamura
+License: Apache-2.0
+ The cat images of https://github.com/Kyome22/menubar_runcat, unchanged. The text of the license is in
+ /usr/share/common-licenses/Apache-2.0.

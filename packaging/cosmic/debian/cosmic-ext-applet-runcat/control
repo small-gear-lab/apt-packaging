@@ -1,0 +1,26 @@
+Source: cosmic-ext-applet-runcat
+Section: x11
+Priority: optional
+Maintainer: marie-222 <289302950+marie-222@users.noreply.github.com>
+Build-Depends:
+    debhelper-compat (= 13),
+    just,
+    libxkbcommon-dev,
+    pkg-config,
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/small-gear-lab/cosmic-ext-applet-runcat
+
+Package: cosmic-ext-applet-runcat
+Architecture: amd64
+Depends:
+    ${misc:Depends},
+    ${shlibs:Depends},
+Recommends:
+    cosmic-panel,
+Suggests:
+    cosmic-monitor,
+Description: Panel applet for COSMIC: a cat that runs faster as the CPU gets busier
+ RunCat for GNOME Shell, written again in Rust for libcosmic. The cat runs in the panel at a speed that follows the
+ use of the CPU, and sleeps when the CPU is idle; a click opens the settings (what to show, the idle threshold,
+ inverted speed, smoothing, and the system monitor).
