@@ -1,3 +1,13 @@
+cosmic-settings-daemon (1.12.0-1~smallgearlab2) resolute; urgency=medium
+
+  * The headset route that was asked about is kept by the name of the card for a card on the board (alsa_card.pci-*), and
+    put back when the card is added again, so that the question "which device type?" is not asked at every switch of
+    virtual terminal (the sound card goes to the session in front and comes back as a new device); a headset that is
+    really unplugged is still asked about again
+    (patches/0001-audio-keep-the-headset-choice-of-a-built-in-card-when-it-goes-away.patch).
+
+ -- marie-222 <289302950+marie-222@users.noreply.github.com>  Thu, 10 Dec 2026 19:00:00 +0900
+
 cosmic-settings-daemon (1.12.0-1~smallgearlab1) resolute; urgency=medium
 
   * COSMIC Epoch 1.12.0 (tag epoch-1.12.0 of cosmic-settings-daemon), built for Ubuntu 26.04 from the tag tarball with the

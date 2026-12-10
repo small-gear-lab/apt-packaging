@@ -1,0 +1,84 @@
+Description: do not ask again about a headset when a built-in sound card goes away and comes back
+ cosmic-settings-daemon asks (cosmic-osd confirm-headphones) when a headset route of a device becomes available. What
+ it remembers of the answer is kept for the id of the device and dropped when the device is removed. A built-in sound
+ card is removed from the sound server of a session when another session comes to the front (the card is handed to
+ the session whose virtual terminal is shown) and added again, with a new id, when it comes back: so it was a new
+ device and the question was asked at every switch of virtual terminal.
+ .
+ Now the route that was asked about is also kept by the name of the card, for a card on the board (alsa_card.pci-*),
+ and put back when that card is added again. A route that becomes unavailable still clears it (a headset that is
+ really unplugged is asked about again), and a card that is plugged in (USB, Bluetooth) is not touched, since it goes
+ away with its headset.
+Author: marie-222 <289302950+marie-222@users.noreply.github.com>
+Forwarded: not-yet
+Last-Update: 2026-12-10
+
+--- a/audio-server/src/backend.rs	2026-12-10 18:18:41.648622648 +0900
++++ b/audio-server/src/backend.rs	2026-12-10 18:18:50.475465188 +0900
+@@ -10,6 +10,7 @@
+ use futures_util::{SinkExt, StreamExt};
+ use intmap::IntMap;
+ use pipewire::Availability;
++use std::collections::HashMap;
+ use std::process::Stdio;
+ use std::sync::{Arc, OnceLock};
+ use std::time::Instant;
+@@ -23,6 +24,12 @@
+ 
+ pub static INITIATED_TIME: OnceLock<std::time::Instant> = OnceLock::new();
+ 
++/// A card on the board (PCI), not one that is plugged in (USB, Bluetooth): it is not removed when a headset is
++/// unplugged from its jack, so a card of this kind that goes away and comes back is the same card.
++fn card_is_built_in(name: &str) -> bool {
++    name.starts_with("alsa_card.pci-")
++}
++
+ #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+ enum DeviceProfileKind {
+     Headphone,
+@@ -95,6 +102,11 @@
+     device_headset_profiles: IntMap<DeviceId, HeadsetProfiles>,
+     /// Check if a newly-added device requires an OSD dialog.
+     device_headset_check: IntMap<DeviceId, Option<i32>>,
++    /// The headset route that was asked about, by the name of a card that is built in. Such a card goes away
++    /// and comes back with its session (the sound card is handed to the session that is in front when the
++    /// virtual terminal is switched), and the device is added again with a new id: without this it would be a new
++    /// device that asks again at every switch.
++    headset_check_by_card: HashMap<String, i32>,
+     /// Track which profile is currently assigned to each device.
+     active_profiles: IntMap<DeviceId, pipewire::Profile>,
+     /// Track which routes are currently active on each device.
+@@ -198,6 +210,7 @@
+             active_profiles: Default::default(),
+             active_routes: Default::default(),
+             device_headset_check: Default::default(),
++            headset_check_by_card: Default::default(),
+             device_headset_profiles: Default::default(),
+             device_routes: Default::default(),
+             active_sink_node: Default::default(),
+@@ -956,7 +969,10 @@
+ 
+                 // Ignore headset detection for bluetooth devices.
+                 if !info.name.starts_with("bluez") {
+-                    self.device_headset_check.insert(device.id, None);
++                    let previous = card_is_built_in(&info.name)
++                        .then(|| self.headset_check_by_card.get(&info.name).copied())
++                        .flatten();
++                    self.device_headset_check.insert(device.id, previous);
+                 }
+ 
+                 self.device_info.insert(device.id, info.clone());
+@@ -1177,7 +1193,12 @@
+ 
+     async fn remove_device(&mut self, id: DeviceId) {
+         tracing::debug!(target: "audio-backend", "Device {id} removed");
+-        _ = self.device_headset_check.remove(id);
++        if let Some(Some(route)) = self.device_headset_check.remove(id)
++            && let Some(info) = self.device_info.get(id)
++            && card_is_built_in(&info.name)
++        {
++            self.headset_check_by_card.insert(info.name.clone(), route);
++        }
+         _ = self.device_headset_profiles.remove(id);
+         _ = self.device_info.remove(id);
+         _ = self.device_profiles.remove(id);
