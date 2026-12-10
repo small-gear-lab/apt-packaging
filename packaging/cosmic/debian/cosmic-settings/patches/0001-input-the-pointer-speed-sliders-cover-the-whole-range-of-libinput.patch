@@ -1,0 +1,45 @@
+Description: let the pointer speed sliders of the mouse and the touchpad cover the whole range of libinput
+ The speed of a pointer is a number from -1.0 to 1.0 (libinput). The sliders showed (speed + 0.81) * 70.71 on a scale from 0 to
+ 100, which ends at a speed of 0.604: the fastest the settings could give was a little more than half of the way from
+ the default to the top. The default (0.0) also was at 57 of 100 and not at the middle (50), where the slider has its
+ breakpoint. The scale now is (speed + 1.0) * 50: 0 is -1.0, 50 is the default 0.0 and 100 is 1.0. The slider of the
+ touchpad also starts at 0, like the one of the mouse (it started at 1).
+Author: marie-222 <289302950+marie-222@users.noreply.github.com>
+Forwarded: not-yet
+Last-Update: 2026-12-10
+
+--- a/cosmic-settings/src/pages/input/mouse.rs
++++ b/cosmic-settings/src/pages/input/mouse.rs
+@@ -77,11 +77,11 @@
+                             .acceleration
+                             .as_ref()
+                             .map_or(0.0, |x| x.speed)
+-                            + 0.81)
+-                            * 70.71;
++                            + 1.0)
++                            * 50.0;
+ 
+                         let slider = widget::slider(0.0..=100.0, value, |value| {
+-                            Message::SetMouseSpeed((value / 70.71) - 0.81, false)
++                            Message::SetMouseSpeed((value / 50.0) - 1.0, false)
+                         })
+                         .width(Length::Fill)
+                         .breakpoints(&[50.0])
+--- a/cosmic-settings/src/pages/input/touchpad.rs
++++ b/cosmic-settings/src/pages/input/touchpad.rs
+@@ -92,11 +92,11 @@
+                             .acceleration
+                             .as_ref()
+                             .map_or(0.0, |x| x.speed)
+-                            + 0.81)
+-                            * 70.71;
++                            + 1.0)
++                            * 50.0;
+ 
+-                        let slider = widget::slider(1.0..=100.0, value, |value| {
+-                            Message::SetMouseSpeed((value / 70.71) - 0.81, true)
++                        let slider = widget::slider(0.0..=100.0, value, |value| {
++                            Message::SetMouseSpeed((value / 50.0) - 1.0, true)
+                         })
+                         .width(Length::Fill)
+                         .breakpoints(&[50.0])
