@@ -176,7 +176,8 @@ build)
         CARGO_HOME="$work/debian/cargo-home" CARGO_NET_OFFLINE=true \
         DEB_BUILD_OPTIONS="nocheck parallel=$(nproc)" \
         dpkg-buildpackage -us -uc -b -d -nc 2>&1 | tee "$dl/log-$comp-$full.txt"
-    cp -v "$bd"/*.deb "$out"/
+    # only the debs of this version: the directory still has those of the versions built before
+    cp -v "$bd"/*_"$full"_*.deb "$out"/
     for d in "$out"/*_"$full"_*.deb; do
         [ -f "$d" ] && dpkg-deb -f "$d" Package Version Depends | sed 's/^/  /'
     done
