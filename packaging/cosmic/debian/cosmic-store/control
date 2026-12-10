@@ -1,0 +1,25 @@
+Source: cosmic-store
+Section: admin
+Priority: optional
+Maintainer: marie-222 <289302950+marie-222@users.noreply.github.com>
+Build-Depends:
+  debhelper-compat (= 13),
+    git,
+    just (>= 1.13.0),
+    libflatpak-dev,
+    libssl-dev,
+    libxkbcommon-dev,
+    pkg-config,
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/pop-os/cosmic-store
+
+Package: cosmic-store
+Architecture: amd64
+Depends:
+    cosmic-icons,
+    ${misc:Depends},
+    ${shlibs:Depends}
+Description: Application store of the COSMIC desktop
+ The store of COSMIC, for Flatpak applications. This build does not have the PackageKit backend that the packaging
+ for Pop!_OS turns on, and does not depend on appstream-data-pop (Pop!_OS only). It is a work in progress upstream.

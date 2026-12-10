@@ -1,0 +1,22 @@
+Source: cosmic-viewer
+Section: admin
+Priority: optional
+Maintainer: marie-222 <289302950+marie-222@users.noreply.github.com>
+Build-Depends:
+  debhelper-compat (= 13),
+    cmake,
+    just (>= 1.13.0),
+    pkg-config,
+    libheif-dev,
+    libxkbcommon-dev,
+    nasm,
+    zlib1g-dev,
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/pop-os/cosmic-viewer
+
+Package: cosmic-viewer
+Architecture: amd64
+Depends: ${misc:Depends}, ${shlibs:Depends}
+Description: Image viewer of the COSMIC desktop
+ The image viewer of COSMIC.

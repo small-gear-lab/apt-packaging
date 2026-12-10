@@ -1,0 +1,3 @@
+# libyaml is in the binary as the unsafe-libyaml crate (a translation of libyaml to Rust, pulled in by serde_yaml),
+# not linked from the system library.
+cosmic-store: embedded-library libyaml [usr/bin/cosmic-store]

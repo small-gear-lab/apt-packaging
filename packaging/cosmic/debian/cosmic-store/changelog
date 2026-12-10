@@ -1,0 +1,16 @@
+cosmic-store (1.12.0-1~smallgearlab2) resolute; urgency=medium
+
+  * A lintian override for embedded-library libyaml: the library is built into the binary by a crate (not linked from the
+    system), which is how the package is built.
+
+ -- marie-222 <289302950+marie-222@users.noreply.github.com>  Thu, 10 Dec 2026 20:00:00 +0900
+
+cosmic-store (1.12.0-1~smallgearlab1) resolute; urgency=medium
+
+  * COSMIC Epoch 1.12.0 (tag epoch-1.12.0 of cosmic-store), built for Ubuntu 26.04 from the tag tarball with the
+    rustup toolchain; debian/ is upstream's, reworked: debhelper-compat 13, offline build of the vendored
+    crates, source format 3.0 (quilt).
+  * Built without the packagekit feature, which the packaging for Pop!_OS turns on: the PackageKit service is masked here,
+    and the store keeps its Flatpak backend. appstream-data-pop (Pop!_OS only) is dropped from the Depends.
+
+ -- marie-222 <289302950+marie-222@users.noreply.github.com>  Thu, 10 Dec 2026 13:00:00 +0900

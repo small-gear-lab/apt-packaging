@@ -1,0 +1,3 @@
+# libjpeg-turbo is built into the binary by the turbojpeg-sys crate (vendored, built offline from the crate's own
+# source), not linked from the system library.
+cosmic-viewer: embedded-library libjpeg [usr/bin/cosmic-viewer]

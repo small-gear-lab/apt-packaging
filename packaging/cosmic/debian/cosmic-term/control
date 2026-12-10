@@ -1,0 +1,21 @@
+Source: cosmic-term
+Section: admin
+Priority: optional
+Maintainer: marie-222 <289302950+marie-222@users.noreply.github.com>
+Build-Depends:
+  debhelper-compat (= 13),
+    git,
+    just (>= 1.13.0),
+    pkg-config,
+    libxkbcommon-dev,
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/pop-os/cosmic-term
+
+Package: cosmic-term
+Architecture: amd64
+Depends: ${misc:Depends}, ${shlibs:Depends}
+Provides: x-terminal-emulator
+Description: Terminal emulator of the COSMIC desktop
+ A terminal emulator for COSMIC built on alacritty_terminal, with bidirectional text rendering and, with the wgpu
+ feature (on in this build), rendering on the GPU.

@@ -1,0 +1,23 @@
+Source: cosmic-player
+Section: admin
+Priority: optional
+Maintainer: marie-222 <289302950+marie-222@users.noreply.github.com>
+Build-Depends:
+  debhelper-compat (= 13),
+    clang,
+    just (>= 1.13.0),
+    libgstreamer1.0-dev,
+    libgstreamer-plugins-base1.0-dev,
+    libxkbcommon-dev,
+    pkg-config,
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/pop-os/cosmic-player
+
+Package: cosmic-player
+Architecture: amd64
+Depends: ${misc:Depends}, ${shlibs:Depends},
+      gstreamer1.0-plugins-base,
+      gstreamer1.0-plugins-good,
+Description: Media player of the COSMIC desktop
+ The media player of COSMIC, which plays through GStreamer. It is a work in progress upstream.
