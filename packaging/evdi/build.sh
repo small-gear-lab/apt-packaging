@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build the evdi package of Synaptics (DisplayLink) with the patches in patches/. Suite: resolute-testing.
+# Build the evdi package of Synaptics (DisplayLink) with the patches in patches/. Suite: resolute.
 #
 #   build.sh build [--no-clean]   download evdi <synaptics-version> (default below) with apt, check that the version is
 #                                 the one asked for, apply the patches in patches/ to the DKMS source in the package

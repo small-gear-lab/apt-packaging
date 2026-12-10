@@ -40,7 +40,7 @@ Packages built here:
   `resolute-testing`
 - `evdi` 1.15.1-197 (Synaptics' DisplayLink package, repacked with one patch to the DKMS source): the cursor plane of a
   DisplayLink output is sent as rectangles to cosmic-comp too, and the place of a cursor that goes away is sent
-  (`docs/evdi-cursor.md`). In `resolute-testing`
+  (`docs/evdi-cursor.md`).
 - `obs-backgroundremoval` 1.4.1: the OBS Studio plugin that removes the background of a video source, built from the tag of
   royshil/obs-backgroundremoval against the system's OpenCV and ONNX Runtime and the libobs of the OBS Project's
   `obs-studio` (upstream has no `debian/`, and its .deb files depend on Ubuntu's libobs, which excludes that `obs-studio`)

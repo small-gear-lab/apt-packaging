@@ -9,3 +9,11 @@ Pin-Priority: 500
 Package: clang clang-format libclang-dev llvm llvm-dev llvm-runtime lld lldb
 Pin: release o=small-gear-lab
 Pin-Priority: 700
+
+# Our evdi (packaging/evdi) repacks Synaptics' package with a patch for the cursor plane of DisplayLink outputs. Synaptics' apt
+# repository stays (displaylink-driver comes from it), but its evdi must not replace ours when its version gets higher:
+# -1 = never installed from there. A version asked for by name can still be fetched with `apt-get download evdi=<version>`
+# (packaging/evdi/build.sh).
+Package: evdi
+Pin: origin www.synaptics.com
+Pin-Priority: -1
