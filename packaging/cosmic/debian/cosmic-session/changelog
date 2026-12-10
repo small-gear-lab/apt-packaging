@@ -8,4 +8,5 @@ cosmic-session (1.12.0-1~smallgearlab1) resolute; urgency=medium
   * The gsettings override no longer names the Pop GTK and cursor themes (Pop!_OS only); the icon theme is COSMIC.
   * The icon theme of the gsettings override is Cosmic, the name of the directory that cosmic-icons installs
     (/usr/share/icons/Cosmic); the Name= of its index.theme is COSMIC, which GTK does not look up.
+
  -- marie-222 <289302950+marie-222@users.noreply.github.com>  Thu, 10 Dec 2026 12:30:00 +0900

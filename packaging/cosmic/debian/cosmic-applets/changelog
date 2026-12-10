@@ -4,4 +4,5 @@ cosmic-applets (1.12.0-1~smallgearlab1) resolute; urgency=medium
     rustup toolchain; debian/ is upstream's, reworked: debhelper-compat 13, offline build of the vendored
     crates, source format 3.0 (quilt).
   * debian/copyright says GPL-3.0-only, the license of the code; upstream's says MPL-2.0.
+
  -- marie-222 <289302950+marie-222@users.noreply.github.com>  Thu, 10 Dec 2026 13:00:00 +0900
