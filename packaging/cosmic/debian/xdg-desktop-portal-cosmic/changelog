@@ -1,3 +1,12 @@
+xdg-desktop-portal-cosmic (1.12.0-1~smallgearlab2) resolute; urgency=medium
+
+  * The stream of a screencast of an output turned by 90 or 270 degrees is advertised in the turned size (1080x1920 for a
+    1080x1920 output, not the 1920x1080 of its mode), so that the position of an absolute pointer motion of the
+    RemoteDesktop portal, which is in the space of the stream, has the shape of the output as it is shown
+    (patches/0001-screencast-advertise-the-turned-size-of-a-turned-output.patch).
+
+ -- marie-222 <289302950+marie-222@users.noreply.github.com>  Thu, 10 Dec 2026 18:30:00 +0900
+
 xdg-desktop-portal-cosmic (1.12.0-1~smallgearlab1) resolute; urgency=medium
 
   * COSMIC Epoch 1.12.0 (tag epoch-1.12.0 of xdg-desktop-portal-cosmic), built for Ubuntu 26.04 from the tag tarball with the

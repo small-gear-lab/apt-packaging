@@ -1,0 +1,39 @@
+Description: advertise the turned size of a screencast stream for an output turned by 90 or 270 degrees
+ The portal advertised the size of the current mode for every stream. That is the size before the output is turned:
+ a 1080x1920 output (turned by 90 degrees) got a stream of 1920x1080, while its logical size, its place in the layout
+ and what a person sees are 1080x1920. A consumer that maps an absolute pointer position over the stream (the
+ RemoteDesktop portal takes a position in the stream's space) then had a space of the wrong shape: the position was not
+ turned back, and a point in the right half of the 1920 wide stream was outside the 1080 wide output.
+ .
+ Now the width and the height are exchanged for a turn by 90 or 270 degrees (also when flipped), so the stream
+ has the shape of the output as it is shown. The frames are not changed: they still carry a video transform.
+Author: marie-222 <289302950+marie-222@users.noreply.github.com>
+Forwarded: not-needed
+Last-Update: 2026-12-10
+
+--- a/src/screencast.rs	2026-12-10 18:09:33.347883743 +0900
++++ b/src/screencast.rs	2026-12-10 18:09:33.365607480 +0900
+@@ -284,7 +284,22 @@
+                 .map(|m| m.dimensions)
+                 .or(info.logical_size)
+                 .unwrap_or((0, 0));
+-            (info.logical_position, physical)
++            // The mode is the size of the output before it is turned. For an output turned by 90 or 270
++            // degrees the buffer is sent as it is with a video transform, and what a person sees (and
++            // the logical layout) has the width and the height the other way round. The position of an
++            // absolute pointer motion is in that turned space, so the size is advertised in it.
++            let size = if matches!(
++                info.transform,
++                wayland_client::protocol::wl_output::Transform::_90
++                    | wayland_client::protocol::wl_output::Transform::_270
++                    | wayland_client::protocol::wl_output::Transform::Flipped90
++                    | wayland_client::protocol::wl_output::Transform::Flipped270
++            ) {
++                (physical.1, physical.0)
++            } else {
++                physical
++            };
++            (info.logical_position, size)
+         } else {
+             (Some((0, 0)), (0, 0))
+         };
