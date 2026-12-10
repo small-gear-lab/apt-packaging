@@ -25,6 +25,18 @@ packaging/mutter/patches/
   keep the license notices they have in them (MIT-style). The rest of packaging/mutter (build.sh, tests, docs)
   is under the license of the repository.
 
+packaging/cosmic/debian/
+  System76's packaging of the COSMIC desktop components for Pop!_OS (the debian/ of each component in
+  https://github.com/pop-os/cosmic-epoch), adapted here: debhelper-compat 13, the Rust toolchain and the vendored
+  crates built offline, packages for Ubuntu 26.04. The license of each component is given in the debian/copyright
+  of its tree; they differ: GPL-3.0 (only, or or-later, as each component states it) for most, MPL-2.0 for
+  cosmic-randr, cosmic-bg, cosmic-applets and pop-launcher, CC-BY-SA-4.0 for cosmic-icons.
+
+packaging/cosmic/debian/cosmic-comp/patches/
+  The patch written here changes cosmic-comp's own source and follows its license, GPL-3.0-only. Its part in the
+  vendored cosmic-protocols (the XML of zcosmic_toplevel_info_v1 and the checksum file that goes with it) changes
+  a file of that crate, which is MIT.
+
 packaging/neovim/debian/
   Debian and Ubuntu's packaging of neovim (James McCoy, Apache-2.0 for debian/*), adapted here: the test suite and
   the tree-sitter-*-src build dependencies are dropped, and debian/rules builds the tree-sitter grammars that
@@ -71,6 +83,10 @@ Software that the recipes download and build, under its own license and not incl
                  The release also carries third-party components; the texts of their licenses are
                  collected in its LICENSES/ (Apache-2.0, BSL-1.0, CC-BY-4.0, LLVM-exception,
                  UIUC/NCSA, MIT, Unlicense). It does not say which component uses which.
+  COSMIC         https://github.com/pop-os/cosmic-epoch   GPL-3.0 and MPL-2.0 (see packaging/cosmic/debian/*/copyright)
+                 packaging/cosmic/build.sh downloads the release tarball of each component (epoch-<version>), checks it
+                 against the tag and against SHA256SUMS, vendors its crates and builds the package. The crates are not
+                 listed here.
   neovim         https://neovim.io/                       Apache-2.0 (some files under the Vim license)
                  packaging/neovim/build.sh downloads the release source and the tree-sitter grammars upstream pins
                  (c, lua, vim, vimdoc, query, markdown), each under its own license. The package installs each
