@@ -30,4 +30,6 @@ Recommends:
   playerctl,
   qt5ct,
   qt6ct,
-Description: Cosmic settings daemon
+Description: Settings daemon of the COSMIC desktop
+ The daemon that makes the settings of COSMIC take effect: the theme, the brightness, the battery, the locale and
+ the time zone, the keys for the volume, and the actions that the shortcuts run.

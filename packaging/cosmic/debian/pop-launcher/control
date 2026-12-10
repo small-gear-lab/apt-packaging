@@ -16,8 +16,13 @@ Package: pop-launcher
 Architecture: amd64
 Depends: qalc, fd-find, ${misc:Depends}, ${shlibs:Depends}
 Description: Modular IPC-based desktop launcher service
+ A launcher service in which plugins and front ends are separate processes that speak JSON over their standard
+ input and output: a plugin that crashes does not take the launcher down, and a front end (cosmic-launcher) is free
+ to look as it likes.
 
 Package: pop-launcher-system76-power
 Architecture: all
 Depends: ${misc:Depends}, ${shlibs:Depends}
-Description: System76 Power scripts for the launcher
+Description: System76 Power scripts for pop-launcher
+ Scripts for the launcher that switch the graphics mode with system76-power (integrated, hybrid, discrete,
+ compute).

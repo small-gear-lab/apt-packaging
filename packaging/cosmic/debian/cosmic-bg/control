@@ -20,4 +20,6 @@ Architecture: amd64
 Depends:
   ${misc:Depends},
   ${shlibs:Depends}
-Description: Cosmic Background
+Description: Background service of the COSMIC desktop
+ Applies the backgrounds to the displays: pictures in the formats that the image crate reads, with 8 and 10-bit
+ surface layers, one for each output or the same for all.

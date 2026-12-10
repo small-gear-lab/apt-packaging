@@ -18,4 +18,5 @@ Depends:
   ${misc:Depends},
   ${shlibs:Depends}
 Provides: notification-daemon
-Description: Cosmic Notifications
+Description: Notification daemon of the COSMIC desktop
+ A layer shell notification daemon that integrates with COSMIC.

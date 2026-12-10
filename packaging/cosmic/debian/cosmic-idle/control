@@ -17,4 +17,6 @@ Architecture: amd64
 Depends:
   ${misc:Depends},
   ${shlibs:Depends}
-Description: Cosmic idle daemon
+Description: Idle daemon of the COSMIC desktop
+ Acts when the user has been idle, as the COSMIC settings say: fades the screen to black, turns the outputs off
+ and locks. It listens to the idle notifications of the compositor and serves the freedesktop screensaver interface.

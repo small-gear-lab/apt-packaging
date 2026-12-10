@@ -20,4 +20,5 @@ Architecture: amd64
 Depends:
   ${misc:Depends},
   ${shlibs:Depends}
-Description: Cosmic workspaces
+Description: Workspaces overview of the COSMIC desktop
+ The overview of the workspaces and the windows of COSMIC, from which a window is brought to a workspace.

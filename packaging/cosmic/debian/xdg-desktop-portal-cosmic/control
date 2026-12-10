@@ -25,4 +25,6 @@ Depends:
   xdg-desktop-portal
 Recommends: xdg-desktop-portal-gtk
 Provides: xdg-desktop-portal-backend
-Description: Cosmic backend for xdg-desktop-portal
+Description: XDG desktop portal backend of the COSMIC desktop
+ The backend of xdg-desktop-portal for COSMIC: Access, FileChooser, RemoteDesktop, Screenshot, ScreenCast and
+ Settings.

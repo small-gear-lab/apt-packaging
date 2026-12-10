@@ -18,4 +18,5 @@ Architecture: amd64
 Depends:
   ${misc:Depends},
   ${shlibs:Depends}
-Description: XDG Shell Wrapper Panel for COSMIC
+Description: Panel and dock of the COSMIC desktop
+ An XDG shell wrapper panel for COSMIC: it hosts the applets, as the panel at the top and as the dock.

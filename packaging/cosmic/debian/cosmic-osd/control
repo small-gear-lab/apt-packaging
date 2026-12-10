@@ -21,4 +21,5 @@ Depends: ${misc:Depends},
   ${shlibs:Depends},
   pulseaudio-utils
 Provides: polkit-1-auth-agent
-Description: Cosmic OSD
+Description: On-screen displays of the COSMIC desktop
+ The on-screen displays of COSMIC, such as those for a change of the volume or of the brightness.

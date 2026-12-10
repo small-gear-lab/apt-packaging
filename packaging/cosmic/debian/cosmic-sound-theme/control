@@ -15,4 +15,5 @@ Architecture: all
 Depends:
     ${misc:Depends},
 Description: Sound theme of the COSMIC desktop
- The sounds of System76's COSMIC desktop environment, as a freedesktop sound theme (COSMIC).
+ The sounds of System76's COSMIC desktop environment, as a freedesktop sound theme (COSMIC, in
+ /usr/share/sounds/COSMIC).

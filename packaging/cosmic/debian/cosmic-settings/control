@@ -28,5 +28,8 @@ Depends:
     network-manager-openvpn,
     network-manager-openvpn-gnome,
     xkb-data,
-Description: Settings application for the COSMIC desktop environment
- Settings application for the COSMIC desktop environment
+Description: Settings application of the COSMIC desktop
+ The settings application of COSMIC: display, sound, network, bluetooth, power, input, appearance, desktop, panel,
+ users, region and language, default applications, and the rest of the pages.
+ .
+ This build has no page for the system updater of Pop!_OS (the pop-os feature).

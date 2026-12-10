@@ -14,5 +14,6 @@ Homepage: https://github.com/pop-os/cosmic-randr
 Package: cosmic-randr
 Architecture: amd64
 Depends: ${misc:Depends}, ${shlibs:Depends}
-Description: Display and configure wayland display outputs
- Display and configure wayland display outputs
+Description: Display configuration tool of the COSMIC desktop
+ A command line utility (and a library) for displaying and configuring Wayland outputs: `cosmic-randr list` shows
+ each output with its modes, in plain text or in KDL (--kdl), and the other commands change them.

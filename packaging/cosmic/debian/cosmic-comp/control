@@ -33,4 +33,8 @@ Recommends:
     cosmic-session,
     libgl1-mesa-dri,
 Description: Wayland compositor of the COSMIC desktop
- cosmic-comp is the compositor of System76's COSMIC desktop environment.
+ cosmic-comp is the compositor of System76's COSMIC desktop environment: tiling and stacking windows, workspaces,
+ Xwayland, and the protocols that the COSMIC components and other desktop programs use.
+ .
+ This build adds a pid event to zcosmic_toplevel_handle_v1 (protocol version 4): the process that owns a window, for
+ programs that have to tie a window to a process (the window-locator of hid-computer-use-mcp).

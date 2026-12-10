@@ -17,4 +17,5 @@ Architecture: amd64
 Depends:
   ${misc:Depends},
   ${shlibs:Depends}
-Description: Cosmic App Library
+Description: Application library of the COSMIC desktop
+ The app library of COSMIC: a grid of all the installed applications, from which they are started.

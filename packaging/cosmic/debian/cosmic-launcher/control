@@ -19,4 +19,6 @@ Depends:
   ${misc:Depends},
   ${shlibs:Depends},
   pop-launcher,
-Description: Cosmic Launcher
+Description: Application launcher of the COSMIC desktop
+ A layer shell front end of pop-launcher: the box in which to type the name of an application, a file or a
+ command, and what the plugins of pop-launcher answer.

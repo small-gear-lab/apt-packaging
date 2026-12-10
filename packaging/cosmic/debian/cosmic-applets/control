@@ -28,4 +28,7 @@ Depends:
 Recommends:
   pipewire-pulse
 Provides: system76-power-applet-virtual
-Description: Cosmic Applets
+Description: Panel applets of the COSMIC desktop
+ The applets that the COSMIC panel and dock host: audio, battery, bluetooth, network, notifications, power, status
+ area (the tray), tiling, time, workspaces, input sources, minimize, accessibility, the list of applications and the
+ panel button. They are one program (cosmic-applets) that the panel starts under the name of the applet.

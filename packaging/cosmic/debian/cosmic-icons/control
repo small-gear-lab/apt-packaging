@@ -12,4 +12,5 @@ Homepage: https://github.com/pop-os/cosmic-icons
 Package: cosmic-icons
 Architecture: all
 Depends: pop-icon-theme
-Description: Cosmic Icons
+Description: Icon theme of the COSMIC desktop
+ The Cosmic icon theme (scalable icons, in /usr/share/icons/Cosmic). It inherits the Pop icon theme, then hicolor.

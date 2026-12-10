@@ -50,6 +50,6 @@ Recommends:
     cosmic-wallpapers,
     orca,
     system-config-printer,
-Description: The session for the COSMIC desktop
- The session of System76's COSMIC desktop environment: cosmic-session, the start-cosmic script, the systemd
- target and the entry for the display manager.
+Description: Session of the COSMIC desktop
+ The session of System76's COSMIC desktop environment: cosmic-session, the start-cosmic script, the systemd target,
+ the entry (cosmic.desktop) for the display manager, and the settings of the session that the others read.

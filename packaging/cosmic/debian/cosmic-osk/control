@@ -18,4 +18,5 @@ Depends:
     cosmic-icons,
     ${misc:Depends},
     ${shlibs:Depends}
-Description: COSMIC On-Screen Keyboard
+Description: On-screen keyboard of the COSMIC desktop
+ The on-screen keyboard of COSMIC, with its layouts and its menu.
