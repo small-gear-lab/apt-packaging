@@ -36,7 +36,7 @@ for a in "$@"; do
 done
 set -- ${args[@]+"${args[@]}"}
 cmd=${1:-}
-version=${2:-50.1-0ubuntu2.5}
+version=${2:-50.1-0ubuntu2.6}
 revision=${3:-1}
 upstream=${version%%-*}
 root=$HOME/.cache/mutter-dl

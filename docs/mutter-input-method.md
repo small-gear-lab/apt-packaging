@@ -60,7 +60,7 @@ Turn it off: take the name out of the list again and restart fcitx5.
 ## Building and installing
 
 ```sh
-packaging/mutter/build.sh build 50.1-0ubuntu2.5 3      # -> 50.1-0ubuntu2.5+smallgearlab3, debs in ~/.cache/mutter-dl/out/
+packaging/mutter/build.sh build 50.1-0ubuntu2.6 1      # -> 50.1-0ubuntu2.6+smallgearlab1, debs in ~/.cache/mutter-dl/out/
 sgl-reprepro includedeb resolute-testing ~/.cache/mutter-dl/out/{libmutter-18-0,mutter-common,mutter-common-bin,gir1.2-mutter-18}_*.deb
 sudo apt update
 sudo apt install libmutter-18-0/resolute-testing mutter-common/resolute-testing \
@@ -68,14 +68,14 @@ sudo apt install libmutter-18-0/resolute-testing mutter-common/resolute-testing 
 ```
 
 - The version is Ubuntu's plus `+smallgearlab<N>`: above the version it is built from, below the next
-  Ubuntu one (`2.5+smallgearlab3` < `2.6`). When Ubuntu ships a new mutter, `apt upgrade` replaces ours and
+  Ubuntu one (`2.6+smallgearlab1` < `2.7`). When Ubuntu ships a new mutter, `apt upgrade` replaces ours and
   the feature is gone (fcitx5 then falls back to its IBus frontend and keeps working); build again from the
   new version. That is deliberate: there is no pin that would hold a mutter back from security updates.
 - The four packages are the ones the session uses; they have to be upgraded together (`libmutter-18-0` depends
   on the same version of `mutter-common`). `mutter`, `-dev` and the test packages are built too, and not needed.
 - GNOME Shell loads the new `libmutter` only when it starts: **log out and in** after installing. Do not
   restart the shell by other means on Wayland, there is none.
-- Back to Ubuntu's: `sudo apt install libmutter-18-0=50.1-0ubuntu2.5 mutter-common=... mutter-common-bin=...
+- Back to Ubuntu's: `sudo apt install libmutter-18-0=50.1-0ubuntu2.6 mutter-common=... mutter-common-bin=...
   gir1.2-mutter-18=...` (the versions of the archive), then log out and in.
 - `build.sh` takes the source from `apt-get source`, so `deb-src` has to be on; it needs `apt-get build-dep mutter`
   to have been done. It looks at the system's pkg-config directories and the system's `PATH` only: a `.pc` in
