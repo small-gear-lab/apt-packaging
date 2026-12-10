@@ -1,0 +1,153 @@
+Description: tell the window switcher to go to the selected window when the modifier key of its shortcut is let go
+ The window switcher (cosmic-launcher alt-tab) closed by itself about 90 ms after Alt+Tab, because the keyboard state that it was
+ given when it got the focus said that Alt was already released (it was not), and a real release of Alt that came later could be
+ missed. The result was a switcher that flashed and closed, or went to the window that was in front, so Alt+Tab did nothing (seen
+ when the window in front was kitty, which holds its keys with the input method).
+ .
+ The compositor now remembers the modifiers (Alt, Super or Ctrl) of the shortcut that started the switcher, and the input
+ backend that the shortcut came from, and when the key of one of them is let go on that same backend it runs
+ `cosmic-launcher alt-tab-commit`. Both parts matter: when the focus changes, the input method hands the keys that it held back
+ to the compositor through a virtual keyboard (a release of Alt while the real key is still down), and the keyboard state that
+ follows says "released" as well. GNOME Shell does the same thing inside its compositor.
+ .
+ The keys of a virtual keyboard are also counted for a source of their own now (as the documentation of smithay asks for), so
+ that the release of a key that a virtual keyboard sends (when the input method puts its keyboard away, with the Alt that it
+ forwarded still down) no longer lets go of the same key of the real keyboard. Before, the compositor believed that Alt was
+ up: Alt+Tab pressed again did nothing, and the real release of Alt was dropped. Needs the cosmic-launcher that knows
+ alt-tab-commit.
+Author: marie-222 <289302950+marie-222@users.noreply.github.com>
+Forwarded: not-yet
+Last-Update: 2026-12-10
+
+--- a/src/input/actions.rs
++++ b/src/input/actions.rs
+@@ -1042,6 +1042,17 @@
+ 
+             // Gets the configured command for a given system action.
+             Action::System(system) => {
++                if matches!(
++                    system,
++                    shortcuts::action::System::WindowSwitcher
++                        | shortcuts::action::System::WindowSwitcherPrevious
++                ) {
++                    // The window switcher stays open while the modifiers of its shortcut are held; see
++                    // `process_keyboard_filter`, which sends it to the selected window when they are let go.
++                    let held = pattern.modifiers.clone();
++                    self.common.window_switcher_modifiers =
++                        (held.alt || held.logo || held.ctrl).then(|| (held, backend_id.clone()));
++                }
+                 if let Some(command) = self.common.config.system_actions.get(&system) {
+                     self.spawn_command(command.clone());
+                 }
+--- a/src/input/mod.rs
++++ b/src/input/mod.rs
+@@ -2146,6 +2146,29 @@
+             self.broadcast_ei_keyboard_modifiers(&seat.get_keyboard().unwrap());
+         }
+ 
++        // The window switcher ends when the key of a modifier that asked for it is let go, and the key is let go on the same
++        // input backend that the shortcut came from. Both matter: the input method (fcitx5) hands the keys that it held back
++        // to the compositor through a virtual keyboard when the focus changes, and those releases (and the state of the
++        // modifiers that follows them) say "released" while the key of the real keyboard is still down.
++        if key_state == KeyState::Released
++            && self
++                .common
++                .window_switcher_modifiers
++                .as_ref()
++                .is_some_and(|(held, started_by)| {
++                    started_by == backend_id
++                        && handle.raw_syms().iter().any(|sym| match *sym {
++                            Keysym::Alt_L | Keysym::Alt_R | Keysym::Meta_L | Keysym::Meta_R => held.alt,
++                            Keysym::Super_L | Keysym::Super_R => held.logo,
++                            Keysym::Control_L | Keysym::Control_R => held.ctrl,
++                            _ => false,
++                        })
++                })
++        {
++            self.common.window_switcher_modifiers = None;
++            self.spawn_command(String::from("cosmic-launcher alt-tab-commit"));
++        }
++
+         let current_focus = seat.get_keyboard().unwrap().current_focus();
+         let shortcuts_inhibited = current_focus.as_ref().is_some_and(|f| {
+             f.wl_surface().is_some_and(|surface| {
+--- a/src/state.rs
++++ b/src/state.rs
+@@ -241,6 +241,14 @@
+     pub event_loop_signal: LoopSignal,
+     pub session_sock: Option<UnixStream>,
+ 
++    /// The modifiers that were held when the window switcher was asked for (Alt for Alt+Tab, Super for Super+Tab) and
++    /// the input backend that they came from, until they are let go: then the switcher is told to go to the window it has
++    /// selected.
++    pub window_switcher_modifiers: Option<(
++        cosmic_settings_config::shortcuts::Modifiers,
++        crate::input::InputBackendId,
++    )>,
++
+     pub popups: PopupManager,
+     pub shell: Arc<parking_lot::RwLock<Shell>>,
+ 
+@@ -783,6 +791,7 @@
+                 event_loop_handle: handle,
+                 event_loop_signal: signal,
+                 session_sock,
++                window_switcher_modifiers: None,
+ 
+                 popups: PopupManager::default(),
+                 shell,
+--- a/src/wayland/handlers/virtual_keyboard.rs
++++ b/src/wayland/handlers/virtual_keyboard.rs
+@@ -3,7 +3,7 @@
+ use crate::{config::xkb_config_to_wl, input::InputBackendId, state::State};
+ use smithay::{
+     backend::input::{InputBackend, InputEvent},
+-    input::Seat,
++    input::{keyboard::KeyboardSource, Seat},
+     wayland::{
+         input_method::InputMethodSeat,
+         virtual_keyboard::{
+@@ -39,6 +39,18 @@
+     }
+ }
+ 
++/// The source that the keys of `device` are counted for. A virtual keyboard has a source of its own, so that the key that it
++/// lets go (for example when it is destroyed, with the keys that it sent still down) does not let go of the same key of the
++/// real keyboard, which is still held.
++pub fn keyboard_source<B: InputBackend>(device: &B::Device) -> KeyboardSource
++where
++    <B as InputBackend>::Device: 'static,
++{
++    <dyn Any>::downcast_ref::<VirtualKeyboardDevice>(device)
++        .map(|device| device.source())
++        .unwrap_or(KeyboardSource::MAIN)
++}
++
+ pub fn update_virtual_keyboard_keymap<B: InputBackend>(
+     state: &mut State,
+     seat: &Seat<State>,
+--- a/src/input/mod.rs
++++ b/src/input/mod.rs
+@@ -309,8 +309,12 @@
+                         return;
+                     }
+ 
++                    let source = crate::wayland::handlers::virtual_keyboard::keyboard_source::<B>(
++                        &event.device(),
++                    );
+                     if let Some((action, pattern)) = keyboard
+-                        .input(
++                        .input_from_source(
++                            source,
+                             self,
+                             keycode,
+                             state,
+@@ -334,7 +338,7 @@
+                     {
+                         if pattern.key.is_none() && state == KeyState::Released {
+                             // we still want to send release-events and not have apps stuck on some modifiers.
+-                            keyboard.input(self, keycode, state, serial, time, |_, _, _| {
++                            keyboard.input_from_source(source, self, keycode, state, serial, time, |_, _, _| {
+                                 FilterResult::<()>::Forward
+                             });
+                         }

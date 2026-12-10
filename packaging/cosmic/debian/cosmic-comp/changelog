@@ -1,3 +1,16 @@
+cosmic-comp (1.12.0-1~smallgearlab4) resolute; urgency=medium
+
+  * The window switcher is told to go to the selected window when the modifier key of its shortcut is let go (the compositor sends
+    `cosmic-launcher alt-tab-commit`), so that Alt+Tab no longer depends on what the switcher is told about the keyboard
+    (patches/0003-window-switcher-tell-it-when-the-modifiers-are-let-go.patch). Needs the cosmic-launcher that knows alt-tab-commit.
+  * The keys that a virtual keyboard sends are counted for a source of their own (as the documentation of smithay asks for), so that
+    the release that the input method (fcitx5) sends for the Alt that it forwarded no longer lets go of the Alt of the real keyboard
+    (same patch). Before, Alt+Tab pressed again did nothing and the real release of Alt was dropped when kitty was in front.
+  * The pid event of patch 0001 is at the indentation of the other events of the protocol file (the checksum of the vendored
+    file follows).
+
+ -- marie-222 <289302950+marie-222@users.noreply.github.com>  Thu, 10 Dec 2026 23:40:00 +0900
+
 cosmic-comp (1.12.0-1~smallgearlab3) resolute; urgency=medium
 
   * The cursor plane of an evdi (DisplayLink) output is used again: the pointer moves on such an output without a new
