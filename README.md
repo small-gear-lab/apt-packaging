@@ -35,6 +35,9 @@ Packages built here:
   nvim-treesitter needs 0.26.1 or later to build parsers. `resolute-testing` also has a `neovide` built from source
   with a patch series (see `docs/neovide-patched.md`)
 - `aria2` 1.37.0 with SOCKS5 proxy support (Ubuntu's packaging plus one patch)
+- `software-properties-common` and `python3-software-properties` 0.120.2 (Ubuntu's packaging, with the packagekit
+  dependencies of `software-properties-common` removed: it does not use PackageKit; `add-apt-repository` works without it).
+  `packagekit` and `gir1.2-packagekitglib-1.0` are pinned to -1 in `system/apt/preferences.d/small-gear-lab`
 - `mutter` 50.1 (Ubuntu's packaging plus one patch): input-method-v2 and virtual-keyboard-v1 for fcitx5's Wayland
   frontend in GNOME Shell, off until an experimental feature is turned on (`docs/mutter-input-method.md`). In
   `resolute-testing`
