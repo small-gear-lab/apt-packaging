@@ -17,3 +17,11 @@ Pin-Priority: 700
 Package: evdi
 Pin: origin www.synaptics.com
 Pin-Priority: -1
+
+# Our software-properties (packaging/software-properties) drops the packagekit dependencies of software-properties-common
+# (nothing in that package uses PackageKit; only the GTK and Qt front ends do). When Ubuntu's version gets higher, apt would
+# upgrade to it and pull packagekit back in. -1 = never installed: apt upgrade then keeps software-properties-common back,
+# and apt install stops with an unmet dependency, so that nothing is replaced silently. (packagekit.service is masked too.)
+Package: packagekit gir1.2-packagekitglib-1.0
+Pin: release *
+Pin-Priority: -1

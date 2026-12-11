@@ -1,0 +1,6 @@
+debian/tmp/usr/bin/software-properties-qt
+debian/tmp/usr/lib/python3*/*-packages/softwareproperties/qt/*.py
+debian/tmp/usr/share/applications/software-properties-drivers-lxqt.desktop
+debian/tmp/usr/share/applications/software-properties-lxqt.desktop
+debian/tmp/usr/share/applications/software-properties-qt.desktop
+debian/tmp/usr/share/software-properties/designer

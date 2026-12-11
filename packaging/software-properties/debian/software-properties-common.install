@@ -1,0 +1,8 @@
+etc/dbus-1
+usr/bin/add-apt-repository
+usr/lib/python3*/*-packages/softwareproperties/dbus/*.py
+usr/lib/software-properties
+usr/share/dbus-1/
+usr/share/locale/*
+usr/share/polkit-1
+debian/bash-completion/add-apt-repository /usr/share/bash-completion/completions

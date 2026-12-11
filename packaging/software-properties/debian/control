@@ -1,0 +1,119 @@
+Source: software-properties
+Section: admin
+Priority: optional
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+XSBC-Original-Maintainer: Michael Vogt <michael.vogt@ubuntu.com>
+Build-Depends: dbus-x11 <!nocheck>,
+               debhelper-compat (= 13),
+               dh-python,
+               dh-translations,
+               gir1.2-gtk-4.0 <!nocheck>,
+               gpg,
+               gpg-agent,
+               intltool,
+               lsb-release <!nocheck>,
+               pyflakes3 <!nocheck>,
+               python3-all,
+               python3-apt (>= 2.7.1~) <!nocheck>,
+               python3-dateutil <!nocheck>,
+               python3-dbus <!nocheck>,
+               python3-distro-info <!nocheck>,
+               python3-distutils-extra,
+               python3-gi <!nocheck>,
+               python3-launchpadlib,
+               python3-setuptools,
+               xauth <!nocheck>,
+               xvfb <!nocheck>
+Rules-Requires-Root: no
+Standards-Version: 4.6.1
+Vcs-Browser: https://git.launchpad.net/software-properties
+Vcs-Git: https://git.launchpad.net/software-properties -b ubuntu/master
+XS-Testsuite: autopkgtest
+
+Package: python3-software-properties
+Section: python
+Architecture: all
+Depends: gpg | sq,
+         iso-codes,
+         lsb-release,
+         python3,
+         python3-apt (>= 2.7.1~),
+         python3-gi,
+         python3-launchpadlib,
+         ${misc:Depends},
+         ${python3:Depends}
+Recommends: unattended-upgrades
+Description: manage the repositories that you install software from
+ This software provides an abstraction of the used apt repositories.
+ It allows you to easily manage your distribution and independent software
+ vendor software sources.
+
+Package: software-properties-common
+Architecture: all
+Depends: ca-certificates,
+         gir1.2-glib-2.0,
+         python-apt-common (>= 0.9),
+         python3,
+         python3-dbus,
+         python3-gi,
+         python3-software-properties (= ${binary:Version}),
+         ${misc:Depends},
+         ${python3:Depends}
+Breaks: python-software-properties (<< 0.85),
+        python3-software-properties (<< 0.85)
+Replaces: python-software-properties (<< 0.85),
+          python3-software-properties (<< 0.85)
+Description: manage the repositories that you install software from (common)
+ This software provides an abstraction of the used apt repositories.
+ It allows you to easily manage your distribution and independent software
+ vendor software sources.
+ .
+ This package contains the common files for software-properties like the
+ D-Bus backend.
+
+Package: software-properties-gtk
+Architecture: all
+Depends: gir1.2-gtk-4.0,
+         gir1.2-adw-1,
+         gir1.2-packagekitglib-1.0 (>= 1.1.0-2),
+         libgtk3-perl,
+         libx11-6,
+         python3,
+         python3-dateutil,
+         python3-distro-info,
+         python3-gi,
+         packagekit,
+         python3-software-properties (= ${binary:Version}),
+         software-properties-common,
+         ubuntu-pro-client,
+         ubuntu-advantage-desktop-daemon,
+         ubuntu-drivers-common (>= 1:0.9.6),
+         ${misc:Depends},
+         ${python3:Depends}
+Recommends: gnome-keyring,
+            gnome-session-bin | xfce4-session | mate-session-manager
+Description: manage the repositories that you install software from (gtk)
+ This software provides an abstraction of the used apt repositories.
+ It allows you to easily manage your distribution and independent software
+ vendor software sources.
+ .
+ This package contains a GTK+ based graphical interface.
+
+Package: software-properties-qt
+Architecture: all
+Depends: debconf-kde-helper,
+         gir1.2-packagekitglib-1.0 (>= 1.1.0-2),
+         packagekit,
+         pkexec,
+         python3,
+         python3-pyqt6,
+         python3-software-properties (= ${binary:Version}),
+         software-properties-common,
+         ${misc:Depends},
+         ${python3:Depends}
+Description: manage the repositories that you install software from (Qt)
+ This software provides an abstraction of the used apt repositories.
+ It allows you to easily manage your distribution and independent software
+ vendor software sources.
+ .
+ This package contains a Qt-based graphical interface.
