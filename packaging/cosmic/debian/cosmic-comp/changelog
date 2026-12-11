@@ -1,3 +1,11 @@
+cosmic-comp (1.12.0-1~smallgearlab5) resolute; urgency=medium
+
+  * The view of the applications of cosmic-launcher (Super+Tab, the shortcut `cosmic-launcher alt-tab-apps` of the user) ends when
+    the modifier of the shortcut is let go, like the window switcher: the compositor did not know that it had started, and did
+    not send `alt-tab-commit`, so the view stayed open (patches/0003-window-switcher-tell-it-when-the-modifiers-are-let-go.patch).
+
+ -- marie-222 <289302950+marie-222@users.noreply.github.com>  Fri, 11 Dec 2026 00:40:00 +0900
+
 cosmic-comp (1.12.0-1~smallgearlab4) resolute; urgency=medium
 
   * The window switcher is told to go to the selected window when the modifier key of its shortcut is let go (the compositor sends
