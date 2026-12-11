@@ -1,3 +1,4 @@
 0001-toplevel-info-send-the-pid-of-the-window.patch
 0002-kms-use-the-cursor-plane-of-evdi-unless-it-is-turned-off.patch
 0003-window-switcher-tell-it-when-the-modifiers-are-let-go.patch
+0004-input-an-absolute-pointer-covers-the-whole-layout-of-the-outputs.patch

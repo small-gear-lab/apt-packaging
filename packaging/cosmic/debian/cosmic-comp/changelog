@@ -1,3 +1,13 @@
+cosmic-comp (1.12.0-1~smallgearlab6) resolute; urgency=medium
+
+  * An absolute pointer of libinput (a USB device with an absolute range, the tablet of a virtual machine) covers the whole
+    layout of the outputs, as it does with mutter and KWin, and not only the active output: with the active output only, such a
+    device could not put the pointer on another output, so that the USB HID device of hid-computer-use reached one monitor
+    only (patches/0004-input-an-absolute-pointer-covers-the-whole-layout-of-the-outputs.patch). The pointer is put on the
+    nearest output where no output covers the position. COSMIC_ABSOLUTE_POINTER_ACTIVE_OUTPUT=1 gives the old behaviour.
+
+ -- marie-222 <289302950+marie-222@users.noreply.github.com>  Fri, 11 Dec 2026 15:00:00 +0900
+
 cosmic-comp (1.12.0-1~smallgearlab5) resolute; urgency=medium
 
   * The view of the applications of cosmic-launcher (Super+Tab, the shortcut `cosmic-launcher alt-tab-apps` of the user) ends when

@@ -1,0 +1,115 @@
+Description: an absolute pointer of libinput covers the whole layout of the outputs, not only the active output
+ An absolute pointer that is not libei's (a USB device with an absolute range, the tablet of a virtual machine) was
+ mapped onto the output that has the focus (seat.active_output()): the position of the device's range was scaled to
+ the size of that one output, so such a device could not put the pointer on another output. With mutter and KWin the
+ range covers the whole desktop. The position is now found in the bounding rectangle of the outputs (the global
+ logical space), like the absolute position of libei is already, and the output that has the position is the active
+ one from then on. A point that no output covers (outputs of different sizes, or that do not touch) goes to the
+ nearest point of the nearest output, so that the pointer is always on an output.
+ .
+ COSMIC_ABSOLUTE_POINTER_ACTIVE_OUTPUT=1 gives the old behaviour (the active output only).
+Author: marie-222 <289302950+marie-222@users.noreply.github.com>
+Forwarded: no
+Last-Update: 2026-12-11
+
+--- a/src/input/mod.rs
++++ b/src/input/mod.rs
+@@ -767,6 +767,31 @@
+                 if let Some(seat) = maybe_seat {
+                     self.common.idle_notifier_state.notify_activity(&seat);
+                     notify_cursor_activity(self, &seat, PointerEventKind::Motion);
++                    // An absolute pointer that is not libei's (a USB device with an absolute range, the tablet of a
++                    // virtual machine) covers the whole layout of the outputs, as it does with mutter and KWin, and not
++                    // only the output that has the focus: the position is found in the bounding rectangle of the
++                    // outputs, and the output that has it is the one the pointer is on.
++                    // COSMIC_ABSOLUTE_POINTER_ACTIVE_OUTPUT=1 gives the old behaviour (the active output only).
++                    let spanned = if matches!(&backend_id, InputBackendId::Ei(_))
++                        || crate::utils::env::bool_var("COSMIC_ABSOLUTE_POINTER_ACTIVE_OUTPUT")
++                            .unwrap_or(false)
++                    {
++                        None
++                    } else {
++                        let geometries = self
++                            .common
++                            .shell
++                            .read()
++                            .outputs()
++                            .map(|output| (output.clone(), output.geometry()))
++                            .collect::<Vec<_>>();
++                        absolute_position_in_layout(&geometries, |size| {
++                            smithay::backend::input::AbsolutePositionEvent::position_transformed(
++                                &event, size,
++                            )
++                            .as_global()
++                        })
++                    };
+                     let (output, position) = if matches!(&backend_id, InputBackendId::Ei(_)) {
+                         // EI absolute coordinates are in the compositor's *global*
+                         // logical space: each advertised region carries its output's
+@@ -792,6 +817,8 @@
+                             .cloned()
+                             .unwrap_or_else(|| seat.active_output());
+                         (output, position)
++                    } else if let Some(spanned) = spanned {
++                        spanned
+                     } else {
+                         let output = seat.active_output();
+                         let output_geometry = output.geometry();
+@@ -3315,3 +3342,57 @@
+         }
+     }
+ }
++
++/// Maps the position of an absolute pointer (`position_in` gives it for a size: the position of the device's range
++/// scaled to that size) onto the whole layout of the outputs: the bounding rectangle of the outputs, in the global
++/// logical space. Returns the output the position is on, and the position.
++///
++/// A point of the bounding rectangle that no output covers (the outputs are of different sizes, or do not touch) is
++/// moved to the nearest point of the nearest output, so that the pointer is always on an output.
++/// Returns `None` when there is no output with a size.
++fn absolute_position_in_layout(
++    geometries: &[(Output, Rectangle<i32, Global>)],
++    position_in: impl Fn(Size<i32, Logical>) -> Point<f64, Global>,
++) -> Option<(Output, Point<f64, Global>)> {
++    let geometries = geometries
++        .iter()
++        .filter(|(_, geometry)| geometry.size.w > 0 && geometry.size.h > 0)
++        .collect::<Vec<_>>();
++    let min_x = geometries.iter().map(|(_, geometry)| geometry.loc.x).min()?;
++    let min_y = geometries.iter().map(|(_, geometry)| geometry.loc.y).min()?;
++    let max_x = geometries
++        .iter()
++        .map(|(_, geometry)| geometry.loc.x + geometry.size.w)
++        .max()?;
++    let max_y = geometries
++        .iter()
++        .map(|(_, geometry)| geometry.loc.y + geometry.size.h)
++        .max()?;
++
++    let position = position_in(Size::from((max_x - min_x, max_y - min_y)))
++        + Point::<f64, Global>::new(min_x as f64, min_y as f64);
++
++    if let Some((output, _)) = geometries
++        .iter()
++        .find(|(_, geometry)| geometry.to_f64().contains(position))
++    {
++        return Some((output.clone(), position));
++    }
++
++    geometries
++        .iter()
++        .map(|(output, geometry)| {
++            let x = position.x.clamp(
++                geometry.loc.x as f64,
++                (geometry.loc.x + geometry.size.w - 1) as f64,
++            );
++            let y = position.y.clamp(
++                geometry.loc.y as f64,
++                (geometry.loc.y + geometry.size.h - 1) as f64,
++            );
++            let distance = (position.x - x).powi(2) + (position.y - y).powi(2);
++            (distance, output, Point::<f64, Global>::new(x, y))
++        })
++        .min_by(|a, b| a.0.total_cmp(&b.0))
++        .map(|(_, output, position)| (output.clone(), position))
++}
