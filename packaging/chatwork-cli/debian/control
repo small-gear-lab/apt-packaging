@@ -1,0 +1,18 @@
+Source: chatwork-cli
+Section: net
+Priority: optional
+Maintainer: small-gear-lab <289302950+marie-222@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), cargo, rustc, ca-certificates, pkgconf
+Standards-Version: 4.7.0
+Homepage: https://github.com/small-gear-lab/chatwork-cli
+Rules-Requires-Root: no
+
+Package: chatwork-cli
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: small command line client for Chatwork
+ Sends messages, reads rooms, contacts and messages, and downloads files of
+ Chatwork from the terminal; messages can be written from templates, with
+ variables given on the command line or from a file. The command is
+ `chatwork`, also available as `cw`. Shell completions for bash and zsh are
+ included.

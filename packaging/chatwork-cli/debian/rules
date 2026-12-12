@@ -1,0 +1,34 @@
+#!/usr/bin/make -f
+# The crates come from crates.io as locked by Cargo.lock: the build needs the network (cargo fetch), like the other
+# Rust packages of this repository that are not vendored.
+export CARGO_HOME ?= $(HOME)/.cargo
+export CARGO_TERM_COLOR = never
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+	cargo build --release --locked --bin chatwork
+
+override_dh_auto_test:
+
+override_dh_auto_clean:
+
+override_dh_auto_install:
+	install -D -m 0755 target/release/chatwork debian/chatwork-cli/usr/bin/chatwork
+	printf '#!/bin/sh\nexec chatwork "$$@"\n' > debian/cw
+	install -D -m 0755 debian/cw debian/chatwork-cli/usr/bin/cw
+	rm -f debian/cw
+	install -d debian/chatwork-cli/usr/share/bash-completion/completions debian/chatwork-cli/usr/share/zsh/vendor-completions
+	# chatwork exits with an error when it finds no .env at all, even to print a completion script: run it with a
+	# throw-away HOME that has an empty one (upstream's behaviour; the build's own HOME must not be touched)
+	rm -rf debian/tmp-home && mkdir -p debian/tmp-home/.config/chatwork-cli && : > debian/tmp-home/.config/chatwork-cli/.env
+	HOME=$(CURDIR)/debian/tmp-home target/release/chatwork completion bash > debian/chatwork-cli/usr/share/bash-completion/completions/chatwork
+	HOME=$(CURDIR)/debian/tmp-home target/release/chatwork completion zsh > debian/chatwork-cli/usr/share/zsh/vendor-completions/_chatwork
+	rm -rf debian/tmp-home
+	install -D -m 0644 config/config.example.toml debian/chatwork-cli/usr/share/doc/chatwork-cli/examples/config.example.toml
+	install -D -m 0644 config/templates/follow_up.txt debian/chatwork-cli/usr/share/doc/chatwork-cli/examples/templates/follow_up.txt
+
+override_dh_dwz:

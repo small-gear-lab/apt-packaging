@@ -1,0 +1,12 @@
+chatwork-cli (0.1.0+git20261212.3c34d8e-1~smallgearlab26.04.1) resolute; urgency=medium
+
+  * Packaging of the Chatwork command line client at commit 3c34d8e of
+    https://github.com/small-gear-lab/chatwork-cli (Cargo.toml says 0.1.0;
+    upstream has no tags yet). Built with the Rust of Ubuntu and the crates
+    locked by Cargo.lock.
+  * `cw` is a one-line wrapper for `chatwork`, as it was in ~/.local/bin.
+  * The date in the version is the day of the snapshot: the history of the
+    repository was written again that day, so the commit ids changed and the
+    short id alone would sort below the one of the earlier build.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sat, 12 Dec 2026 19:00:00 +0900
