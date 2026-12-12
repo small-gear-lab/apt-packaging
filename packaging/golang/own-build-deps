@@ -1,0 +1,8 @@
+# Which packages of ours must be built, registered and installed BEFORE this one can be built (its build-time dependencies on
+# our own packages). One line per source package:  <source> [<source> ...]: <needed source> [...]   or   <source>: none
+# `none` is a statement, not a blank: a package with no line here is a mistake the check (scripts/own-deps.py --check)
+# reports. Where a debian/control exists, the check also compares this with its Build-Depends.
+# golang-1.27 is bootstrapped with the Go of Ubuntu (golang-1.26-go): nothing of ours is needed to build it.
+# golang-defaults (the golang-go that points at it) needs the golang-1.27 packages built first.
+golang-1.27: none
+golang-defaults: golang-1.27

@@ -6,7 +6,7 @@ not a general-purpose tool.
 
 | Where | What |
 |---|---|
-| `docs/` | how the repository works, and one build note per package family (`kitty-build.md`, `curl-build.md`, `rustls-build.md`, `openssl4-build.md`, `mozc-build.md`, `neovim-build.md`, `neovide-patched.md`, `aria2-build.md`, `photocraft-build.md`, `v4l2loopback-build.md`, `onedrive-build.md`, `chatwork-cli-build.md`, `mcp-language-server-build.md`, `gitleaks-build.md`, `libinput-gestures-build.md`, `sgl-workstation.md`, `vendor-debs.md`, `fcitx5-build.md`) |
+| `docs/` | how the repository works, and one build note per package family (`kitty-build.md`, `curl-build.md`, `rustls-build.md`, `openssl4-build.md`, `mozc-build.md`, `neovim-build.md`, `neovide-patched.md`, `aria2-build.md`, `photocraft-build.md`, `v4l2loopback-build.md`, `onedrive-build.md`, `chatwork-cli-build.md`, `mcp-language-server-build.md`, `gitleaks-build.md`, `libinput-gestures-build.md`, `golang-build.md`, `sgl-workstation.md`, `vendor-debs.md`, `fcitx5-build.md`) |
 | `packaging/` | one directory per package: `build.sh` and the `debian/` tree it builds from |
 | `pubkeys/` | the public key that signs the repository |
 | `repos/small-gear-lab/<codename>/conf/` | reprepro's configuration of one Ubuntu release, `resolute` today (the generated `db/`, `dists/` and `pool/` are not kept) |
@@ -66,6 +66,8 @@ Packages built here:
   `docs/gitleaks-build.md`)
 - `libinput-gestures` 2.81: touchpad gestures (scripts only, so in `stable`), from upstream's tag instead of a package made by hand
   (`docs/libinput-gestures-build.md`)
+- `golang-1.27-go` and the rest of the Go toolchain 1.27.5, and `golang-go` and the others at `2:1.27~1`: Debian's source package of the
+  latest Go (Ubuntu 26.04 has 1.26) and Ubuntu stonking's `golang-defaults`, rebuilt for 26.04 (`docs/golang-build.md`)
 - `gemini-api-cli` 0.6.0: repack of the official `gemini-api` release binary
 - `pollo-cli` 0.14.0: repack of the official Pollo AI CLI (`pollo`, from the npm package `@pollo-ai/cli-linux-x64`), checked
   against the registry's sha512 integrity and its ECDSA signature. Upstream calls it a preview, so it is in `resolute-testing`

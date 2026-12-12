@@ -1,0 +1,7 @@
+# Which packages of ours must be built, registered and installed BEFORE this one can be built (its build-time dependencies on
+# our own packages). One line per source package:  <source> [<source> ...]: <needed source> [...]   or   <source>: none
+# `none` is a statement, not a blank: a package with no line here is a mistake the check (scripts/own-deps.py --check)
+# reports. Where a debian/control exists, the check also compares this with its Build-Depends.
+# Build-Depends are debhelper and dh-exec. The packages it builds (golang-go, ...) Depend on golang-1.27-go at install time:
+# register the golang-1.27 packages in the repository before installing them (packaging/golang).
+golang-defaults: none
