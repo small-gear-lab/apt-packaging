@@ -1,0 +1,6 @@
+gyazo-mcp-server (0.9.0-1~smallgearlab26.04.1) resolute; urgency=medium
+
+  * Upstream 0.9.0 (our own project), built from the release crate (pinned by sha256) with the Rust of Ubuntu and the crates of Cargo.lock. It replaces the copy of
+    `cargo install` in ~/.cargo/bin, which was 0.9.0 as well. No OAuth client id or secret and no token is in the package.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 17:00:00 +0900

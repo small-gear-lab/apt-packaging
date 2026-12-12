@@ -1,0 +1,8 @@
+ripgsed (0.2.2-1~smallgearlab26.04.1) resolute; urgency=medium
+
+  * Upstream 0.2.2 (our own project), built from the tag with the Rust of Ubuntu and the crates of Cargo.lock. It replaces the copy of
+    `cargo install` in ~/.cargo/bin, which was 0.2.1.
+  * Registered as an alternative for sed and for grep at /usr/local/bin (priority 50, automatic mode): the program works as grep when it is
+    started under that name. Ubuntu's /usr/bin/sed and /usr/bin/grep are not touched; `update-alternatives --set sed /usr/bin/sed` switches back.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 16:00:00 +0900

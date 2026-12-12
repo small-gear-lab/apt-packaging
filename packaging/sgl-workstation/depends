@@ -6,6 +6,9 @@ chatwork-cli
 mcp-language-server
 gitleaks
 rbw
+ripgsed
+gyazo-mcp-server
+ios-webkit-debug-proxy
 ninja-build
 git
 mainline
@@ -60,10 +63,20 @@ curl-rustls
 libcurl4t64-rustls
 libcurl4-rustls-dev
 
-# --- Ubuntu: command line tools that used to be built with `cargo install` and are Ubuntu's packages now (a version behind does not matter)
+# --- Ubuntu: command line tools that were `cargo install` or /usr/local copies and are Ubuntu's packages now (a version behind does not matter)
 eza
 ripgrep
 du-dust
+lazygit
+peco
+diff-pdf-wx
+epubcheck
+asciidoctor
+ruby-asciidoctor-pdf
+awscli
+libimobiledevice-utils
+libplist-utils
+libusbmuxd-tools
 
 # --- Ubuntu: dropped silently by the upgrade to 26.04 and put back by hand (MIGRATION.md, section 8)
 wireshark

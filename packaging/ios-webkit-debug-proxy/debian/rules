@@ -1,0 +1,9 @@
+#!/usr/bin/make -f
+%:
+	dh $@
+
+# only the program (dh_auto_install puts it in debian/ios-webkit-debug-proxy, the one binary package): not the development files of its own library
+override_dh_auto_install:
+	dh_auto_install
+	rm -f debian/ios-webkit-debug-proxy/usr/lib/*/*.a debian/ios-webkit-debug-proxy/usr/lib/*/*.la debian/ios-webkit-debug-proxy/usr/lib/*/libios_webkit_debug_proxy.so
+	rm -rf debian/ios-webkit-debug-proxy/usr/include debian/ios-webkit-debug-proxy/usr/lib/*/pkgconfig

@@ -1,0 +1,23 @@
+Source: ripgsed
+Section: text
+Priority: optional
+Maintainer: small-gear-lab <289302950+marie-222@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), cargo, rustc, ca-certificates, pkgconf, libpcre2-dev
+Standards-Version: 4.7.0
+Homepage: https://github.com/small-gear-lab/ripgsed
+Rules-Requires-Root: no
+
+Package: ripgsed
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: GNU sed 4.9 compatible stream editor and grep, in Rust
+ ripgsed is a sed that behaves as GNU sed 4.9 (checked against the real one with
+ differential fixtures), with the option -P (PCRE2) and addresses relative to
+ the end of the input ($-N), and it runs scripts whose lines are independent on
+ several threads. The same program is also a grep: it works as one when it is
+ started under the name grep (or as ripgsed --grep).
+ .
+ The package installs /usr/bin/ripgsed and registers it as an alternative for
+ sed and for grep at /usr/local/bin (which precedes /usr/bin in PATH); the
+ sed and grep of Ubuntu in /usr/bin are not touched, and
+ `update-alternatives --set sed /usr/bin/sed` (or --auto) switches back.

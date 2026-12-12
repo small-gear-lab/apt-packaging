@@ -1,0 +1,18 @@
+Source: ios-webkit-debug-proxy
+Section: devel
+Priority: optional
+Maintainer: small-gear-lab <289302950+marie-222@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), pkgconf, libtool, autoconf, automake, libimobiledevice-dev, libimobiledevice-glue-dev, libplist-dev, libusbmuxd-dev, libssl-dev
+Standards-Version: 4.7.0
+Homepage: https://github.com/google/ios-webkit-debug-proxy
+Rules-Requires-Root: no
+
+Package: ios-webkit-debug-proxy
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, usbmuxd
+Description: DevTools proxy for iOS devices
+ ios_webkit_debug_proxy (iwdp) proxies the requests of the usbmuxd daemon over a
+ websocket connection, so that the remote debugging tools (Chrome DevTools and
+ others) can talk to MobileSafari and the UIWebViews of real iOS devices. The
+ package is upstream's tag built against the libimobiledevice of Ubuntu; Ubuntu
+ has no package of it.

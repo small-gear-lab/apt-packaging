@@ -1,3 +1,17 @@
+sgl-workstation (1.10~smallgearlab26.04.1) resolute; urgency=medium
+
+  * ios-webkit-debug-proxy (1.9.3, built against Ubuntu's libimobiledevice) joins Depends from our own repository: it was a copy in /usr/local.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 06:54:58 +0900
+
+sgl-workstation (1.9~smallgearlab26.04.1) resolute; urgency=medium
+
+  * ripgsed (sed and grep through update-alternatives) and gyazo-mcp-server join Depends from our own repository: they were `cargo install` copies.
+  * The tools that were copies in /usr/local join Depends from Ubuntu: lazygit, peco, diff-pdf-wx, epubcheck, asciidoctor, ruby-asciidoctor-pdf, awscli, and
+    libimobiledevice-utils, libplist-utils, libusbmuxd-tools (the libimobiledevice 1.3.0 that was built by hand is gone).
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 02:11:17 +0900
+
 sgl-workstation (1.8~smallgearlab26.04.1) resolute; urgency=medium
 
   * The last PPAs are gone: .NET 9 (dotnet-sdk-9.0, aspnetcore-runtime-9.0) leaves Recommends because nothing needs it any more (our C# binding

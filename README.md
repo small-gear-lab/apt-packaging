@@ -6,7 +6,7 @@ not a general-purpose tool.
 
 | Where | What |
 |---|---|
-| `docs/` | how the repository works, and one build note per package family (`kitty-build.md`, `curl-build.md`, `rustls-build.md`, `openssl4-build.md`, `mozc-build.md`, `neovim-build.md`, `neovide-patched.md`, `aria2-build.md`, `photocraft-build.md`, `v4l2loopback-build.md`, `onedrive-build.md`, `chatwork-cli-build.md`, `mcp-language-server-build.md`, `gitleaks-build.md`, `libinput-gestures-build.md`, `golang-build.md`, `ninja-build.md`, `rbw-build.md`, `sgl-compat-names.md`, `mainline-build.md`, `git-build.md`, `ffmpeg-build.md`, `obs-studio-build.md`, `sgl-workstation.md`, `vendor-debs.md`, `fcitx5-build.md`) |
+| `docs/` | how the repository works, and one build note per package family (`kitty-build.md`, `curl-build.md`, `rustls-build.md`, `openssl4-build.md`, `mozc-build.md`, `neovim-build.md`, `neovide-patched.md`, `aria2-build.md`, `photocraft-build.md`, `v4l2loopback-build.md`, `onedrive-build.md`, `chatwork-cli-build.md`, `mcp-language-server-build.md`, `gitleaks-build.md`, `libinput-gestures-build.md`, `golang-build.md`, `ninja-build.md`, `rbw-build.md`, `ripgsed-build.md`, `gyazo-mcp-server-build.md`, `ios-webkit-debug-proxy-build.md`, `sgl-compat-names.md`, `mainline-build.md`, `git-build.md`, `ffmpeg-build.md`, `obs-studio-build.md`, `sgl-workstation.md`, `vendor-debs.md`, `fcitx5-build.md`) |
 | `packaging/` | one directory per package: `build.sh` and the `debian/` tree it builds from |
 | `pubkeys/` | the public key that signs the repository |
 | `repos/small-gear-lab/<codename>/conf/` | reprepro's configuration of one Ubuntu release, `resolute` today (the generated `db/`, `dists/` and `pool/` are not kept) |

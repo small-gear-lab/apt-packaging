@@ -1,0 +1,19 @@
+Source: gyazo-mcp-server
+Section: utils
+Priority: optional
+Maintainer: small-gear-lab <289302950+marie-222@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), cargo, rustc, ca-certificates, pkgconf
+Standards-Version: 4.7.0
+Homepage: https://crates.io/crates/gyazo-mcp-server
+Rules-Requires-Root: no
+
+Package: gyazo-mcp-server
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: local MCP server for Gyazo (HTTP and stdio)
+ gyazo-mcp-server is a Model Context Protocol server for Gyazo: it lets an AI
+ client search, list, upload, download and delete the images of a Gyazo
+ account. It speaks stdio or streamable HTTP, signs in with OAuth (or a
+ personal access token) and keeps its settings with the `env` subcommand. The
+ package is upstream's tag built with the crates of its Cargo.lock; no
+ credentials are included.
