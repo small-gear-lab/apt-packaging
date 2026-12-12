@@ -1,0 +1,6 @@
+sgl-compat-names (1.0~smallgearlab1) stable; urgency=medium
+
+  * First version: /usr/bin/bat and /usr/bin/fd for Ubuntu's bat and fd-find, which install the commands as batcat and fdfind (Debian
+    renamed them: other packages ship programs of those names). Links for the man pages, and the bash completion of bat for the new name.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 07:00:00 +0900

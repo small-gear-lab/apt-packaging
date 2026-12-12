@@ -6,7 +6,7 @@ not a general-purpose tool.
 
 | Where | What |
 |---|---|
-| `docs/` | how the repository works, and one build note per package family (`kitty-build.md`, `curl-build.md`, `rustls-build.md`, `openssl4-build.md`, `mozc-build.md`, `neovim-build.md`, `neovide-patched.md`, `aria2-build.md`, `photocraft-build.md`, `v4l2loopback-build.md`, `onedrive-build.md`, `chatwork-cli-build.md`, `mcp-language-server-build.md`, `gitleaks-build.md`, `libinput-gestures-build.md`, `golang-build.md`, `ninja-build.md`, `rbw-build.md`, `sgl-workstation.md`, `vendor-debs.md`, `fcitx5-build.md`) |
+| `docs/` | how the repository works, and one build note per package family (`kitty-build.md`, `curl-build.md`, `rustls-build.md`, `openssl4-build.md`, `mozc-build.md`, `neovim-build.md`, `neovide-patched.md`, `aria2-build.md`, `photocraft-build.md`, `v4l2loopback-build.md`, `onedrive-build.md`, `chatwork-cli-build.md`, `mcp-language-server-build.md`, `gitleaks-build.md`, `libinput-gestures-build.md`, `golang-build.md`, `ninja-build.md`, `rbw-build.md`, `sgl-compat-names.md`, `sgl-workstation.md`, `vendor-debs.md`, `fcitx5-build.md`) |
 | `packaging/` | one directory per package: `build.sh` and the `debian/` tree it builds from |
 | `pubkeys/` | the public key that signs the repository |
 | `repos/small-gear-lab/<codename>/conf/` | reprepro's configuration of one Ubuntu release, `resolute` today (the generated `db/`, `dists/` and `pool/` are not kept) |
@@ -68,6 +68,7 @@ Packages built here:
   (`docs/libinput-gestures-build.md`)
 - `golang-1.27-go` and the rest of the Go toolchain 1.27.5, and `golang-go` and the others at `2:1.27~1`: Debian's source package of the
   latest Go (Ubuntu 26.04 has 1.26) and Ubuntu stonking's `golang-defaults`, rebuilt for 26.04 (`docs/golang-build.md`)
+- `sgl-compat-names`: the names `bat` and `fd` (links) for Ubuntu's `bat` and `fd-find`, which install `batcat` and `fdfind` (`docs/sgl-compat-names.md`)
 - `rbw` 1.15.0: the Bitwarden command line client, built from the tag (the signing of this repository uses it, and it has to follow the
   Bitwarden API; `docs/rbw-build.md`)
 - `ninja-build` 1.13.2: upstream's tag built with CMake and Ninja (Release), same version as Ubuntu's so with `+smallgearlab` in the version
