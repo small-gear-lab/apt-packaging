@@ -1,0 +1,4 @@
+usr/bin/fcitx5-qt5-immodule-probing
+usr/lib/*/qt5/plugins/platforminputcontexts/*
+usr/libexec/fcitx5-qt5-gui-wrapper
+usr/share/applications/org.fcitx.fcitx5-qt5-gui-wrapper.desktop

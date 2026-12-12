@@ -6,7 +6,7 @@ not a general-purpose tool.
 
 | Where | What |
 |---|---|
-| `docs/` | how the repository works, and one build note per package family (`kitty-build.md`, `curl-build.md`, `rustls-build.md`, `openssl4-build.md`, `mozc-build.md`, `neovim-build.md`, `neovide-patched.md`, `aria2-build.md`, `photocraft-build.md`, `v4l2loopback-build.md`, `onedrive-build.md`) |
+| `docs/` | how the repository works, and one build note per package family (`kitty-build.md`, `curl-build.md`, `rustls-build.md`, `openssl4-build.md`, `mozc-build.md`, `neovim-build.md`, `neovide-patched.md`, `aria2-build.md`, `photocraft-build.md`, `v4l2loopback-build.md`, `onedrive-build.md`, `fcitx5-build.md`) |
 | `packaging/` | one directory per package: `build.sh` and the `debian/` tree it builds from |
 | `pubkeys/` | the public key that signs the repository |
 | `repos/small-gear-lab/<codename>/conf/` | reprepro's configuration of one Ubuntu release, `resolute` today (the generated `db/`, `dists/` and `pool/` are not kept) |
@@ -19,10 +19,10 @@ Packages built here:
   build; `fonts-sgl-status-icons` is the font that option uses
 - `curl` 8.24.0 (the security release of 2026-12-09) with HTTP/3 (ngtcp2 + nghttp3), in two flavours: `curl-openssl` on top of Ubuntu's OpenSSL 3.5, and
   `curl-rustls` with Rustls (Encrypted Client Hello, `--capath` and `--pinnedpubkey`). `curl` and `libcurl4t64`
-  are metapackages that pick one of them. The flavours are in `resolute-testing`.
+  are metapackages that pick one of them.
 - `rustls-ffi-quic` (`librustls-quic`): rustls-ffi with a C API over `rustls::quic`, from
   <https://github.com/small-gear-lab/rustls-ffi-quic>, and `ngtcp2-crypto-rustls`, the ngtcp2 helper that uses
-  it. Both are what the Rustls flavour of curl needs for HTTP/3. Also in `resolute-testing`.
+  it. Both are what the Rustls flavour of curl needs for HTTP/3.
 - `rustls-ffi` 0.15.7 as upstream has it (not used by the packages above)
 - `mozc` 3.35.6354 with the UT dictionaries merged into the system dictionary (`mozc-server`, `mozc-data`,
   `mozc-utils-gui`, `fcitx5-mozc`, `fcitx-mozc-data`, `ibus-mozc`, `emacs-mozc`, `emacs-mozc-bin`), built with Bazel from
@@ -49,6 +49,9 @@ Packages built here:
   (apt.llvm.org's still point at 23). In `resolute-testing`
 - `v4l2loopback-dkms` 0.15.4: the DKMS source of the virtual camera module, from the upstream release (Ubuntu has 0.15.3), with
   the two files that load it at boot as `/dev/video10` ("Virtual Camera"; `docs/v4l2loopback-build.md`)
+- `fcitx5` 5.1.25, `fcitx5-qt` 5.1.17, `fcitx5-gtk` 5.1.8 and `fcitx5-configtool` 5.1.18: Debian sid's packaging, built for
+  Ubuntu 26.04 (the PPA of ikuya-fruitsbasket did the same, but late), without the GTK2 IM module and without KDE (no
+  `kde-config-fcitx5`, no Plasma libraries). Ubuntu has older ones (`docs/fcitx5-build.md`)
 - `onedrive` 2.5.12: abraunegg/onedrive on Ubuntu's 2.5.10 packaging (the same three patches, refreshed), so that the client
   is a package with the system's libcurl instead of a copy built by hand (`docs/onedrive-build.md`)
 - `gemini-api-cli` 0.6.0: repack of the official `gemini-api` release binary

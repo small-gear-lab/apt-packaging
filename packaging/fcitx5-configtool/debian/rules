@@ -1,0 +1,19 @@
+#!/usr/bin/make -f
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+%:
+	dh $@
+
+# No KDE: the Plasma configuration module is not built (ENABLE_KCM), and neither is the single-instance support of the
+# config tool, the only user of KDBusAddons and KWindowSystem. KItemViews and KWidgetsAddons (plain Qt Widgets
+# libraries) stay.
+override_dh_auto_configure:
+	dh_auto_configure -- -DENABLE_KCM=OFF \
+		-DCMAKE_DISABLE_FIND_PACKAGE_KF6DBusAddons=ON \
+		-DCMAKE_DISABLE_FIND_PACKAGE_KF6WindowSystem=ON
+
+# With one binary package left, dh installs straight into debian/fcitx5-config-qt/; the .install file (and Debian's
+# packaging in general) expects debian/tmp.
+override_dh_auto_install:
+	dh_auto_install --destdir=debian/tmp

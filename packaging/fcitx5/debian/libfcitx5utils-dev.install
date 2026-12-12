@@ -1,0 +1,6 @@
+usr/include/Fcitx5/Utils/*
+usr/lib/*/cmake/Fcitx5Utils/*.cmake
+usr/lib/*/cmake/Fcitx5Utils/*.cmake.in
+usr/lib/*/cmake/Fcitx5Utils/*.cpp.in
+usr/lib/*/libFcitx5Utils.so
+usr/lib/*/pkgconfig/Fcitx5Utils.pc

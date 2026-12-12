@@ -1,7 +1,7 @@
 # Rustls packages (rustls-ffi, rustls-ffi-quic, ngtcp2-crypto-rustls)
 
-What the Rustls flavour of curl (see `curl-build.md`) is made of. All three are in `resolute-testing`; none is needed
-by anything else, and none is installed by `apt upgrade`.
+What the Rustls flavour of curl (see `curl-build.md`) is made of. `rustls-ffi-quic` and `ngtcp2-crypto-rustls` are in `resolute` as well as `resolute-testing` (copied there with curl on
+2026-12-12: the build container needs them). Nothing but the Rustls flavour of curl uses them.
 
 | Source package | Binary packages | Version | Built from |
 |---|---|---|---|
@@ -23,7 +23,7 @@ highest `rust-version` of the linked crates with the installed `rustc` and stops
 cd packaging/rustls-ffi-quic
 build.sh fetch v0.15.7+quic1   # source tarball of that tag, then `cargo vendor` (needs the network); writes REV
 build.sh build                 # fresh unpack, offline build, lintian-clean
-sgl-reprepro includedeb resolute-testing ~/.cache/rustls-ffi-quic-dl/deb/build/*_<version>-*.deb
+sgl-reprepro includedeb resolute ~/.cache/rustls-ffi-quic-dl/deb/build/*_<version>-*.deb
 ```
 
 `packaging/rustls-ffi` is the same with `fetch [version]` from the upstream tag (the tarball must be the commit the

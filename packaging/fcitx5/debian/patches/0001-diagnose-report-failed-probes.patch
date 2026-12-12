@@ -1,0 +1,58 @@
+From: Boyuan Yang <byang@debian.org>
+Date: Sat, 31 Oct 2026 15:41:16 -0400
+Subject: [PATCH] diagnose: explain unsuccessful input method probes
+
+Input method probes may be installed without their toolkit libraries.
+They may also fail when no display is available, or terminate on a
+signal. Checking only whether the executable exists leaves an empty
+diagnostic section: stderr and the exit status are discarded.
+
+Preserve stdout and stderr using write_quote_cmd. After a failed probe,
+use ldd when available to report missing shared libraries separately
+from signal-style and ordinary unsuccessful exit statuses. Do not infer
+missing libraries from exit status 127 alone. Keep the probe's original
+output when dependency inspection is unavailable or inconclusive.
+
+This applies to GTK and Qt probes alike, and performs no dependency
+inspection for successful probes.
+
+Forwarded: no
+---
+--- a/data/fcitx5-diagnose.sh
++++ b/data/fcitx5-diagnose.sh
+@@ -252,11 +252,30 @@
+ 
+ run_im_module_probing(){
+     local program=$1
+-    if command -v $program >/dev/null 2>&1; then
+-        write_eval "$(_ 'Using ${1} to check the actual im module to be used under current environment:')" $program
+-        write_quote_str "$($program 2> /dev/null)"
+-    else
+-        write_error "$(print_not_found $program)"
++    if command -v "$program" >/dev/null 2>&1; then
++        write_eval "$(_ 'Using ${1} to check the actual im module to be used under current environment:')" "$program"
++        write_quote_cmd "$program" || {
++            local status=$?
++            local dependencies missing_libraries='' dependency signal
++            if command -v ldd >/dev/null 2>&1; then
++                dependencies=$(LC_ALL=C ldd "$(command -v "$program")" 2>/dev/null)
++                while IFS= read -r dependency; do
++                    if [[ $dependency = *'=> not found'* ]]; then
++                        missing_libraries+="${dependency}"$'\n'
++                    fi
++                done <<< "$dependencies"
++            fi
++            if [[ -n $missing_libraries ]]; then
++                write_eval "$(_ 'The input method probe ${1} requires shared libraries that are not installed:')" "$program"
++                write_quote_str "${missing_libraries%$'\n'}"
++            elif ((status > 128)) && signal=$(kill -l "$((status - 128))" 2>/dev/null); then
++                write_eval "$(_ 'The input method probe ${1} reported signal ${2} (exit status ${3}).')" "$program" "$signal" "$status"
++            else
++                write_eval "$(_ 'The input method probe ${1} could not complete (exit status ${2}).')" "$program" "$status"
++            fi
++        }
++    else
++        write_error "$(print_not_found "$program")"
+     fi
+ }
+ 

@@ -177,7 +177,7 @@ build)
         HOME="$HOME" LOGNAME="${LOGNAME:-$USER}" USER="${USER:-$LOGNAME}" LANG=C.UTF-8 TERM="${TERM:-dumb}" \
         PATH=/usr/sbin:/usr/bin:/sbin:/bin \
         PKG_CONFIG_LIBDIR=/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/lib/pkgconfig:/usr/share/pkgconfig \
-        DEB_BUILD_OPTIONS=nocheck \
+        DEB_BUILD_OPTIONS="nocheck parallel=$(nproc)" \
         dpkg-buildpackage -us -uc -b -nc
     echo "debs are in $(dirname "$work")"
     ;;

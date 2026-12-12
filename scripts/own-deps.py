@@ -110,7 +110,7 @@ for d in sorted(os.listdir(f'{here}/packaging')):
             problems.append(f'packaging/{d}/own-build-deps:{n}: no ":" in "{line}"')
             continue
         left, right = line.split(':', 1)
-        needs = right.split()
+        needs = [n.split('/')[0] for n in right.split()]   # "<source>/<binary>" names one binary of the source
         if needs == ['none']:
             needs = []
         elif 'none' in needs:

@@ -1,0 +1,14 @@
+#!/usr/bin/make -f
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+	dh_auto_configure -- -DENABLE_GTK2_IM_MODULE=OFF
+
+override_dh_shlibdeps:
+	dh_shlibdeps -pfcitx5-frontend-gtk3 -- -xlibgtk-3-0t64
+	dh_shlibdeps -pfcitx5-frontend-gtk4 -- -xlibgtk-4-1
+	dh_shlibdeps --remaining-packages

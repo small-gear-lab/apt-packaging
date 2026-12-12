@@ -1,0 +1,5 @@
+Version: 5
+
+Source: https://download.fcitx-im.org/fcitx5/fcitx5-qt/
+Matching-Pattern: @PACKAGE@@ANY_VERSION@@ARCHIVE_EXT@
+Pgpmode: auto

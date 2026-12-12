@@ -1,0 +1,413 @@
+fcitx5-configtool (5.1.18-1~smallgearlab26.04.1) resolute; urgency=medium
+
+  * Rebuild of Debian's 5.1.18-1 for Ubuntu 26.04 (resolute), without KDE:
+  * debian/rules: -DENABLE_KCM=OFF and KF6DBusAddons / KF6WindowSystem disabled; debian/control: no kde-config-fcitx5, none of the
+  * Plasma, Kirigami, KCMUtils, Declarative, Svg, IconThemes, I18n, CoreAddons, Package, DBusAddons and WindowSystem build dependencies,
+  * no dh-sequence-qmldeps, no Suggests on kde-config-fcitx5.
+  * debian/rules: dh_auto_install --destdir=debian/tmp (with kde-config-fcitx5 gone there is one binary package, and dh would install
+    into debian/fcitx5-config-qt/ instead, where fcitx5-config-qt.install does not look).
+  * debian/not-installed: the kcm_fcitx5.mo translations (of the KDE module that is not built; upstream installs them with po/).
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sat, 12 Dec 2026 15:47:45 +0900
+
+fcitx5-configtool (5.1.18-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Tue, 01 Dec 2026 16:53:50 -0500
+
+fcitx5-configtool (5.1.17-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Fri, 27 Nov 2026 19:17:30 -0500
+
+fcitx5-configtool (5.1.16-1) unstable; urgency=medium
+
+  * New upstream release.
+  * debian/control: Drop redundant Priority: optional field.
+  * debian/copyright: Update upstream copyright years.
+
+ -- Boyuan Yang <byang@debian.org>  Thu, 24 Sep 2026 09:36:42 -0400
+
+fcitx5-configtool (5.1.15-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Mon, 07 Sep 2026 20:07:02 -0400
+
+fcitx5-configtool (5.1.14-1) unstable; urgency=medium
+
+  * New upstream release.
+  * debian/kde-config-fcitx5.lintian-overrides: Add override for the
+    false-positive lintian warning desktop-command-not-in-package.
+
+ -- Boyuan Yang <byang@debian.org>  Mon, 22 Jun 2026 15:22:01 -0400
+
+fcitx5-configtool (5.1.13-2) unstable; urgency=medium
+
+  [ Sandro Knauß ]
+  * Track and add QML dependencies.
+
+  [ Boyuan Yang ]
+  * Bump Standards-Version to 4.7.4.
+  * Rebuild against plasma 6.6.
+
+ -- Boyuan Yang <byang@debian.org>  Wed, 08 Apr 2026 10:53:28 -0400
+
+fcitx5-configtool (5.1.13-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Tue, 17 Mar 2026 19:45:25 -0400
+
+fcitx5-configtool (5.1.12-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Mon, 29 Dec 2025 22:27:41 -0500
+
+fcitx5-configtool (5.1.11-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Sun, 26 Oct 2025 09:51:06 -0400
+
+fcitx5-configtool (5.1.10-3) unstable; urgency=medium
+
+  * Rebuild against gcc-15 toolchain again.
+
+ -- Boyuan Yang <byang@debian.org>  Thu, 02 Oct 2025 12:31:45 -0400
+
+fcitx5-configtool (5.1.10-2) unstable; urgency=medium
+
+  * Rebuild with GCC 15. (Closes: #1096616)
+
+ -- Boyuan Yang <byang@debian.org>  Fri, 05 Sep 2025 11:09:13 -0400
+
+fcitx5-configtool (5.1.10-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Tue, 12 Aug 2025 19:13:55 -0400
+
+fcitx5-configtool (5.1.8-1) unstable; urgency=medium
+
+  * New upstream release.
+  * debian/control: Add new build-dep libkf6dbusaddons-dev,
+    libkf6windowsystem-dev.
+
+ -- Boyuan Yang <byang@debian.org>  Fri, 24 Jan 2025 20:56:36 -0500
+
+fcitx5-configtool (5.1.7-2) unstable; urgency=medium
+
+  * Build with Qt6
+
+ -- Shengjing Zhu <zhsj@debian.org>  Wed, 04 Dec 2024 06:55:46 +0800
+
+fcitx5-configtool (5.1.7-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Fri, 11 Oct 2024 14:53:55 -0400
+
+fcitx5-configtool (5.1.6-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Sat, 01 Jun 2024 08:32:12 -0400
+
+fcitx5-configtool (5.1.5-1) unstable; urgency=medium
+
+  * New upstream release.
+  * debian/rules: Explicitly use Qt5.
+
+ -- Boyuan Yang <byang@debian.org>  Thu, 09 May 2024 20:08:54 -0400
+
+fcitx5-configtool (5.1.4-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Mon, 18 Mar 2024 23:20:39 -0400
+
+fcitx5-configtool (5.1.3-1) unstable; urgency=medium
+
+  * New upstream release.
+  * debian/*.install: Tweak following upstream changes.
+
+ -- Boyuan Yang <byang@debian.org>  Tue, 16 Jan 2024 23:53:15 -0500
+
+fcitx5-configtool (5.1.2-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Sun, 26 Nov 2023 14:49:58 -0500
+
+fcitx5-configtool (5.1.1-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Sun, 01 Oct 2023 18:36:24 -0400
+
+fcitx5-configtool (5.1.0-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Tue, 22 Aug 2023 08:42:34 -0400
+
+fcitx5-configtool (5.0.17-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Thu, 15 Jun 2023 16:58:27 -0400
+
+fcitx5-configtool (5.0.16-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Wed, 23 Nov 2022 14:24:46 -0500
+
+fcitx5-configtool (5.0.15-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Fri, 02 Sep 2022 15:37:29 -0400
+
+fcitx5-configtool (5.0.14-4) unstable; urgency=medium
+
+  * Undo package split (Closes: #1015923)
+    + Install fcitx5-plasma-theme-generator into kde-config-fcitx5.
+    + Install fcitx5-configtool translation files into fcitx5-config-qt.
+    + Still let fcitx5-config-qt provides fcitx5-configtool.
+    + No longer mark kde-config-fcitx5 as Multi-Arch: same.
+    + Properly add Breaks+Provides relationship.
+
+ -- Boyuan Yang <byang@debian.org>  Sun, 24 Jul 2022 11:02:44 -0400
+
+fcitx5-configtool (5.0.14-3) unstable; urgency=medium
+
+  * Source-only upload.
+  * debian/control: Promote fcitx5-configtool-kde as Recommendation
+    of package kde-config-fcitx5.
+
+ -- Boyuan Yang <byang@debian.org>  Sat, 23 Jul 2022 16:34:58 -0400
+
+fcitx5-configtool (5.0.14-2) unstable; urgency=medium
+
+  * Rename source package name following upstream.
+  * Add myself into uploaders list.
+  * Split packages:
+    + fcitx5-configtool-data
+    + fcitx5-configtool-kde (Closes: #1014928)
+    + fcitx5-config-qt
+    + kde-config-fcitx5
+  * debian/copyright: Refresh following upstream recent changes.
+  * debian/watch: Monitor upstream tarball release.
+
+ -- Boyuan Yang <byang@debian.org>  Thu, 14 Jul 2022 13:15:28 -0400
+
+kcm-fcitx5 (5.0.14-1) unstable; urgency=medium
+
+  * New upstream release.
+  * debian/control:
+    + Add new build-dep libkf5plasma-dev.
+    + Update all binary package description.
+    + Let fcitx5-config-qt provides fcitx5-configtool.
+  * debian/install: Install /usr/bin/fcitx5-plasma-theme-generator
+    into fcitx5-config-qt package.
+
+ -- Boyuan Yang <byang@debian.org>  Wed, 13 Jul 2022 15:45:18 -0400
+
+kcm-fcitx5 (5.0.13-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Wed, 25 May 2022 11:33:16 -0400
+
+kcm-fcitx5 (5.0.12-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Wed, 16 Mar 2022 20:02:02 -0400
+
+kcm-fcitx5 (5.0.11-1) unstable; urgency=medium
+
+  * Team upload.
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Thu, 03 Feb 2022 17:09:05 -0500
+
+kcm-fcitx5 (5.0.10-1) unstable; urgency=medium
+
+  * Team upload.
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Sat, 08 Jan 2022 17:37:52 -0500
+
+kcm-fcitx5 (5.0.9-1) unstable; urgency=medium
+
+  * Team upload.
+  * New upstream release 5.0.9.
+  * debian/control: Require versioned build dependency fcitx5-qt
+    5.0.8+.
+
+ -- Boyuan Yang <byang@debian.org>  Wed, 15 Dec 2021 14:47:09 -0500
+
+kcm-fcitx5 (5.0.8-1) unstable; urgency=medium
+
+  * Team upload.
+  * New upstream release 5.0.8.
+  * debian/control: Manually add runtime dependency: libqt5svg5.
+  * Drop icon-related patch:
+    - debian/patches/0001-rename-icon-to-fcitx5.patch: Removed.
+
+ -- Boyuan Yang <byang@debian.org>  Wed, 24 Nov 2021 13:29:40 -0500
+
+kcm-fcitx5 (5.0.6-2) unstable; urgency=medium
+
+  * Bump fcitx5 and fcitx5-qt versions.
+    To rebuild with fixed libexec directory.
+
+ -- Shengjing Zhu <zhsj@debian.org>  Fri, 08 Oct 2021 01:51:59 +0800
+
+kcm-fcitx5 (5.0.6-1) unstable; urgency=medium
+
+  * New upstream release
+
+ -- Shengjing Zhu <zhsj@debian.org>  Fri, 01 Oct 2021 02:42:58 +0800
+
+kcm-fcitx5 (5.0.5-1) unstable; urgency=medium
+
+  * New upstream release
+  * Upload to unstable
+  * Update Standards-Version to 4.6.0 (no changes)
+
+ -- Shengjing Zhu <zhsj@debian.org>  Wed, 25 Aug 2021 12:38:27 +0800
+
+kcm-fcitx5 (5.0.3-5) experimental; urgency=medium
+
+  * Lower the requirements of qtbase5 to 5.12 to align with CMakeLists.txt
+
+ -- Shengjing Zhu <zhsj@debian.org>  Wed, 19 May 2021 02:34:31 +0800
+
+kcm-fcitx5 (5.0.3-4) experimental; urgency=medium
+
+  * Lower the requirements of kirigami to 5.68 to align with CMakeLists.txt
+
+ -- Shengjing Zhu <zhsj@debian.org>  Wed, 19 May 2021 02:06:52 +0800
+
+kcm-fcitx5 (5.0.3-3) unstable; urgency=medium
+
+  * Add missing Depends for kde-config-fcitx5
+
+ -- Shengjing Zhu <zhsj@debian.org>  Sun, 16 May 2021 14:54:13 +0800
+
+kcm-fcitx5 (5.0.3-2) unstable; urgency=medium
+
+  * Backport patch to fix typo in desktop file
+
+ -- Shengjing Zhu <zhsj@debian.org>  Mon, 22 Feb 2021 00:54:24 +0800
+
+kcm-fcitx5 (5.0.3-1) unstable; urgency=medium
+
+  * New upstream release
+  * Bump libfcitx5-qt-dev to 5.0.3
+  * Install fcitx5-config-qt and fcitx5-migrator desktop files
+
+ -- Shengjing Zhu <zhsj@debian.org>  Fri, 19 Feb 2021 22:22:56 +0800
+
+kcm-fcitx5 (5.0.2-1) unstable; urgency=medium
+
+  * New upstream release
+  * Drop kirigami2 patch
+  * Bump fcitx5 to 5.0.4
+  * Update Standards-Version to 4.5.1 (no changes)
+  * Add qtquickcontrols2-5-dev to Build-Depends
+
+ -- Shengjing Zhu <zhsj@debian.org>  Tue, 19 Jan 2021 12:24:34 +0800
+
+kcm-fcitx5 (5.0.1-1) unstable; urgency=medium
+
+  * New upstream release
+  * Add patch to relax kirigami2 version to 5.74.0
+  * Rename icon to org.fcitx.Fcitx5
+
+ -- Shengjing Zhu <zhsj@debian.org>  Sat, 05 Dec 2020 19:13:56 +0800
+
+kcm-fcitx5 (5.0.0-3) unstable; urgency=medium
+
+  * Add libime-bin to fcitx5-config-qt Recommends
+    fcitx5-migrator needs libime-bin to migrate pinyin and table data.
+
+ -- Shengjing Zhu <zhsj@debian.org>  Tue, 10 Nov 2020 14:24:37 +0800
+
+kcm-fcitx5 (5.0.0-2) unstable; urgency=medium
+
+  * Add fcitx5-migrator to fcitx5-config-qt package.
+
+ -- Shengjing Zhu <zhsj@debian.org>  Tue, 10 Nov 2020 12:29:36 +0800
+
+kcm-fcitx5 (5.0.0-1) unstable; urgency=medium
+
+  * New upstream release
+  * Apply Multi-Arch hint
+  * Bump fcitx5 to 5.0.1
+  * Bump libfcitx5-qt-dev to 5.0.0
+
+ -- Shengjing Zhu <zhsj@debian.org>  Sat, 07 Nov 2020 01:36:54 +0800
+
+kcm-fcitx5 (0.0~git20201028.fd9831d-1) unstable; urgency=medium
+
+  * New upstream snapshot
+  * Upload to unstable
+  * Bump libfcitx5-qt-dev to 0.0~git20201029
+  * Bump fcitx5 to 0.0~git20201030
+  * Not install fcitx5-migrator temporary.
+
+ -- Shengjing Zhu <zhsj@debian.org>  Sun, 01 Nov 2020 01:32:01 +0800
+
+kcm-fcitx5 (0.0~git20200822.c8f7e15-2) experimental; urgency=medium
+
+  * Rename fcitx5-configtool to fcitx5-config-qt.
+    To follow the name convention like fcitx-config-gtk
+
+ -- Shengjing Zhu <zhsj@debian.org>  Thu, 27 Aug 2020 00:28:03 +0800
+
+kcm-fcitx5 (0.0~git20200822.c8f7e15-1) experimental; urgency=medium
+
+  * New upstream version 0.0~git20200822.c8f7e15
+  * Split fcitx5-configtool to separate package
+  * Bump libfcitx5-qt-dev to 0.0~git20200821
+  * Update upstream URL
+
+ -- Shengjing Zhu <zhsj@debian.org>  Wed, 26 Aug 2020 13:06:38 +0800
+
+kcm-fcitx5 (0.0~git20200615.21dbb51-2) unstable; urgency=medium
+
+  * Add fcitx5-module-dbus to Depends
+
+ -- Shengjing Zhu <zhsj@debian.org>  Fri, 03 Jul 2020 14:15:28 +0800
+
+kcm-fcitx5 (0.0~git20200615.21dbb51-1) unstable; urgency=medium
+
+  * New upstream snapshot
+  * Update Build-Depends for new version
+  * Refresh patches
+  * Bump debhelper-compat to 13
+
+ -- Shengjing Zhu <zhsj@debian.org>  Thu, 02 Jul 2020 13:49:34 +0800
+
+kcm-fcitx5 (0.0~git20200403.8afa921-1) unstable; urgency=medium
+
+  * New upstream snapshot
+  * Enable dh_missing fail-missing
+  * Add patches to fix building
+  * Rename icon to fcitx5
+
+ -- Shengjing Zhu <zhsj@debian.org>  Fri, 10 Apr 2020 23:12:16 +0800
+
+kcm-fcitx5 (0.0~git20191231.d4e6ec5-1) unstable; urgency=medium
+
+  * Initial release.
+
+ -- Shengjing Zhu <zhsj@debian.org>  Sat, 22 Feb 2020 12:38:48 +0800

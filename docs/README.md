@@ -106,8 +106,7 @@ machine is upgraded to it.
 
 - `resolute` (Suite `stable`): normal. `apt upgrade` takes packages from here.
 - `resolute-testing` (Suite `testing`): `NotAutomatic` + `ButAutomaticUpgrades`, so it is opt-in
-  (`apt install pkg/resolute-testing`). It holds the two curl flavours, `librustls-quic` and `ngtcp2-crypto-rustls`,
-  the LLVM meta packages, the patched `neovide`, `storytold-photocraft`, `storytold-vectorcraft`, `storytold-filmcraft`, `storytold-effectcraft` and `pollo-cli` (`sgl-reprepro list resolute-testing`
+  (`apt install pkg/resolute-testing`). It holds the LLVM meta packages, the patched `neovide`, `storytold-photocraft`, `storytold-vectorcraft`, `storytold-filmcraft`, `storytold-effectcraft` and `pollo-cli` (`sgl-reprepro list resolute-testing`
   shows the current list).
 
 The names follow Ubuntu's own `resolute-updates` / `resolute-backports` style, because
@@ -193,7 +192,7 @@ the older ESM kitty won over our newer one. The pin file lowers ESM to 500 for t
 packages only; `Package: *` is deliberately not used.
 
 See also, one build note per package family: `kitty-build.md`, `curl-build.md`, `rustls-build.md`,
-`openssl4-build.md`, `mozc-build.md`, `neovim-build.md`, `neovide-patched.md`, `photocraft-build.md`, `onedrive-build.md` (the OneDrive client on Ubuntu's packaging), `v4l2loopback-build.md` (DKMS source of the virtual camera module, with its two config files), `aria2-build.md` (aria2 with
+`openssl4-build.md`, `mozc-build.md`, `neovim-build.md`, `neovide-patched.md`, `photocraft-build.md`, `onedrive-build.md` (the OneDrive client on Ubuntu's packaging), `fcitx5-build.md` (the fcitx5 packages on Debian's packaging, without GTK2 and KDE), `v4l2loopback-build.md` (DKMS source of the virtual camera module, with its two config files), `aria2-build.md` (aria2 with
 SOCKS5; its version uses `+smallgearlab<N>`, not `~`).
 
 ## Desktop entries (kitty)

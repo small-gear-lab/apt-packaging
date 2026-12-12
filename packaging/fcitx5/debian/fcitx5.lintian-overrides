@@ -1,0 +1,3 @@
+# The script enables extglob at runtime via "shopt -s extglob"; "bash -n"
+# cannot honor a runtime shopt, while "bash -O extglob -n" passes.
+shell-script-fails-syntax-check [usr/bin/fcitx5-diagnose]

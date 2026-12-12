@@ -1,0 +1,15 @@
+.TH FCITX5-GTK3-IMMODULE-PROBING 1 "December 2026" "fcitx5-gtk" "User Commands"
+.SH NAME
+fcitx5\-gtk3\-immodule\-probing \- report the input method module selected by GTK 3
+.SH SYNOPSIS
+.B fcitx5\-gtk3\-immodule\-probing
+.SH DESCRIPTION
+.B fcitx5\-gtk3\-immodule\-probing
+initializes GTK 3 and creates a GTK input context to report the input
+method module selected in the current environment.
+It prints one line in the form
+.BI GTK_IM_MODULE= module
+on standard output.
+.PP
+Run the probe with the same graphical session and environment as the
+application being diagnosed.

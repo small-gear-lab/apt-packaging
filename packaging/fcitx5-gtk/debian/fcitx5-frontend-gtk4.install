@@ -1,0 +1,2 @@
+usr/bin/fcitx5-gtk4-immodule-probing
+usr/lib/*/gtk-4.0/*/immodules/libim-*.so

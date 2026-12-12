@@ -5,8 +5,15 @@ Two flavours from one source, built from the signed upstream tarball on top of U
 
 | Suite | Version | What |
 |---|---|---|
-| `resolute` (priority 500) | `8.23.0-1~smallgearlab2` | OpenSSL only, the old layout (`curl`, `libcurl4t64` are real packages). `apt upgrade` takes it. |
-| `resolute-testing` (priority 100) | `8.24.0-1~smallgearlab1` | both flavours, the layout below. Only for `apt install -t resolute-testing ...`. |
+| `resolute` (priority 500) | `8.24.0-1~smallgearlab1` | both flavours, the layout below. `apt upgrade` takes it. |
+| `resolute-testing` (priority 100) | `8.24.0-1~smallgearlab1` | the same debs (a copy). |
+
+Until 2026-12-12 `resolute` had `8.23.0-1~smallgearlab2` (OpenSSL only, the old layout: `curl` and `libcurl4t64` real
+packages) and the two flavours were only in `resolute-testing`, because nothing like them had been built before and the
+layout changes who owns `libcurl.so.4` for every package that uses curl. This machine had run the Rustls flavour since
+2026-10-30 without trouble, so the flavours were copied (`sgl-reprepro copy resolute resolute-testing <packages>`) into
+`resolute`, with `librustls-quic*` and `libngtcp2-crypto-rustls*`. The container build of other packages needs them there:
+`own-build-deps` names `curl/libcurl4-openssl-dev` (one binary, because the flavours conflict).
 
 The Rustls flavour was installed on this machine on 2026-10-30 (see "Switching").
 
@@ -81,16 +88,17 @@ certificate, depending on the client. Try pinning against a server of your own.
 
 ## Switching
 
-Nothing is installed by `apt upgrade`: testing has priority 100.
+`apt upgrade` now takes 8.24 from `resolute`. The metapackage `curl` depends on `curl-openssl | curl-rustls`: a machine that
+has the old 8.23 layout gets the OpenSSL flavour, and one that has a flavour installed keeps it (as here).
 
 ```
 # check what apt would do (no root needed after `sudo apt update`)
-apt-get -s install -t resolute-testing curl-rustls libcurl4t64-rustls libcurl4-rustls-dev
+apt-get -s install curl-rustls libcurl4t64-rustls libcurl4-rustls-dev
 
 # the Rustls flavour
-sudo apt install -t resolute-testing curl-rustls libcurl4t64-rustls libcurl4-rustls-dev
+sudo apt install curl-rustls libcurl4t64-rustls libcurl4-rustls-dev
 # back to OpenSSL (this direction is not tried on a real system yet)
-sudo apt install -t resolute-testing curl-openssl libcurl4t64-openssl libcurl4-openssl-dev
+sudo apt install curl-openssl libcurl4t64-openssl libcurl4-openssl-dev
 ```
 
 Name the `-dev` package too: `libpoppler-dev` depends on `libcurl4-gnutls-dev | libcurl-dev`, and without it apt may
@@ -117,7 +125,7 @@ flavour out.
 
 ## Everyday
 
-Order of builds, because each needs the previous one **installed** (Build-Depends; the debs are in `resolute-testing`):
+Order of builds, because each needs the previous one **installed** (Build-Depends; the debs are in `resolute`):
 
 1. `packaging/rustls-ffi-quic` (`librustls-quic-dev`)
 2. `packaging/ngtcp2-crypto-rustls` (`libngtcp2-crypto-rustls-dev`; also needs Ubuntu's `libngtcp2-dev`)
@@ -128,7 +136,7 @@ build.sh fetch 8.24.0           # checks GOODSIG and fingerprint 27EDEAF2...12C2
 # bump debian/changelog (new ~smallgearlab1 entry), refresh the patches if they do not apply, then
 build.sh build 8.24.0 > ~/.cache/curl-dl/build.log 2>&1
 lintian --tag-display-limit 0 ~/.cache/curl-dl/deb/build/curl_8.24.0-*.changes
-sgl-reprepro includedeb resolute-testing ~/.cache/curl-dl/deb/build/*_8.24.0-*.deb
+sgl-reprepro includedeb resolute ~/.cache/curl-dl/deb/build/*_8.24.0-*.deb
 sudo apt update
 ```
 

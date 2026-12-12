@@ -18,6 +18,12 @@ packaging/curl/debian/ and packaging/kitty/debian/
     kitty  - upstream: Kovid Goyal, GPL-3+; debian/: James McCoy and Maytham Alsudany, with Ubuntu's changes.
   The kitty patches 0016 to 0019 written here change kitty's own source and follow kitty's license (GPL-3).
 
+packaging/fcitx5/debian/, packaging/fcitx5-gtk/debian/, packaging/fcitx5-qt/debian/ and packaging/fcitx5-configtool/debian/
+  Debian's packaging of fcitx5, fcitx5-gtk, fcitx5-qt and fcitx5-configtool (Debian Input Method Team, Boyuan Yang and others),
+  adapted here (the GTK2 IM module and the KDE module taken out, debhelper-compat lowered, see docs/fcitx5-build.md). The
+  copyright and license of each file are given in debian/copyright of each tree. Upstream: the fcitx project (LGPL-2.1+ and
+  other free licenses, as stated there).
+
 packaging/evdi/patches/
   The patch written here changes evdi's own source (the kernel module of DisplayLink's driver, in the package
   of Synaptics) and follows evdi's license, GPL-2.0 for the module. The rest of packaging/evdi (build.sh) is under the

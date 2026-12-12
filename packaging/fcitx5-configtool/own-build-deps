@@ -1,0 +1,6 @@
+# Which packages of ours must be built, registered and installed BEFORE this one can be built (its build-time dependencies on
+# our own packages). One line per source package:  <source> [<source> ...]: <needed source> [...]   or   <source>: none
+# `none` is a statement, not a blank: a package with no line here is a mistake the check (scripts/own-deps.py --check)
+# reports. Where a debian/control exists, the check also compares this with its Build-Depends.
+# libfcitx5core-dev, libfcitx5utils-dev (fcitx5) and libfcitx5-qt6-dev (fcitx5-qt)
+fcitx5-configtool: fcitx5/libfcitx5core-dev fcitx5/libfcitx5utils-dev fcitx5-qt/libfcitx5-qt6-dev

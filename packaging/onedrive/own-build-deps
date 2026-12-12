@@ -2,5 +2,6 @@
 # our own packages). One line per source package:  <source> [<source> ...]: <needed source> [...]   or   <source>: none
 # `none` is a statement, not a blank: a package with no line here is a mistake the check (scripts/own-deps.py --check)
 # reports. Where a debian/control exists, the check also compares this with its Build-Depends.
-# Builds against our libcurl (libcurl-dev is provided by the -dev packages of curl), not Ubuntu's.
-onedrive: curl
+# Builds against our libcurl (libcurl-dev is provided by the -dev packages of curl), not Ubuntu's: the OpenSSL flavour's -dev package
+# (curl has two flavours that conflict, so one binary is named: <source>/<binary>).
+onedrive: curl/libcurl4-openssl-dev

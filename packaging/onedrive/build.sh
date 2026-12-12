@@ -2,7 +2,7 @@
 # Build the onedrive deb of a newer upstream release on top of Ubuntu's packaging. Suite: resolute.
 #
 # Usage: build.sh [--no-clean] [version]
-#        build.sh                 ->  builds 2.5.11 with the debian/ in this directory
+#        build.sh                 ->  builds 2.5.12 with the debian/ in this directory
 #        build.sh --no-clean      ->  keeps the work tree (recompile only what changed)
 #
 # What it does:
@@ -29,7 +29,7 @@ for a in "$@"; do
     if [ "$a" = --no-clean ]; then noclean=1; else args+=("$a"); fi
 done
 set -- ${args[@]+"${args[@]}"}
-version=${1:-2.5.11}
+version=${1:-2.5.12}
 dl=$HOME/.cache/onedrive-dl/dl
 root=$HOME/.cache/onedrive-dl/build
 work=$root/onedrive-$version
@@ -73,11 +73,12 @@ cd "$work"
 # dpkg-source --before-build applies the patches only if the first one applies cleanly: when it does not (upstream
 # edited the lines around it), it takes the patches for applied and skips ALL of them, without a word. So apply them
 # here, and stop at the first one that does not apply.
-rm -rf .pc
-QUILT_PATCHES=debian/patches quilt push -a
+[ "$noclean" = 1 ] || rm -rf .pc
+rc=0; QUILT_PATCHES=debian/patches quilt push -a || rc=$?
+[ "$rc" = 0 ] || [ "$rc" = 2 ] || exit 1
 env -i \
     HOME="$HOME" LOGNAME="${LOGNAME:-$USER}" USER="${USER:-$LOGNAME}" LANG=C.UTF-8 TERM="${TERM:-dumb}" \
     PATH=/usr/sbin:/usr/bin:/sbin:/bin \
-    DEB_BUILD_OPTIONS=nocheck \
+    DEB_BUILD_OPTIONS="nocheck parallel=$(nproc)" \
     dpkg-buildpackage -us -uc -b -nc
 echo "debs are in $root"

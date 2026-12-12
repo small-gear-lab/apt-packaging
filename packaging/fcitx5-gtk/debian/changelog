@@ -1,0 +1,364 @@
+fcitx5-gtk (5.1.8-2~smallgearlab26.04.1) resolute; urgency=medium
+
+  * Rebuild of Debian's 5.1.8-2 for Ubuntu 26.04 (resolute), without the GTK2 IM module:
+  * debian/rules: -DENABLE_GTK2_IM_MODULE=OFF; debian/control: no fcitx5-frontend-gtk2, no libgtk2.0-dev; its install and man page files are removed.
+  * debian/control: debhelper-compat (= 13): Ubuntu 26.04 has debhelper 13.31, not 14.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sat, 12 Dec 2026 15:47:45 +0900
+
+fcitx5-gtk (5.1.8-2) unstable; urgency=medium
+
+  * debian/control: Bump debhelper compatibility level to 14 and drop
+    explicit misc and shlibs dependency substvars.
+  * debian/rules: Drop the custom CMake configure target and use the
+    relative build RPATH set by debhelper.
+  * Add manual pages for the GTK 2, GTK 3 and GTK 4 input method probes.
+
+ -- Boyuan Yang <byang@debian.org>  Tue, 01 Dec 2026 10:48:00 -0500
+
+fcitx5-gtk (5.1.8-1) unstable; urgency=medium
+
+  * New upstream release.
+  * debian/libfcitx5gclient2.symbols: Add new symbols.
+
+ -- Boyuan Yang <byang@debian.org>  Fri, 27 Nov 2026 19:15:38 -0500
+
+fcitx5-gtk (5.1.7-2) unstable; urgency=medium
+
+  * debian/rules: Avoid direct GTK dependencies in the frontend packages
+    (Salsa MR !3, thanks to Jeremy Bícha).
+
+ -- Boyuan Yang <byang@debian.org>  Sun, 01 Nov 2026 13:48:56 -0500
+
+fcitx5-gtk (5.1.7-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Mon, 22 Jun 2026 12:44:53 -0400
+
+fcitx5-gtk (5.1.6-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Fri, 20 Mar 2026 14:16:23 -0400
+
+fcitx5-gtk (5.1.5-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Tue, 30 Dec 2025 11:31:58 -0500
+
+fcitx5-gtk (5.1.4-3) unstable; urgency=medium
+
+  * debian/copyright: Refresh copyright information.
+  * Rebuild package against gcc-15 toolchain.
+
+ -- Boyuan Yang <byang@debian.org>  Thu, 02 Oct 2025 09:16:16 -0400
+
+fcitx5-gtk (5.1.4-2) unstable; urgency=medium
+
+  * debian/control: Migrate away from libgirepository1.0-dev usage.
+  * debian/control: Use Provides: ${gir:Provides}.
+
+ -- Boyuan Yang <byang@debian.org>  Thu, 14 Aug 2025 17:26:24 -0400
+
+fcitx5-gtk (5.1.4-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Tue, 12 Aug 2025 16:59:51 -0400
+
+fcitx5-gtk (5.1.3-3) unstable; urgency=medium
+
+  * Manually trigger rebuild for Debian 13 release again.
+    Hopefully this could solve the incompatibility issue with GLib version.
+
+ -- Boyuan Yang <byang@debian.org>  Thu, 24 Apr 2025 10:35:44 -0400
+
+fcitx5-gtk (5.1.3-2) unstable; urgency=medium
+
+  * Manually trigger rebuild for Debian 13 release.
+  * debian/control: Bump Standards-Version to 4.7.2.
+  * debian/control: Use pkgconf instead of pkg-config.
+  * debian/control:
+    + Add missing build-dep gir1.2-gio-2.0-dev, gir1.2-gobject-2.0-dev.
+    + Mark these build-deps as <!nogir>.
+    + Add missing substvar gir:Provides, gir:Depends to binary packages.
+
+ -- Boyuan Yang <byang@debian.org>  Thu, 20 Mar 2025 15:34:58 -0400
+
+fcitx5-gtk (5.1.3-1) unstable; urgency=medium
+
+  * New upstream release.
+  * debian/control: Use build-dependency dh-sequence-gir.
+
+ -- Boyuan Yang <byang@debian.org>  Thu, 09 May 2024 19:58:09 -0400
+
+fcitx5-gtk (5.1.2-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Mon, 18 Mar 2024 23:02:58 -0400
+
+fcitx5-gtk (5.1.1-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Thu, 11 Jan 2024 23:05:39 -0500
+
+fcitx5-gtk (5.1.0-1) unstable; urgency=medium
+
+  * Upload to unstable.
+
+ -- Boyuan Yang <byang@debian.org>  Tue, 22 Aug 2023 08:04:20 -0400
+
+fcitx5-gtk (5.1.0-1~exp1) experimental; urgency=medium
+
+  * New upstream release.
+  * debian/install: Install /usr/bin/fcitx5-gtk*-immodule-probing.
+
+ -- Boyuan Yang <byang@debian.org>  Mon, 21 Aug 2023 22:39:11 -0400
+
+fcitx5-gtk (5.0.23-1) unstable; urgency=medium
+
+  * Upload to unstable.
+
+ -- Boyuan Yang <byang@debian.org>  Wed, 14 Jun 2023 20:31:35 -0400
+
+fcitx5-gtk (5.0.23-1~exp1) experimental; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Tue, 04 Apr 2023 10:07:50 -0400
+
+fcitx5-gtk (5.0.21-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Thu, 24 Nov 2022 15:41:10 -0500
+
+fcitx5-gtk (5.0.20-1) unstable; urgency=medium
+
+  * New upstream release.
+  * debian/symbols: Add new symbol.
+
+ -- Boyuan Yang <byang@debian.org>  Wed, 23 Nov 2022 12:30:37 -0500
+
+fcitx5-gtk (5.0.19-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Mon, 26 Sep 2022 16:20:48 -0400
+
+fcitx5-gtk (5.0.18-1) unstable; urgency=medium
+
+  * New upstream release.
+  * Switch to upstream tarball as upstream.
+  * debian/patches: Drop old patches, not needed.
+
+ -- Boyuan Yang <byang@debian.org>  Tue, 13 Sep 2022 13:22:45 -0400
+
+fcitx5-gtk (5.0.17-1) unstable; urgency=medium
+
+  * New upstream release.
+  * debian/rules: Pass -DCMAKE_BUILD_RPATH_USE_ORIGIN=ON via
+    dh_auto_configure override. (Closes: #1001867)
+  * debian/control: Bump Standards-Version to 4.6.1.
+  * debian/patches: Backport upstream commits to fix FTBFS.
+  * debian/libfcitx5gclient2.symbols: Update symbols to hide
+    private symbols accordingly.
+
+ -- Boyuan Yang <byang@debian.org>  Wed, 03 Aug 2022 17:10:57 -0400
+
+fcitx5-gtk (5.0.16-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Fri, 08 Jul 2022 21:55:47 -0400
+
+fcitx5-gtk (5.0.15-1) unstable; urgency=medium
+
+  * New upstream release.
+  * debian/libfcitx5gclient2.symbols: Add new symbol.
+
+ -- Boyuan Yang <byang@debian.org>  Thu, 02 Jun 2022 16:38:06 -0400
+
+fcitx5-gtk (5.0.14-1) unstable; urgency=medium
+
+  * New upstream release.
+  * debian/patches: Drop cherry-picked patch.
+
+ -- Boyuan Yang <byang@debian.org>  Tue, 24 May 2022 22:27:04 -0400
+
+fcitx5-gtk (5.0.13-1) unstable; urgency=medium
+
+  * New upstream release.
+  * debian/patches: Cherry-pick compatibility patch with older glib.
+
+ -- Boyuan Yang <byang@debian.org>  Wed, 16 Mar 2022 09:17:40 -0400
+
+fcitx5-gtk (5.0.12-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Wed, 02 Feb 2022 10:46:35 -0500
+
+fcitx5-gtk (5.0.11-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Boyuan Yang <byang@debian.org>  Tue, 04 Jan 2022 12:57:06 -0500
+
+fcitx5-gtk (5.0.10-1) unstable; urgency=medium
+
+  * New upstream release 5.0.10.
+
+ -- Boyuan Yang <byang@debian.org>  Tue, 14 Dec 2021 14:48:02 -0500
+
+fcitx5-gtk (5.0.9-1) unstable; urgency=medium
+
+  * New upstream release 5.0.9.
+
+ -- Boyuan Yang <byang@debian.org>  Wed, 24 Nov 2021 10:55:33 -0500
+
+fcitx5-gtk (5.0.8-1) unstable; urgency=medium
+
+  * Team upload.
+  * New upstream release.
+  * Fix typo in package description
+
+ -- Shengjing Zhu <zhsj@debian.org>  Fri, 01 Oct 2021 02:37:01 +0800
+
+fcitx5-gtk (5.0.7-2) unstable; urgency=medium
+
+  * Upload to unstable.
+
+ -- Boyuan Yang <byang@debian.org>  Thu, 09 Sep 2021 19:58:15 -0400
+
+fcitx5-gtk (5.0.7-1) experimental; urgency=medium
+
+  * Team upload.
+  * New upstream release.
+  * Update Standards-Version to 4.6.0 (no changes)
+
+ -- Shengjing Zhu <zhsj@debian.org>  Wed, 25 Aug 2021 02:49:15 +0800
+
+fcitx5-gtk (5.0.4-2) experimental; urgency=medium
+
+  * Team upload.
+  * Enable building gtk4 frontend
+
+ -- Shengjing Zhu <zhsj@debian.org>  Fri, 19 Feb 2021 22:56:21 +0800
+
+fcitx5-gtk (5.0.4-1) experimental; urgency=medium
+
+  * Team upload.
+  * New upstream release.
+  * Add libfmt-dev to Build-Depends
+  * Bump libfcitx5gclient SO to 2
+
+ -- Shengjing Zhu <zhsj@debian.org>  Fri, 19 Feb 2021 22:45:32 +0800
+
+fcitx5-gtk (5.0.3-1) unstable; urgency=medium
+
+  * Team upload.
+  * New upstream release.
+  * Disable GTK4 for now.
+  * Update Standards-Version to 4.5.1 (no changes)
+
+ -- Shengjing Zhu <zhsj@debian.org>  Sat, 16 Jan 2021 01:45:19 +0800
+
+fcitx5-gtk (5.0.1-2) unstable; urgency=medium
+
+  * Team upload.
+  * New upstream release.
+  * Remove libfcitx5utils-dev from Build-Depends
+  * Fix libfcitx5gclient1.install file match
+
+ -- Shengjing Zhu <zhsj@debian.org>  Sat, 05 Dec 2020 18:29:41 +0800
+
+fcitx5-gtk (5.0.0-1) unstable; urgency=medium
+
+  * Team upload.
+  * New upstream release.
+  * Bump libfcitx5utils-dev to 5.0.1
+
+ -- Shengjing Zhu <zhsj@debian.org>  Sat, 07 Nov 2020 00:10:37 +0800
+
+fcitx5-gtk (0.0~git20200912.8835e96-1) unstable; urgency=medium
+
+  * Team upload.
+  * New upstream snapshot
+  * Bump libfcitx5utils-dev to 0.0~git20201030
+  * Add patch to align libfcitx5gclient version with soversion
+  * Update libfcitx5gclient1.symbols
+
+ -- Shengjing Zhu <zhsj@debian.org>  Sat, 31 Oct 2020 22:57:16 +0800
+
+fcitx5-gtk (0.0~git20200819.d26dd52-1) unstable; urgency=medium
+
+  * Team upload.
+
+  [ Shengjing Zhu ]
+  * New upstream snapshot
+  * as-needed LDFLAGS is not needed since bullseye
+  * Change architecture from linux-any to any
+  * Update libfcitx5gclient1.symbols
+
+  [ Boyuan Yang ]
+  * debian/copyright: Consolidate copyright information
+
+ -- Shengjing Zhu <zhsj@debian.org>  Wed, 26 Aug 2020 12:01:39 +0800
+
+fcitx5-gtk (0.0~git20200606.fc335f1-2) unstable; urgency=medium
+
+  * Team upload.
+  * Add libbrotli-dev to Build-Depends
+
+ -- Shengjing Zhu <zhsj@debian.org>  Fri, 03 Jul 2020 13:22:37 +0800
+
+fcitx5-gtk (0.0~git20200606.fc335f1-1) unstable; urgency=medium
+
+  * Team upload.
+  * New upstream snapshot. (Closes: #957197)
+  * Bump debhelper-compat to 13 and clean up d/rules
+  * Bump libfcitx5utils-dev to 0.0~git20200626
+  * Add missing libfcitx5gclient headers
+
+ -- Shengjing Zhu <zhsj@debian.org>  Thu, 02 Jul 2020 11:52:34 +0800
+
+fcitx5-gtk (0.0~git20200402.3e6795d-1) unstable; urgency=medium
+
+  * Team upload.
+  * New upstream snapshot.
+  * Add libfcitx5gclient1.symbols
+
+ -- Shengjing Zhu <zhsj@debian.org>  Fri, 10 Apr 2020 22:36:11 +0800
+
+fcitx5-gtk (0.0~git20200319.22d30ef-1) unstable; urgency=medium
+
+  * Team upload.
+  * New upstream snapshot.
+
+ -- Shengjing Zhu <zhsj@debian.org>  Tue, 24 Mar 2020 03:59:23 +0800
+
+fcitx5-gtk (0.0~git20200312.d36d72d-1) unstable; urgency=medium
+
+  * Team upload.
+  * New upstream snapshot.
+  * Fix lintian: binary-control-field-duplicates-source
+
+ -- Shengjing Zhu <zhsj@debian.org>  Fri, 13 Mar 2020 15:48:17 +0800
+
+fcitx5-gtk (0.0~git20191111.6f9ef64-2) unstable; urgency=medium
+
+  * debian/control: Bump Standards-Version to 4.5.0.
+  * Source-only upload to allow testing migration.
+
+ -- Boyuan Yang <byang@debian.org>  Wed, 05 Feb 2020 16:54:09 -0500
+
+fcitx5-gtk (0.0~git20191111.6f9ef64-1) unstable; urgency=medium
+
+  * Initial release. (Closes: #949345)
+
+ -- Boyuan Yang <byang@debian.org>  Mon, 25 Nov 2019 23:10:27 -0500
