@@ -1,0 +1,19 @@
+Source: rbw
+Section: utils
+Priority: optional
+Maintainer: small-gear-lab <289302950+marie-222@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), cargo, rustc, ca-certificates, pkgconf
+Standards-Version: 4.7.0
+Homepage: https://github.com/doy/rbw
+Rules-Requires-Root: no
+
+Package: rbw
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, pinentry-curses | pinentry
+Description: unofficial command line client for Bitwarden
+ rbw is a command line client for the Bitwarden password manager (and for
+ Vaultwarden): a background agent keeps the vault unlocked for a while and asks
+ for the master password through pinentry, and rbw get, list, search, add and
+ generate work with the entries. It can also act as an SSH agent. The package
+ is upstream's tag built with the crates of its Cargo.lock; it is kept at the
+ latest release, because the client has to follow the Bitwarden server API.

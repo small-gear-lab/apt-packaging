@@ -1,0 +1,26 @@
+#!/usr/bin/make -f
+# The crates come from crates.io as locked by Cargo.lock: the build needs the network (cargo fetch).
+export CARGO_HOME ?= $(HOME)/.cargo
+export CARGO_TERM_COLOR = never
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+	cargo build --release --locked
+
+override_dh_auto_test:
+
+override_dh_auto_clean:
+
+override_dh_auto_install:
+	install -D -m 0755 target/release/rbw debian/rbw/usr/bin/rbw
+	install -D -m 0755 target/release/rbw-agent debian/rbw/usr/bin/rbw-agent
+	install -d debian/rbw/usr/share/bash-completion/completions debian/rbw/usr/share/zsh/vendor-completions debian/rbw/usr/share/fish/vendor_completions.d
+	target/release/rbw gen-completions bash > debian/rbw/usr/share/bash-completion/completions/rbw
+	target/release/rbw gen-completions zsh > debian/rbw/usr/share/zsh/vendor-completions/_rbw
+	target/release/rbw gen-completions fish > debian/rbw/usr/share/fish/vendor_completions.d/rbw.fish
+
+override_dh_dwz:

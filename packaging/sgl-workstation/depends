@@ -5,6 +5,8 @@
 chatwork-cli
 mcp-language-server
 gitleaks
+rbw
+ninja-build
 libinput-gestures
 gemini-api-cli
 pollo-cli
@@ -51,6 +53,11 @@ libclang-dev
 curl-rustls
 libcurl4t64-rustls
 libcurl4-rustls-dev
+
+# --- Ubuntu: command line tools that used to be built with `cargo install` and are Ubuntu's packages now (a version behind does not matter)
+eza
+ripgrep
+du-dust
 
 # --- Ubuntu: dropped silently by the upgrade to 26.04 and put back by hand (MIGRATION.md, section 8)
 wireshark
