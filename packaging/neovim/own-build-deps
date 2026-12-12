@@ -2,4 +2,4 @@
 # our own packages). One line per source package:  <source> [<source> ...]: <needed source> [...]   or   <source>: none
 # `none` is a statement, not a blank: a package with no line here is a mistake the check (scripts/own-deps.py --check)
 # reports. Where a debian/control exists, the check also compares this with its Build-Depends.
-neovim: none
+neovim: ninja-build

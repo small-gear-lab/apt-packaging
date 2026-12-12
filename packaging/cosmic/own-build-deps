@@ -5,5 +5,8 @@
 # libclang-dev and clang are the unversioned LLVM names of llvm-defaults (ours, LLVM 24), not Ubuntu's.
 cosmic-player: clang
 cosmic-osd: cosmic-randr
-cosmic-applets cosmic-files cosmic-greeter cosmic-settings-daemon xdg-desktop-portal-cosmic: libclang-dev
-cosmic-app-library cosmic-bg cosmic-comp cosmic-edit cosmic-ext-applet-runcat cosmic-icons cosmic-idle cosmic-launcher cosmic-monitor cosmic-notifications cosmic-osk cosmic-panel cosmic-randr cosmic-screenshot cosmic-session cosmic-settings cosmic-sound-theme cosmic-store cosmic-term cosmic-viewer cosmic-workspaces pop-launcher: none
+cosmic-applets cosmic-greeter cosmic-settings-daemon xdg-desktop-portal-cosmic: libclang-dev
+cosmic-files: libclang-dev git
+cosmic-app-library cosmic-bg cosmic-comp cosmic-ext-applet-runcat cosmic-icons cosmic-idle cosmic-launcher cosmic-monitor cosmic-notifications cosmic-osk cosmic-panel cosmic-randr cosmic-screenshot cosmic-session cosmic-settings cosmic-viewer cosmic-workspaces pop-launcher: none
+cosmic-edit cosmic-store cosmic-term: git
+cosmic-sound-theme: ninja-build
