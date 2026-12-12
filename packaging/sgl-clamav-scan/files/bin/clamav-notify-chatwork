@@ -1,0 +1,109 @@
+#!/bin/sh
+set -eu
+
+scan_name="$1"
+exit_code="$2"
+log_file="$3"
+start_time="$4"
+end_time="$5"
+elapsed="$6"
+err_log="${7:-}"
+skip_log="${8:-}"
+
+. "${SGL_LIB_DIR:-/usr/lib/sgl-clamav-scan}/config.sh"
+. "$SGL_LIB_DIR/patterns.sh"
+# The Chatwork CLI (`cw`, package chatwork-cli) reads its settings from the home directory of SCAN_USER (config.sh sets HOME).
+CW=${CW:-cw}
+
+infected=$(grep -oE 'Infected files: [0-9]+' "$log_file" 2>/dev/null | tail -n1 | grep -oE '[0-9]+' || true)
+[ -z "$infected" ] && infected="?"
+
+# ログは追記式なので、今回の実行ぶん(直前の "End Date:" 以降、今回の SUMMARY 手前)の FOUND 行だけを拾う。
+# 全体を grep すると、過去の実行で出た検出が毎回通知に混ざる。
+infected_files=$(awk -v re="${CLAMSCAN_FOUND_SUFFIX_RE}" '
+  /^----------- SCAN SUMMARY -----------$/ { snap = buf; have = 1; next }
+  /^End Date:/ { buf = ""; next }
+  $0 ~ re { buf = buf $0 "\n" }
+  END { printf "%s", (have ? snap : buf) }
+' "$log_file" 2>/dev/null | sed 's/^/- /' || true)
+[ -z "$infected_files" ] && infected_files="(なし)"
+
+# err_log には呼び出し元(clamav-weekly-scan等)が既にエラー行だけを
+# 書き出している前提。ここでは再判定せず、件数と理由の集計のみ行う。
+error_count=0
+scan_errors="(なし)"
+err_log_file="${err_log:-(なし)}"
+if [ -n "$err_log" ] && [ -s "$err_log" ]; then
+  error_count=$(wc -l < "$err_log" | tr -d ' ')
+  scan_errors=$(awk -v libre="$CLAMSCAN_LIBCLAMAV_RE" '
+    {
+      line = $0
+      if (match(line, libre)) {
+        reason = substr(line, RSTART)
+        sub(libre, "", reason)
+        gsub(/^ +| +$/, "", reason)
+      } else if (sub(/^ERROR: /, "", line)) {
+        # "ERROR: Cannot access file <path>" 形式はパスを落として理由だけで集計する
+        # (パスごとに別行になり、数千行・数百KBに膨らむのを防ぐ)
+        if (match(line, / \//)) line = substr(line, 1, RSTART - 1)
+        reason = line
+      } else {
+        idx = index(line, ": ")
+        reason = (idx > 0) ? substr(line, idx + 2) : line
+      }
+      # 「key=数値」の数値部分(offset や fsize など)は行ごとに違うので N に丸めて同じ理由として集計する
+      gsub(/=[0-9]+/, "=N", reason)
+      count[reason]++
+    }
+    END { for (r in count) print count[r], r }
+  ' "$err_log" | sort -rn | awk '{c=$1; $1=""; sub(/^ /,""); print "- " $0 ": " c "件"}')
+fi
+
+# 200MB 超で検査されなかったファイル(skip_log は "サイズ<TAB>パス" の行)。件数と一覧ログの場所だけ伝える
+skipped="(なし)"
+skip_log_file="${skip_log:-(なし)}"
+if [ -n "$skip_log" ] && [ -s "$skip_log" ]; then
+  skipped="$(wc -l < "$skip_log" | tr -d ' ')件 (サイズ上限超のため未検査。一覧: $skip_log)"
+fi
+
+# Chatwork は 1 メッセージ 65535 バイトまで、かつ execve の引数 1 個は 128KB までなので、
+# 変数に渡す本文は行数で上限を設けて切り詰める(全件は log_file / err_log_file を参照)。
+truncate_lines() {
+  printf '%s\n' "$2" | awk -v max="$1" '
+    NR <= max { print }
+    END { if (NR > max) print "... 他 " (NR - max) " 行(省略。全件はログを参照)" }
+  '
+}
+infected_files=$(truncate_lines 100 "$infected_files")
+scan_errors=$(truncate_lines 30 "$scan_errors")
+
+# 「結果」欄は感染有無だけを表す全体判定にする。
+# エラーの有無・件数は必ず「スキャンエラー」欄の方で伝え、
+# 両者が矛盾した見え方(例: 結果=エラー終了なのにスキャンエラー=なし)にならないようにする。
+case "$exit_code" in
+  0|2)
+    if [ "$infected" != "0" ] && [ "$infected" != "?" ]; then
+      status="検出あり(${infected}件)"
+    else
+      status="完了(検出なし)"
+    fi
+    ;;
+  1) status="検出あり(${infected}件)" ;;
+  *) status="実行失敗(exit=${exit_code})" ;;
+esac
+
+if ! command -v "$CW" > /dev/null 2>&1; then
+  echo "sgl-clamav-scan: '$CW' is not installed; not reporting: $scan_name: $status (log: $log_file)" >&2
+  exit 0
+fi
+"$CW" send clamav-report \
+  --var scan_name="$scan_name" \
+  --var status="$status" \
+  --var log_file="$log_file" \
+  --var start_time="$start_time" \
+  --var end_time="$end_time" \
+  --var elapsed="$elapsed" \
+  --var infected_files="$infected_files" \
+  --var scan_errors="$scan_errors" \
+  --var err_log_file="$err_log_file" \
+  --var skipped="$skipped"

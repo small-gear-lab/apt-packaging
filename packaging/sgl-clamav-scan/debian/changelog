@@ -1,0 +1,9 @@
+sgl-clamav-scan (1.0~smallgearlab1) stable; urgency=medium
+
+  * First version: the ClamAV scan scripts and systemd timers that ran from /usr/local, as a package. The weekly scan of /home and /tmp
+    (Saturday 03:00) and the dependency-cache scan (Monday to Friday 12:30, only what changed since the last run) feed their file lists
+    to clamd in parallel and report through the Chatwork CLI; the full scan is a command to run by hand. Nothing that belongs to one
+    machine is in the package: the user to scan is the one with uid 1000 (SCAN_USER in /etc/sgl-clamav-scan/scan.conf changes it), and
+    what is left out of the scans is the shipped list plus the files of /etc/sgl-clamav-scan/exclude-{dir,file}.d/.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 12:00:00 +0900

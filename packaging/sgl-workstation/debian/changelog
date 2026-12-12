@@ -1,3 +1,9 @@
+sgl-workstation (1.11~smallgearlab26.04.1) resolute; urgency=medium
+
+  * sgl-clamav-scan joins Depends from our own repository: the ClamAV scan scripts and timers were files in /usr/local and /etc/systemd/system.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 12:10:00 +0900
+
 sgl-workstation (1.10~smallgearlab26.04.1) resolute; urgency=medium
 
   * ios-webkit-debug-proxy (1.9.3, built against Ubuntu's libimobiledevice) joins Depends from our own repository: it was a copy in /usr/local.

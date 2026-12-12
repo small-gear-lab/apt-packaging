@@ -1,0 +1,8 @@
+[Unit]
+Description=ClamAV monthly supply-chain dependency cache scan
+
+[Service]
+Type=oneshot
+Nice=19
+IOSchedulingClass=idle
+ExecStart=/usr/bin/clamav-monthly-deps-scan

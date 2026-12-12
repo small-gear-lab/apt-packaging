@@ -1,0 +1,70 @@
+#!/bin/sh
+set -eu
+
+LOG=${LOG:-/var/log/clamav/weekly-scan.log}
+ERRLOG=${ERRLOG:-/var/log/clamav/weekly-scan-errors.log}
+SKIPLOG=${SKIPLOG:-/var/log/clamav/weekly-scan-skipped.log}
+. "${SGL_LIB_DIR:-/usr/lib/sgl-clamav-scan}/config.sh"
+SCAN_ROOTS=${SCAN_ROOTS:-"/home /tmp"}
+
+. "$SGL_LIB_DIR/parallel.sh"
+
+start_epoch=$(date +%s)
+start_time=$(date '+%Y-%m-%d %H:%M:%S')
+
+update_signatures
+
+WORK=$(mktemp -d /var/tmp/clamav-weekly.XXXXXX)
+trap 'rm -rf "$WORK"' EXIT
+
+# 除外パターン(clamscan --exclude-dir 時代と同じ正規表現)。同梱の一覧と /etc/sgl-clamav-scan/*.d/ のものを合わせ、find -regex 用に変換して使う。
+merge_patterns exclude-dir "$WORK/exclude-dir.re"
+merge_patterns exclude-file "$WORK/exclude-file.re"
+
+# clamscan の正規表現(部分一致)を find -regex(全体一致)に変換して 1 本の選択式にする
+to_find_re() {
+  awk '{ if (sub(/^\^/, "")) {} else $0 = ".*" $0
+         if (sub(/\$$/, "")) {} else $0 = $0 ".*"
+         printf "%s%s", (NR > 1 ? "|" : ""), $0 }' "$1"
+}
+DIR_RE="($(to_find_re "$WORK/exclude-dir.re"))"
+FILE_RE="($(to_find_re "$WORK/exclude-file.re"))"
+
+# shellcheck disable=SC2086
+find $SCAN_ROOTS -regextype posix-extended \
+  \( -type d -regex "$DIR_RE" -prune \) -o \
+  \( -type f ! -regex "$FILE_RE" -print \) 2> /dev/null > "$WORK/all.list" || true
+
+: > "$ERRLOG"
+set +e
+parallel_scan "$WORK/all.list" "$WORK"
+rc=$?
+set -e
+
+{
+  cat "$WORK/found.txt"
+  echo
+  echo "----------- SCAN SUMMARY -----------"
+  echo "Scanned files: $PS_SCANNED"
+  echo "Infected files: $PS_INFECTED"
+  echo "Vanished during scan (skipped): $PS_VANISHED"
+  print_scan_breakdown
+  echo "Start Date: $start_time"
+  echo "End Date:   $(date '+%Y-%m-%d %H:%M:%S')"
+} >> "$LOG"
+cat "$WORK/errors.txt" >> "$ERRLOG"
+# 200MB 超で検査できなかったファイル(サイズ<TAB>パス)。毎回上書きする
+cp "$WORK/skipped.txt" "$SKIPLOG"
+
+end_epoch=$(date +%s)
+end_time=$(date '+%Y-%m-%d %H:%M:%S')
+elapsed_sec=$((end_epoch - start_epoch))
+elapsed=$(printf '%02d:%02d:%02d' $((elapsed_sec/3600)) $((elapsed_sec%3600/60)) $((elapsed_sec%60)))
+
+"$NOTIFY" "週次通常スキャン" "$rc" "$LOG" "$start_time" "$end_time" "$elapsed" "$ERRLOG" "$SKIPLOG"
+
+if [ "$PS_INFECTED" = "0" ] && [ "$rc" -ne 3 ]; then
+  exit 0
+else
+  exit "$rc"
+fi

@@ -1,0 +1,56 @@
+#!/bin/sh
+set -eu
+. "${SGL_LIB_DIR:-/usr/lib/sgl-clamav-scan}/config.sh"
+
+LOG=/var/log/clamav/full-scan.log
+ERRLOG=/var/log/clamav/full-scan-errors.log
+
+start_epoch=$(date +%s)
+start_time=$(date '+%Y-%m-%d %H:%M:%S')
+
+/usr/bin/freshclam --quiet || echo "WARNING: freshclam update failed (possibly locked by clamav-freshclam.service); continuing with existing signatures" >&2
+: > "$ERRLOG"
+RAW=$(mktemp /var/tmp/clamav-full-scan-raw.XXXXXX)
+PAT=$(mktemp -d /var/tmp/clamav-full-scan-pat.XXXXXX)
+trap 'rm -rf "$RAW" "$PAT"' EXIT
+# 除外パターンは、同梱の一覧と /etc/sgl-clamav-scan/*.d/ のもの(clamscan の --exclude-dir / --exclude にそのまま渡せる正規表現)
+merge_patterns exclude-dir "$PAT/dir.re"
+merge_patterns exclude-file "$PAT/file.re"
+# 空白を含むパターンがあるので、位置パラメータに 1 個ずつ積む
+set --
+while IFS= read -r p; do set -- "$@" "--exclude-dir=$p"; done < "$PAT/dir.re"
+while IFS= read -r p; do set -- "$@" "--exclude=$p"; done < "$PAT/file.re"
+set +e
+/usr/bin/clamscan -r -i -v \
+  --follow-dir-symlinks=0 --follow-file-symlinks=0 \
+  --max-filesize=200M --max-scansize=200M \
+  --exclude-dir='^/proc' --exclude-dir='^/sys' --exclude-dir='^/dev' \
+  --exclude-dir='^/var/lib/docker' \
+  "$@" \
+  / > "$RAW" 2>&1
+rc=$?
+set -e
+
+awk -v errlog="$ERRLOG" -v logfile="$LOG" '
+  /^Scanning / { last = $0; sub(/^Scanning /, "", last); next }
+  /^LibClamAV (Warning|Error):/ { print last ": " $0 >> errlog; next }
+  /^----------- SCAN SUMMARY -----------/ { insummary = 1; print "" >> logfile }
+  insummary { print >> logfile }
+' "$RAW"
+rm -f "$RAW"
+
+end_epoch=$(date +%s)
+end_time=$(date '+%Y-%m-%d %H:%M:%S')
+elapsed_sec=$((end_epoch - start_epoch))
+elapsed=$(printf '%02d:%02d:%02d' $((elapsed_sec/3600)) $((elapsed_sec%3600/60)) $((elapsed_sec%60)))
+
+infected=$(grep -oE 'Infected files: [0-9]+' "$LOG" 2>/dev/null | tail -n1 | grep -oE '[0-9]+' || true)
+[ -z "$infected" ] && infected=0
+
+"$NOTIFY" "フルスキャン" "$rc" "$LOG" "$start_time" "$end_time" "$elapsed" "$ERRLOG"
+
+if [ "$infected" = "0" ]; then
+  exit 0
+else
+  exit "$rc"
+fi

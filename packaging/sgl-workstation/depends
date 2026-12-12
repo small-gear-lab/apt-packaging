@@ -16,6 +16,7 @@ ffmpeg
 obs-studio
 obs-backgroundremoval
 sgl-compat-names
+sgl-clamav-scan
 libinput-gestures
 gemini-api-cli
 pollo-cli

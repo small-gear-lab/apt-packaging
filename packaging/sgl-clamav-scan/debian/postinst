@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
+    systemctl daemon-reload || true
+    if [ -z "$2" ]; then
+        # first install: switch the timers on
+        systemctl enable --now clamav-weekly-scan.timer clamav-monthly-deps-scan.timer || true
+    else
+        systemctl try-restart clamav-weekly-scan.timer clamav-monthly-deps-scan.timer || true
+    fi
+fi
+exit 0
