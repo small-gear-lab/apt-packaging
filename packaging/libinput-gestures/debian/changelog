@@ -1,0 +1,9 @@
+libinput-gestures (2.81-1~smallgearlab1) resolute; urgency=medium
+
+  * Packaging of upstream 2.81 (the machine had 2.73, installed from a package
+    that had been made by hand on it). Scripts only: nothing is compiled, so
+    the package is Architecture: all and goes into the stable repository.
+  * `make install` copies the files; the icon and desktop caches that it makes
+    (mimeinfo.cache) are left out, because dpkg triggers make them.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sat, 12 Dec 2026 23:00:00 +0900

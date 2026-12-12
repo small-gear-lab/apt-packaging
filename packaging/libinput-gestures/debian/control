@@ -1,0 +1,19 @@
+Source: libinput-gestures
+Section: utils
+Priority: optional
+Maintainer: small-gear-lab <289302950+marie-222@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Homepage: https://github.com/bulletmark/libinput-gestures
+Rules-Requires-Root: no
+
+Package: libinput-gestures
+Architecture: all
+Depends: ${misc:Depends}, python3, libinput-tools
+Recommends: xdotool, wmctrl
+Description: touchpad gestures for Linux, using libinput
+ Reads the touchpad gestures (swipe and pinch with two, three or four fingers)
+ that libinput reports and runs a command for each one that is set in
+ /etc/libinput-gestures.conf or ~/.config/libinput-gestures.conf, for example
+ a key press sent by xdotool. Start it with libinput-gestures-setup (autostart,
+ or the systemd user service).
