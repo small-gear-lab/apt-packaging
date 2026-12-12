@@ -1,0 +1,7 @@
+gemini-api-cli (0.7.0-1~smallgearlab26.04.1) resolute; urgency=medium
+
+  * Built from the v0.7.0 tag with Go 1.27 (golang-go of this repository) instead of repacking the official release binary: the module
+    asks for Go 1.26.10 and Ubuntu has 1.26.8. Without cgo, a static binary; the version and the build time are put into it like the
+    release builds of upstream do.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 02:00:00 +0900

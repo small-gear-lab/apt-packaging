@@ -1,0 +1,27 @@
+#!/usr/bin/make -f
+# The modules come from the Go module proxy as pinned by go.sum: the build needs the network.
+# go.mod asks for Go 1.26.10: use the Go of the machine (never download a toolchain).
+export GOFLAGS = -mod=readonly -trimpath
+export CGO_ENABLED = 0
+export GOTOOLCHAIN = local
+export GOPATH ?= $(HOME)/go
+VERSION = $(shell dpkg-parsechangelog -S Version | sed 's/-[^-]*$$//')
+BUILDTIME = $(shell date -u -d @$(SOURCE_DATE_EPOCH) +%Y-%m-%dT%H:%M:%SZ)
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+	go build -ldflags "-s -w -buildid= -X main.version=$(VERSION) -X main.buildTime=$(BUILDTIME)" -o gemini-api ./cmd/gemini-api
+
+override_dh_auto_test:
+
+override_dh_auto_clean:
+
+override_dh_auto_install:
+	install -D -m 0755 gemini-api debian/gemini-api-cli/usr/bin/gemini-api
+
+override_dh_dwz:
+override_dh_strip:

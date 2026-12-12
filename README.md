@@ -68,7 +68,8 @@ Packages built here:
   (`docs/libinput-gestures-build.md`)
 - `golang-1.27-go` and the rest of the Go toolchain 1.27.5, and `golang-go` and the others at `2:1.27~1`: Debian's source package of the
   latest Go (Ubuntu 26.04 has 1.26) and Ubuntu stonking's `golang-defaults`, rebuilt for 26.04 (`docs/golang-build.md`)
-- `gemini-api-cli` 0.6.0: repack of the official `gemini-api` release binary
+- `gemini-api-cli` 0.7.0: google-gemini's Gemini API client, built from the tag with the Go of this repository (the module asks for Go 1.26.10;
+  Ubuntu has 1.26.8), a static binary that carries its version and build time (`docs/golang-build.md`)
 - `pollo-cli` 0.14.0: repack of the official Pollo AI CLI (`pollo`, from the npm package `@pollo-ai/cli-linux-x64`), checked
   against the registry's sha512 integrity and its ECDSA signature. Upstream calls it a preview, so it is in `resolute-testing`
 - fonts: `fonts-shippori-mincho`, `storytold-craft-fonts` (a metapackage) and `fonts-sgl-status-icons`

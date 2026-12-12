@@ -1,0 +1,17 @@
+Source: gemini-api-cli
+Section: utils
+Priority: optional
+Maintainer: small-gear-lab <289302950+marie-222@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), golang-go (>= 2:1.27~), ca-certificates
+Standards-Version: 4.7.0
+Homepage: https://github.com/google-gemini/gemini-api-cli
+Rules-Requires-Root: no
+
+Package: gemini-api-cli
+Architecture: any
+Depends: ${misc:Depends}
+Description: command-line client for the Gemini API (gemini-api)
+ A stateless client with generate, analyze, transcribe and files commands, for
+ scripts and coding agents. It can read video, audio, images and PDFs. Needs a
+ GEMINI_API_KEY. The binary is built without cgo, so it does not link against
+ any shared library.

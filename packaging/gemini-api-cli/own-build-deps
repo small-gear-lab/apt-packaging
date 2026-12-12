@@ -2,4 +2,5 @@
 # our own packages). One line per source package:  <source> [<source> ...]: <needed source> [...]   or   <source>: none
 # `none` is a statement, not a blank: a package with no line here is a mistake the check (scripts/own-deps.py --check)
 # reports. Where a debian/control exists, the check also compares this with its Build-Depends.
-gemini-api-cli: none
+# go.mod asks for Go 1.26.10; Ubuntu's golang-go is 1.26.8. golang-go is ours now (golang-defaults, pointing at golang-1.27).
+gemini-api-cli: golang-defaults

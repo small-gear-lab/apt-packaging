@@ -52,9 +52,8 @@ and `pool/`. The signing key and `pubkeys/small-gear-lab.asc` are shared. This i
   repository of its release (a second stanza in `small-gear-lab.sources`; the build containers get it too). It holds the packages
   whose deb is the same whichever release builds it and whose `Depends` name only things that exist under that name in every
   release: `Architecture: all` ones (`v4l2loopback-dkms`, the fonts, scripts) and repacks of an upstream binary of something that has no source to build, or whose build is not realistic
-  (`gemini-api-cli`, `kitty-slang-compiler`: built in a 26.04 and a 26.10 container, they came out with the same files and the
-  same `Depends`). What is open source and builds with Ubuntu's toolchain is built from its tag instead of repacked (`gitleaks`,
-  `tree-sitter-cli`, `mcp-language-server`, `chatwork-cli`), and, being compiled, is in the repository of the release. Nothing is built again or copied for a new release, and the version is the plain `~smallgearlab<N>` (no
+  (`kitty-slang-compiler`: built in a 26.04 and a 26.10 container, it came out with the same files and the same `Depends`). What is open source and builds with Ubuntu's toolchain is built from its tag instead of repacked (`gitleaks`,
+  `tree-sitter-cli`, `gemini-api-cli`, `mcp-language-server`, `chatwork-cli`), and, being compiled, is in the repository of the release. Nothing is built again or copied for a new release, and the version is the plain `~smallgearlab<N>` (no
   release in it). A package is in `stable` or in a release's repository, never in both. What is compiled against the libraries
   of a release (`onedrive`, `kitty`, `chatwork-cli`: built with the compiler of the release, a different binary each time) is
   not for `stable`, even when its `Depends` look alike.
