@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build v4l2loopback-dkms for the upstream release below, with the virtual camera set up. Suite: resolute.
+# Build v4l2loopback-dkms for the upstream release below, with the virtual camera set up. Suite: stable (see docs/README.md, "Several Ubuntu releases").
 #
 #   build.sh build [--no-clean]   download the release tarball of v4l2loopback <UPSTREAM> (default below) from GitHub,
 #                                 check its sha256, put the DKMS source in usr/src/v4l2loopback-<upstream>/ and pack it
@@ -14,7 +14,7 @@
 # Why this exists: a module built from a source dropped in /usr/src by hand belongs to no package, so nothing keeps dkms
 # installed and nothing says it is there across a release upgrade. As a package it moves with the repository.
 # To go to a newer release: change UPSTREAM and SHA256 below (and the sha256 comes from the tarball of the tag).
-# Add the deb with: sgl-reprepro includedeb resolute <deb>.
+# Add the deb with: SGL_REPREPRO_RELEASE=stable sgl-reprepro includedeb stable <deb>.
 #
 # Installing the package over a hand-made /usr/src/v4l2loopback-<upstream> replaces it. The module that runs stays
 # until it is unloaded or the machine is restarted.

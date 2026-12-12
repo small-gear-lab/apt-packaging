@@ -48,11 +48,14 @@ ap.add_argument('--check', action='store_true')
 a = ap.parse_args()
 
 # 1. what is registered: binary package -> source, and its Depends
-base = os.path.join(here, 'repos', 'small-gear-lab', a.release, 'dists')
-bin_src, bin_dep, virt_src = {}, {}, defaultdict(set)
-for idx in glob.glob(f'{base}/*/main/binary-amd64/Packages'):
+# the release's own repository, and `stable`, the one for packages that do not depend on a release
+bin_src, bin_dep, virt_src, bin_repo = {}, {}, defaultdict(set), {}
+for repo in (a.release, 'stable'):
+  base = os.path.join(here, 'repos', 'small-gear-lab', repo, 'dists')
+  for idx in glob.glob(f'{base}/*/main/binary-amd64/Packages'):
     for p in paragraphs(open(idx).read()):
         pkg = p['Package']
+        bin_repo[pkg] = repo
         bin_src[pkg] = p.get('Source', pkg).split()[0]
         bin_dep[pkg] = names(p.get('Depends', '')) + names(p.get('Pre-Depends', ''))
         for v in names(p.get('Provides', '')):
@@ -138,6 +141,13 @@ def check():
                 problems.append(f'{src}: Build-Depends needs {t} ({control_of[src]}) but own-build-deps does not say so')
             for t in sorted((needs & ours_src) - derived):
                 problems.append(f'{src}: own-build-deps says {t} but no Build-Depends of {control_of[src]} needs it')
+    # `stable` is for packages that do not depend on a release: none of them may depend on a package of the release's repository
+    for b, deps in sorted(bin_dep.items()):
+        if bin_repo[b] != 'stable':
+            continue
+        for d in deps:
+            if bin_repo.get(d) == a.release:
+                problems.append(f'{b} (stable) depends on {d}, which is in {a.release}: it cannot be release independent')
     # a cycle
     todo = {s: set(n) & set(declared) for s, n in declared.items()}
     done = set()

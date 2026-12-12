@@ -5,7 +5,7 @@ Upstream v4l2loopback 0.15.4 as a DKMS package, with the virtual camera of this 
 
 | Suite | Version | What |
 |---|---|---|
-| `resolute` (priority 500) | `0.15.4-1~smallgearlab2` | `v4l2loopback-dkms` (`Architecture: all`). `apt upgrade` takes it. |
+| `stable` (priority 500) | `0.15.4-1~smallgearlab2` | `v4l2loopback-dkms` (`Architecture: all`), the same for every release. `apt upgrade` takes it. |
 
 ## Why it is a package
 
@@ -32,7 +32,7 @@ files.
 
 ```
 ~/.local/share/apt/packaging/v4l2loopback/build.sh build          # -> ~/.cache/v4l2loopback-dl/out/
-sgl-reprepro includedeb resolute ~/.cache/v4l2loopback-dl/out/*.deb
+SGL_REPREPRO_RELEASE=stable sgl-reprepro includedeb stable ~/.cache/v4l2loopback-dl/out/*.deb
 sudo apt-get update && sudo apt-get install v4l2loopback-dkms
 ```
 

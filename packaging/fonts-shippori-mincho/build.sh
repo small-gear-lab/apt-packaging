@@ -7,7 +7,7 @@
 #                    --no-clean is accepted for the same interface as the other build.sh and changes nothing
 #
 # Layout: ~/.cache/fonts-shippori-mincho-dl/{orig,deb/build}. Add the deb with
-#   sgl-reprepro includedeb resolute-testing ~/.cache/fonts-shippori-mincho-dl/deb/build/fonts-shippori-mincho_*.deb
+#   SGL_REPREPRO_RELEASE=stable sgl-reprepro includedeb stable ~/.cache/fonts-shippori-mincho-dl/deb/build/fonts-shippori-mincho_*.deb
 set -euo pipefail
 # -h/--help: the comment at the top of this file, before anything else is read or done.
 for a in "$@"; do

@@ -1,0 +1,8 @@
+Origin: small-gear-lab
+Label: small-gear-lab
+Codename: stable
+Suite: stable
+Architectures: amd64
+Components: main
+Description: small-gear-lab packages that do not depend on an Ubuntu release (Architecture: all, no release-specific Depends)
+SignWith: 533DC1F854C11155A03BF31F08EB1DD205FF1685

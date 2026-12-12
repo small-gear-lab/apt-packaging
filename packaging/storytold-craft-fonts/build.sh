@@ -6,7 +6,7 @@
 #                    build.sh and changes nothing
 #
 # Layout: ~/.cache/storytold-craft-fonts-dl/deb/build. Add the deb with
-#   sgl-reprepro includedeb resolute ~/.cache/storytold-craft-fonts-dl/deb/build/storytold-craft-fonts_*.deb
+#   SGL_REPREPRO_RELEASE=stable sgl-reprepro includedeb stable ~/.cache/storytold-craft-fonts-dl/deb/build/storytold-craft-fonts_*.deb
 set -euo pipefail
 # -h/--help: the comment at the top of this file, before anything else is read or done.
 for a in "$@"; do

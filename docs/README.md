@@ -47,6 +47,15 @@ and `pool/`. The signing key and `pubkeys/small-gear-lab.asc` are shared. This i
   are built again on the new release (the libraries they link against change). The build notes and the `build.sh`
   headers say `resolute` for the suite and `debian/changelog` has `resolute` as its distribution: change them (or the
   environment of the script, where it has one) when a package is built for another release.
+- **`stable`: what does not depend on a release.** `repos/small-gear-lab/stable/` (Codename `stable`, `Architectures: amd64`:
+  reprepro has no `all` there, the `Architecture: all` debs sit in the amd64 index) is read by every machine, next to the
+  repository of its release (a second stanza in `small-gear-lab.sources`). It holds `Architecture: all` packages whose
+  `Depends` name only things that exist under that name in every release: `v4l2loopback-dkms`, the fonts, and scripts
+  that are only scripts. Nothing is built again or copied for a new release, and the version is the plain
+  `~smallgearlab<N>` (no release in it). A package is in `stable` or in a release's repository, never in both.
+  `scripts/own-deps.py --check` fails when a package of `stable` depends on one of the release's repository. It does not
+  check that the other names exist in every release's archive; look at the `Depends` when you add a package.
+  Include with `SGL_REPREPRO_RELEASE=stable sgl-reprepro includedeb stable <deb>`.
 - **The old release** keeps working as long as its directory stays: nothing in the new release's repository
   touches it. Remove `repos/small-gear-lab/<old>` when no machine runs that release any more.
 - `/etc/apt/preferences.d/small-gear-lab` is per machine and does not name the release; check its package names
