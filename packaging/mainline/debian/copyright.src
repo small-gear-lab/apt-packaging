@@ -1,0 +1,17 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: mainline
+Source: https://github.com/bkw777/mainline
+
+Files: *
+Copyright: 2015 Tony George <tony.george.kol@gmail.com>
+           2019 Brian K. White <b.kenyon.w@gmail.com>
+License: GPL-3
+ This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, version 3 of the License.
+ .
+ On Debian and Ubuntu systems, the full text of the GNU General Public License version 3 can be found in /usr/share/common-licenses/GPL-3.
+
+Files: debian/*
+Copyright: 2026 Small Gear Lab
+License: GPL-3
+ The packaging is licensed like the program (see above).

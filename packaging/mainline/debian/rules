@@ -1,0 +1,4 @@
+#!/usr/bin/make -f
+# Written in Vala: valac turns the sources into C and calls the C compiler. The upstream Makefile installs everything.
+%:
+	dh $@

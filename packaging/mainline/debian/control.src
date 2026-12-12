@@ -1,0 +1,17 @@
+Source: mainline
+Section: utils
+Priority: optional
+Maintainer: small-gear-lab <289302950+marie-222@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), valac, make, gettext, libgtk-3-dev, libgee-0.8-dev, libjson-glib-dev, libvte-2.91-dev, lsb-release
+Standards-Version: 4.7.0
+Homepage: https://github.com/bkw777/mainline
+
+Package: mainline
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, aria2, lsb-release
+Recommends: pkexec
+Description: kernel update utility for Ubuntu-based distributions
+ Installs the mainline Linux kernels of kernel.ubuntu.com on Ubuntu-based
+ distributions (a graphical and a command line program).
+ .
+ A fork and continuation of the last GPL version of "ukuu", by Brian K. White.
