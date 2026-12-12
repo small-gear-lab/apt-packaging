@@ -8,7 +8,9 @@ package family. This file is only the working rules.
 
 - `packaging/<package>/` holds `build.sh` and the `debian/` tree it builds from. `debian/` there is the source of
   truth: every build copies it into a work tree under `~/.cache/<name>-dl/`, and that copy is never edited.
-- `repos/small-gear-lab/conf/` is reprepro's configuration. The generated `db/`, `dists/` and `pool/` are not kept.
+- `repos/<codename>/conf/` is reprepro's configuration of one Ubuntu release (today `repos/resolute/`). The generated `db/`,
+  `dists/` and `pool/` are not kept. Each release has its own, so that two builds of the same name and version for two
+  releases cannot collide in a shared pool (`docs/README.md`, "Several Ubuntu releases").
 
 ## Building
 

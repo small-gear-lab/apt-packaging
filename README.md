@@ -9,7 +9,7 @@ not a general-purpose tool.
 | `docs/` | how the repository works, and one build note per package family (`kitty-build.md`, `curl-build.md`, `rustls-build.md`, `openssl4-build.md`, `mozc-build.md`, `neovim-build.md`, `neovide-patched.md`, `aria2-build.md`, `photocraft-build.md`, `v4l2loopback-build.md`, `onedrive-build.md`, `mutter-input-method.md`) |
 | `packaging/` | one directory per package: `build.sh` and the `debian/` tree it builds from |
 | `pubkeys/` | the public key that signs the repository |
-| `repos/small-gear-lab/conf/` | reprepro's configuration (the generated `db/`, `dists/` and `pool/` are not kept) |
+| `repos/<codename>/conf/` | reprepro's configuration of one Ubuntu release, `repos/resolute/` today (the generated `db/`, `dists/` and `pool/` are not kept) |
 | `system/` | the files that live outside this tree (scripts, apt and gpg-agent settings) and how to install them |
 | `scripts/` | `check-publishable.sh`: looks for secrets and private details before anything is published |
 
