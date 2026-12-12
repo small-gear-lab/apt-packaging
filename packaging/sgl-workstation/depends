@@ -4,6 +4,7 @@
 # --- ours: tools
 chatwork-cli
 mcp-language-server
+gitleaks
 gemini-api-cli
 pollo-cli
 tree-sitter-cli

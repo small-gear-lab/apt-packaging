@@ -1,0 +1,16 @@
+Source: gitleaks
+Section: devel
+Priority: optional
+Maintainer: small-gear-lab <289302950+marie-222@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), golang-go, ca-certificates
+Standards-Version: 4.7.0
+Homepage: https://github.com/gitleaks/gitleaks
+Rules-Requires-Root: no
+
+Package: gitleaks
+Architecture: any
+Depends: ${misc:Depends}
+Description: find secrets in git repositories and files
+ Scans git history, directories and files for passwords, API keys and tokens
+ with a set of regular-expression rules. The binary is built without cgo, so it
+ does not link against any shared library.
