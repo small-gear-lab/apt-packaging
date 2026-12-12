@@ -1,0 +1,36 @@
+# Packages from other people's repositories (vendors and PPAs). `Recommends:` of sgl-workstation: apt installs them when the
+# repository is enabled and the release has them, and the metapackage is still installable when not.
+
+# --- vendors
+google-chrome-stable
+microsoft-edge-stable
+code
+firefox-devedition
+firefox-devedition-l10n-ja
+docker-ce
+docker-ce-cli
+containerd.io
+docker-buildx-plugin
+docker-compose-plugin
+virtualbox-7.2
+cloudflare-warp
+zoom
+google-cloud-cli
+sublime-merge
+claude-desktop
+chatgpt
+bazel
+displaylink-driver
+
+# --- PPAs
+git
+ffmpeg
+obs-studio
+obs-backgroundremoval
+mainline
+aspnetcore-runtime-9.0
+dotnet-sdk-9.0
+
+# Installed by hand from .deb files (no repository; cannot be named here): discord, slack-desktop, obsidian, electron39,
+# session-manager-plugin, balena-etcher, libinput-gestures, speedtest, pinta, microsoft-online-apps, fig-headless,
+# openprinting-ppds-postscript-sharp, gitleaks, neofetch.

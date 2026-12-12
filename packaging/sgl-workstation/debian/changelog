@@ -1,0 +1,7 @@
+sgl-workstation (1.0~smallgearlab26.04.1) resolute; urgency=medium
+
+  * First version: the packages this machine needs, from our own repositories and from Ubuntu (Depends) and from vendors and
+    PPAs (Recommends), so that a release upgrade or an autoremove cannot take them away without a word, and so that the list
+    of what to carry over to the next release is one file (packaging/sgl-workstation/depends and recommends).
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sat, 12 Dec 2026 20:00:00 +0900
