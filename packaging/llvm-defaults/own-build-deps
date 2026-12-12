@@ -1,0 +1,6 @@
+# Which packages of ours must be built, registered and installed BEFORE this one can be built (its build-time dependencies on
+# our own packages). One line per source package:  <source> [<source> ...]: <needed source> [...]   or   <source>: none
+# `none` is a statement, not a blank: a package with no line here is a mistake the check (scripts/own-deps.py --check)
+# reports. Where a debian/control exists, the check also compares this with its Build-Depends.
+# Meta packages that depend on the -24 packages of apt.llvm.org; nothing of ours is needed to build them.
+clang clang-format libclang-dev lld lldb llvm llvm-dev llvm-runtime: none

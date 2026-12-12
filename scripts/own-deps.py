@@ -2,10 +2,12 @@
 """The dependencies between our own packages, from what is on disk: the Packages index of the repository of a release
 (what is registered, with its Depends) and every debian/control under packaging/ (Build-Depends).
 
-  scripts/own-deps.py [--release resolute] [--dot] [--order]
+  scripts/own-deps.py [--release resolute] [--dot] [--order] [--check]
 
 Prints, for each source package of ours, the other sources of ours it needs to build (Build-Depends) and to run (Depends
-of its binary packages). --order prints a build order (a topological order of the build edges), --dot a graph for graphviz.
+of its binary packages). --order prints a build order (a topological order of the declared build edges), --dot a graph
+for graphviz. --check compares what is declared (packaging/<dir>/own-build-deps, the source of truth for the build order)
+with what is registered and with the Build-Depends of the debian/control files, and exits 1 on any difference.
 Names that only one side knows are reported at the end, so that a package that is registered but has no debian/control
 (a repack with a build.sh) is visible as such: its Build-Depends cannot be read from here.
 """
@@ -42,6 +44,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--release', default='resolute')
 ap.add_argument('--dot', action='store_true')
 ap.add_argument('--order', action='store_true')
+ap.add_argument('--check', action='store_true')
 a = ap.parse_args()
 
 # 1. what is registered: binary package -> source, and its Depends
@@ -90,6 +93,73 @@ for b, deps in bin_dep.items():
                 if t != s:
                     edges_run[s].add((t, d + ' [virtual]'))
 
+# 4. what is declared: packaging/<dir>/own-build-deps
+declared, declared_in, problems = {}, {}, []
+for d in sorted(os.listdir(f'{here}/packaging')):
+    if not os.path.isdir(f'{here}/packaging/{d}'):
+        continue
+    f = f'{here}/packaging/{d}/own-build-deps'
+    if not os.path.exists(f):
+        problems.append(f'packaging/{d}: no own-build-deps')
+        continue
+    for n, line in enumerate(open(f), 1):
+        line = line.split('#', 1)[0].strip()
+        if not line:
+            continue
+        if ':' not in line:
+            problems.append(f'packaging/{d}/own-build-deps:{n}: no ":" in "{line}"')
+            continue
+        left, right = line.split(':', 1)
+        needs = right.split()
+        if needs == ['none']:
+            needs = []
+        elif 'none' in needs:
+            problems.append(f'packaging/{d}/own-build-deps:{n}: "none" together with other names')
+        for src in left.split():
+            if src in declared:
+                problems.append(f'{src}: declared twice (packaging/{declared_in[src]} and packaging/{d})')
+            declared[src] = set(needs)
+            declared_in[src] = d
+
+def check():
+    for src in sorted(ours_src - set(declared)):
+        problems.append(f'{src}: registered in {a.release} but declared in no packaging/*/own-build-deps')
+    for src in sorted(set(declared) - ours_src):
+        problems.append(f'{src}: declared (packaging/{declared_in[src]}) but not registered in {a.release}')
+    for src, needs in sorted(declared.items()):
+        for n in sorted(needs):
+            if n not in ours_src:
+                problems.append(f'{src}: needs {n}, which is not a registered source of ours')
+            if n == src:
+                problems.append(f'{src}: needs itself')
+        if src in control_of:   # Build-Depends are readable: they must say the same
+            derived = {t for t, _ in edges_build.get(src, ())}
+            for t in sorted(derived - needs):
+                problems.append(f'{src}: Build-Depends needs {t} ({control_of[src]}) but own-build-deps does not say so')
+            for t in sorted((needs & ours_src) - derived):
+                problems.append(f'{src}: own-build-deps says {t} but no Build-Depends of {control_of[src]} needs it')
+    # a cycle
+    todo = {s: set(n) & set(declared) for s, n in declared.items()}
+    done = set()
+    while todo:
+        ready = [s for s, n in todo.items() if n <= done]
+        if not ready:
+            problems.append('cycle among: ' + ', '.join(sorted(todo)))
+            break
+        for s in ready:
+            done.add(s)
+            del todo[s]
+
+if a.check:
+    check()
+    for line in problems:
+        print('FAIL ' + line)
+    kn = sum(1 for s in declared if s in control_of)
+    print(f'{len(declared)} sources declared in {len(set(declared_in.values()))} directories; '
+          f'{kn} compared with a debian/control, {len(declared) - kn} declared only')
+    sys.exit(1 if problems else 0)
+
+
 if a.dot:
     print('digraph own {\n  rankdir=LR;')
     for s in sorted(edges_build):
@@ -105,7 +175,7 @@ if a.order:
     # build edge s -> t: t must be built (and installed) before s
     srcs = sorted(ours_src)
     done, order = set(), []
-    deps = {s: {t for t, _ in edges_build.get(s, ())} for s in srcs}
+    deps = {s: set(declared.get(s, ())) & ours_src for s in srcs}
     while len(done) < len(srcs):
         ready = [s for s in srcs if s not in done and deps[s] <= done]
         if not ready:

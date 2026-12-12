@@ -1,0 +1,9 @@
+# Which packages of ours must be built, registered and installed BEFORE this one can be built (its build-time dependencies on
+# our own packages). One line per source package:  <source> [<source> ...]: <needed source> [...]   or   <source>: none
+# `none` is a statement, not a blank: a package with no line here is a mistake the check (scripts/own-deps.py --check)
+# reports. Where a debian/control exists, the check also compares this with its Build-Depends.
+# libclang-dev and clang are the unversioned LLVM names of llvm-defaults (ours, LLVM 24), not Ubuntu's.
+cosmic-player: clang
+cosmic-osd: cosmic-randr
+cosmic-applets cosmic-files cosmic-greeter cosmic-settings-daemon xdg-desktop-portal-cosmic: libclang-dev
+cosmic-app-library cosmic-bg cosmic-comp cosmic-edit cosmic-ext-applet-runcat cosmic-icons cosmic-idle cosmic-launcher cosmic-monitor cosmic-notifications cosmic-osk cosmic-panel cosmic-randr cosmic-screenshot cosmic-session cosmic-settings cosmic-sound-theme cosmic-store cosmic-term cosmic-viewer cosmic-workspaces pop-launcher: none

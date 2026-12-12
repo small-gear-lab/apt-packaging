@@ -38,6 +38,9 @@ package family. This file is only the working rules.
   `scripts/build-in-release.sh <codename> <package> build` (a container; `docs/README.md`, "Building in a container of a
   release").
 
+- A package that needs another one of ours at build time says so in `packaging/<dir>/own-build-deps` (`none` if not;
+  `docs/README.md`, "Dependencies between our own packages"). `scripts/own-deps.py --check` must pass.
+
 ## Releasing a package
 
 1. Bump the revision in `debian/changelog` (`<upstream>-1~smallgearlab<release>.<N>`, e.g. `-1~smallgearlab26.04.2`, suite

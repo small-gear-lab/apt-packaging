@@ -52,6 +52,29 @@ and `pool/`. The signing key and `pubkeys/small-gear-lab.asc` are shared. This i
 - `/etc/apt/preferences.d/small-gear-lab` is per machine and does not name the release; check its package names
   against the new release's archive when you install it there.
 
+## Dependencies between our own packages
+
+Some packages can be built only after another one of ours is built, registered and installed: the Rustls stack before curl,
+curl before onedrive and obs-backgroundremoval, the slang compiler before kitty, the LLVM 24 meta packages before six of the
+COSMIC packages. This is written down, not remembered: `packaging/<dir>/own-build-deps` has one line per source package,
+`<source> [<source> ...]: <source it needs> [...]` or `<source>: none`. `none` is a statement: a package with no line is a mistake.
+
+- `scripts/own-deps.py --check` compares the files with what is registered in `repos/small-gear-lab/<release>` (every
+  source must be declared once, every needed name must be a source of ours) and with the Build-Depends of every
+  `debian/control` (virtual names such as `libcurl-dev` followed through `Provides`): a Build-Depends on a package of ours
+  that is not declared fails, and so does a declared one that no Build-Depends asks for. It also looks for a cycle. 47 of
+  the 64 sources have a `debian/control` to compare with; for the other 17 (repacks and the like, built by `build.sh` with
+  `dpkg-deb`, and mutter, whose build dependencies are those of Ubuntu's source package) the declaration stands alone.
+  Run it after changing a `debian/control` or adding a package; it exits 1 on any difference.
+- `scripts/own-deps.py --order` prints the build order (levels: what is in a level can be built in any order, once the
+  levels above it are registered and installed); `--dot` the graph; without arguments, every edge, also the run-time ones
+  (the `Depends` of the registered debs).
+- Where a name could be satisfied by Ubuntu's package as well as by ours, the declaration says which is meant: `libclang-dev`
+  and `clang` (COSMIC) are ours (LLVM 24, `llvm-defaults`), the `libcurl-dev` of onedrive and obs-backgroundremoval is the
+  `-dev` package of our curl.
+- For a new release, the build container has to get exactly these packages from our repository of that release, and the
+  rest from Ubuntu.
+
 ## Building in a container of a release
 
 `scripts/build-in-release.sh <codename> <package> [build.sh arguments]` runs `packaging/<package>/build.sh` in a Docker
