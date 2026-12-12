@@ -1,6 +1,6 @@
-# Make the kitty family compete on version only: lower the ESM pin (510) to the default 500,
+# Make the kitty family and rclone (Ubuntu ships 1.60.1 in ESM; ours follows upstream) compete on version only: lower the ESM pin (510) to the default 500,
 # so that the newest version wins among small-gear-lab, Ubuntu archive and ESM.
-Package: kitty kitty-doc kitty-terminfo kitty-shell-integration
+Package: kitty kitty-doc kitty-terminfo kitty-shell-integration rclone
 Pin: release o=UbuntuESMApps
 Pin-Priority: 500
 

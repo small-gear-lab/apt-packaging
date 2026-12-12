@@ -1,0 +1,18 @@
+Source: rclone
+Section: utils
+Priority: optional
+Maintainer: small-gear-lab <289302950+marie-222@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), golang-go, ca-certificates
+Standards-Version: 4.7.0
+Homepage: https://rclone.org
+Rules-Requires-Root: no
+
+Package: rclone
+Architecture: any
+Depends: ${misc:Depends}
+Recommends: fuse3
+Description: rsync for cloud storage
+ Syncs, copies, mounts and serves files on more than seventy cloud storage
+ services and protocols (Google Drive, S3, OneDrive, SFTP, WebDAV, ...). The
+ binary is built without cgo, so it does not link against any shared library;
+ `rclone mount` runs through the FUSE tools of the system (fusermount3).

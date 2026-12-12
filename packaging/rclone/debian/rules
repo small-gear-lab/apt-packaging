@@ -1,0 +1,29 @@
+#!/usr/bin/make -f
+# The modules come from the Go module proxy as pinned by go.sum: the build needs the network.
+export GOFLAGS = -mod=readonly -trimpath
+export CGO_ENABLED = 0
+export GOPATH ?= $(HOME)/go
+VERSION = $(shell dpkg-parsechangelog -S Version | sed 's/-.*//')
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+	go build -ldflags "-s -w -buildid= -X github.com/rclone/rclone/fs.Version=v$(VERSION)" -o rclone .
+
+override_dh_auto_test:
+
+override_dh_auto_clean:
+
+override_dh_auto_install:
+	install -D -m 0755 rclone debian/rclone/usr/bin/rclone
+	install -D -m 0644 rclone.1 debian/rclone/usr/share/man/man1/rclone.1
+	install -d debian/rclone/usr/share/bash-completion/completions debian/rclone/usr/share/zsh/vendor-completions debian/rclone/usr/share/fish/vendor_completions.d
+	./rclone completion bash - > debian/rclone/usr/share/bash-completion/completions/rclone
+	./rclone completion zsh - > debian/rclone/usr/share/zsh/vendor-completions/_rclone
+	./rclone completion fish - > debian/rclone/usr/share/fish/vendor_completions.d/rclone.fish
+
+override_dh_dwz:
+override_dh_strip:
