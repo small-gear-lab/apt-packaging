@@ -1,4 +1,4 @@
-# Packages from other people's repositories (vendors and PPAs). `Recommends:` of sgl-workstation: apt installs them when the
+# Packages from other people's repositories (vendors). `Recommends:` of sgl-workstation: apt installs them when the
 # repository is enabled and the release has them, and the metapackage is still installable when not.
 
 # --- vendors
@@ -22,9 +22,6 @@ chatgpt
 bazel
 displaylink-driver
 
-# --- PPAs
-aspnetcore-runtime-9.0
-dotnet-sdk-9.0
 
 # Nothing is left that was installed by hand from a .deb: those were removed (balena-etcher, electron39, fig-headless, neofetch, pinta,
 # session-manager-plugin, speedtest, ...) or are in `depends` now (discord, obsidian, libinput-gestures, gitleaks).
