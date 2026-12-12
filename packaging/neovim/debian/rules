@@ -51,6 +51,7 @@ override_dh_auto_build:
 	$(BUILD)
 	mkdir -p runtime/parser/
 	$(call ts_parser,$(TS)/c,c)
+	$(call ts_parser,$(TS)/diff,diff)
 	$(call ts_parser,$(TS)/lua,lua)
 	$(call ts_parser,$(TS)/query,query)
 	$(call ts_parser,$(TS)/vim,vim)

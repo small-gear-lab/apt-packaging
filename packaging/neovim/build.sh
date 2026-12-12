@@ -2,14 +2,14 @@
 # Build the neovim debs (neovim, neovim-runtime) of a newer upstream release on top of Ubuntu's packaging.
 #
 # Usage: build.sh [--no-clean] [version]
-#        build.sh                 ->  builds 0.12.7 with the debian/ in this directory
+#        build.sh                 ->  builds 0.13.0 with the debian/ in this directory
 #        build.sh --no-clean      ->  keeps build/ of the work tree (recompile only what changed)
 #
 # What it does:
 #   1. downloads the upstream source of v<version> and checks it: the commit id embedded in the GitHub tarball
 #      must equal the commit the tag points to (asked of the GitHub API, see scripts/lib/gh-public.sh);
 #   2. reads cmake.deps/deps.txt of that source and downloads the tree-sitter grammars upstream pins
-#      (c lua vim vimdoc query markdown), each checked against the sha256 in deps.txt, into
+#      (c diff lua vim vimdoc query markdown), each checked against the sha256 in deps.txt, into
 #      debian/external/ts/<lang>/ together with their LICENSE files (debian/external/ts-licenses/);
 #   3. builds with dpkg-buildpackage in an empty environment (the login shell exports LD_RUN_PATH & co,
 #      which leak a RUNPATH into the binaries).
@@ -30,7 +30,7 @@ for a in "$@"; do
     if [ "$a" = --no-clean ]; then noclean=1; else args+=("$a"); fi
 done
 set -- ${args[@]+"${args[@]}"}
-version=${1:-0.12.7}
+version=${1:-0.13.0}
 dl=$HOME/.cache/nvim-dl/dl
 root=$HOME/.cache/nvim-dl/build
 work=$root/neovim-$version
@@ -71,7 +71,7 @@ deps=$work/cmake.deps/deps.txt
 ext=$work/debian/external
 rm -rf "$ext"
 mkdir -p "$ext/ts" "$ext/ts-licenses"
-for lang in c lua vim vimdoc query markdown; do
+for lang in c diff lua vim vimdoc query markdown; do
     key=TREESITTER_$(echo "$lang" | tr a-z A-Z)
     url=$(sed -n "s/^${key}_URL //p" "$deps")
     sha=$(sed -n "s/^${key}_SHA256 //p" "$deps")

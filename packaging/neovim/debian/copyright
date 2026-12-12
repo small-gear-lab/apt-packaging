@@ -117,7 +117,7 @@ Files: src/nvim/api/*
        runtime/indent/ps1.vim
        runtime/indent/query.lua
        runtime/lua/*
-       runtime/nvim.desktop
+       runtime/org.neovim.nvim.desktop
        runtime/nvim.png
        runtime/plugin/man.lua
        runtime/plugin/osc52.lua

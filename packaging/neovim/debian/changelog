@@ -1,3 +1,17 @@
+neovim (0.13.0-1~smallgearlab26.04.1) resolute; urgency=medium
+
+  * Rebuild of upstream 0.13.0 on Ubuntu's 0.11.6-1 packaging.
+  * New tree-sitter parser pinned by upstream (cmake.deps/deps.txt): diff.
+    build.sh fetches it, and debian/rules builds it, like the other six.
+  * Requirements of 0.13 (libuv 1.46, tree-sitter 0.25, luv 1.43) are met by
+    Ubuntu's libraries.
+  * Upstream renamed runtime/nvim.desktop to org.neovim.nvim.desktop: debian/neovim-runtime.install, debian/copyright and the lintian
+    override follow. The icon is still nvim.png. Anything that names "nvim.desktop" (mimeapps.list, a dock) has to say
+    org.neovim.nvim.desktop now.
+  * Test suite not run.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 03:00:00 +0900
+
 neovim (0.12.7-1~smallgearlab1) resolute; urgency=medium
 
   * Rebuild of upstream 0.12.7 on Ubuntu's 0.11.6-1 packaging.
