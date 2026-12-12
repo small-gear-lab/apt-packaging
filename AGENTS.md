@@ -34,6 +34,10 @@ package family. This file is only the working rules.
 - Keep the log of a long build: `./build.sh build 2>&1 | tee ~/.cache/<name>-dl/log-<what>.txt`. The scripts do
   not write one themselves.
 
+- To build for another Ubuntu release than the host's, or without the host's installed packages in the way, use
+  `scripts/build-in-release.sh <codename> <package> build` (a container; `docs/README.md`, "Building in a container of a
+  release").
+
 ## Releasing a package
 
 1. Bump the revision in `debian/changelog` (`<upstream>-1~smallgearlab<N>`, suite `resolute`) and say what changed.

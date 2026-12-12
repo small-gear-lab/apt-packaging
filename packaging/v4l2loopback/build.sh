@@ -71,7 +71,7 @@ done
 find "$pkg" -type d -exec chmod 0755 {} +
 size=$(du -sk --exclude=DEBIAN "$pkg" | cut -f1)
 sed -e "s/@VERSION@/$version/" -e "s/@SIZE@/$size/" "$here/files/DEBIAN/control.in" > "$pkg/DEBIAN/control"
-(cd "$pkg" && find . -path ./DEBIAN -prune -o -type f -print | sed 's|^\./||' | sort | xargs md5sum > DEBIAN/md5sums)
+(cd "$pkg" && find . -path ./DEBIAN -prune -o -type f -print | sed 's|^\./||' | LC_ALL=C sort | xargs md5sum > DEBIAN/md5sums)
 
 echo "##### packing"
 deb=$root/out/v4l2loopback-dkms_${version}_all.deb

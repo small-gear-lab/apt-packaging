@@ -51,6 +51,31 @@ and `pool/`. The signing key and `pubkeys/small-gear-lab.asc` are shared. This i
 - `/etc/apt/preferences.d/small-gear-lab` is per machine and does not name the release; check its package names
   against the new release's archive when you install it there.
 
+## Building in a container of a release
+
+`scripts/build-in-release.sh <codename> <package> [build.sh arguments]` runs `packaging/<package>/build.sh` in a Docker
+container of that Ubuntu release (`build-env/Dockerfile`, image `sgl-build:<codename>`, made on the first run from
+`ubuntu:<codename>`; `ubuntu:devel` for the development series), so that the next release can be built before the
+machine is upgraded to it.
+
+- The container runs as the host's uid (not root) with passwordless sudo inside, because the scripts install their
+  build dependencies with `sudo apt-get`, as on the host. It is thrown away after the run (`--rm`).
+- `--security-opt seccomp=unconfined`: Docker's default seccomp profile blocks the user namespaces that the sandbox of
+  Bazel (mozc) and similar tools need.
+- Its `$HOME` is `~/.cache/sgl-build/<codename>/home` (one per release, kept between runs, so the download caches
+  `~/.cache/<name>-dl` and compiled objects stay). Nothing else of the real home directory is visible: not `~/.gnupg`,
+  not the ssh keys. This repository is mounted read-only at its own path. If `repos/small-gear-lab/<codename>` has been
+  published, it is an apt source inside the container, so that a package that needs an earlier one of ours (the curl
+  chain) can install it.
+- The debs stay in the cache of the release (`~/.cache/sgl-build/<codename>/home/.cache/<name>-dl/...`). Including them
+  (`SGL_REPREPRO_RELEASE=<codename> sgl-reprepro includedeb ...`) and signing happen on the host; the container never
+  sees the signing key. The whole output of a run is also in `~/.cache/sgl-build/<codename>/log-<package>-<time>.txt`.
+- **No GitHub login inside.** `gh api` (the tag check of `neovim/build.sh` and `onedrive/build.sh`) fails there: a token
+  in the environment would be readable by everything the build runs, including the upstream's own build scripts.
+  Scripts that need `gh` have to be given another way to check the tag, or their source fetched on the host.
+- Checked with `v4l2loopback` on `resolute`: the deb has the same file list and the same `md5sums` as the one built on
+  the host.
+
 ## Suites
 
 - `resolute` (Suite `stable`): normal. `apt upgrade` takes packages from here.
