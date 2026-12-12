@@ -1,0 +1,17 @@
+Source: mcp-language-server
+Section: devel
+Priority: optional
+Maintainer: small-gear-lab <289302950+marie-222@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), golang-go, ca-certificates
+Standards-Version: 4.7.0
+Homepage: https://github.com/isaacphi/mcp-language-server
+Rules-Requires-Root: no
+
+Package: mcp-language-server
+Architecture: any
+Depends: ${misc:Depends}
+Description: MCP server that gives an AI client the language server of a project
+ Starts a language server (gopls, rust-analyzer, pyright, clangd, ...) for a
+ workspace and exposes it to an MCP client: definitions, references, rename,
+ diagnostics, hover and edits. The binary is built without cgo, so it does not
+ link against any shared library.

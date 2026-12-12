@@ -1,0 +1,23 @@
+#!/usr/bin/make -f
+# The modules come from the Go module proxy as pinned by go.sum: the build needs the network.
+export GOFLAGS = -mod=readonly -trimpath
+export CGO_ENABLED = 0
+export GOPATH ?= $(HOME)/go
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+	go build -ldflags "-s -w -buildid=" -o mcp-language-server .
+
+override_dh_auto_test:
+
+override_dh_auto_clean:
+
+override_dh_auto_install:
+	install -D -m 0755 mcp-language-server debian/mcp-language-server/usr/bin/mcp-language-server
+
+override_dh_dwz:
+override_dh_strip:
