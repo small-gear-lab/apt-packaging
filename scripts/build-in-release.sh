@@ -44,10 +44,16 @@ fi
 # our repository of this release as an apt source, if it has been made (an empty one has no InRelease yet)
 repo=$here/repos/small-gear-lab/$codename
 src=""
+# `stable` (what does not depend on a release, docs/README.md) is read next to it, as on the machines
+stablerepo=$here/repos/small-gear-lab/stable
 if [ -f "$repo/dists/$codename/InRelease" ]; then
     src="printf 'Types: deb\nURIs: file://%s\nSuites: %s %s-testing\nComponents: main\nSigned-By: %s\n' \
         '$repo' '$codename' '$codename' '$here/pubkeys/small-gear-lab.asc' \
         | sudo tee /etc/apt/sources.list.d/small-gear-lab.sources >/dev/null;"
+fi
+if [ -f "$stablerepo/dists/stable/InRelease" ]; then
+    src="$src printf '\nTypes: deb\nURIs: file://%s\nSuites: stable\nComponents: main\nSigned-By: %s\n' \
+        '$stablerepo' '$here/pubkeys/small-gear-lab.asc' | sudo tee -a /etc/apt/sources.list.d/small-gear-lab.sources >/dev/null;"
 fi
 
 # the packages of ours that packaging/<package>/own-build-deps says must be installed first: every binary package of each
@@ -81,6 +87,31 @@ fi
 # apt in the container gives up on a stalled connection after 30 s and tries again (a run once waited 4 minutes on one)
 src="printf 'Acquire::http::Timeout \"30\";\nAcquire::https::Timeout \"30\";\nAcquire::Retries \"3\";\n' | sudo tee /etc/apt/apt.conf.d/99sgl-build >/dev/null; $src"
 
+# The container builds from a writable copy of this repository (without repos/ and .git: 5 MB), in which the top entry of every
+# debian/**/changelog of the package is written for this release: when the distribution there is not the container's codename,
+# `~smallgearlab<anything>` becomes `~smallgearlab<VERSION_ID>.1` (or `+smallgearlab...`) and the distribution becomes the
+# codename (docs/README.md, "Version rules"). The files of this tree are not touched. For the release a package was written
+# for (the same distribution) nothing changes.
+prep='w=$HOME/.cache/sgl-work/'"$package"'; rm -rf $w; mkdir -p $w;
+  tar -C "'"$here"'" --exclude=./repos --exclude=./.git -cf - . | tar -C $w -xf -;
+  . /etc/os-release;
+  find $w/packaging/'"$package"' -path "*debian*" -name changelog | while read -r c; do
+    python3 -I - "$c" "$VERSION_CODENAME" "$VERSION_ID" <<"PY" || exit 1
+import re, sys
+p, codename, vid = sys.argv[1:4]
+lines = open(p).read().split("\n")
+m = re.match(r"^(\S+) \((\S+)\) (\S+); (.*)$", lines[0])
+if m and m.group(3) != codename:
+    name, ver, dist, rest = m.groups()
+    new = re.sub(r"smallgearlab[0-9.]*$", "smallgearlab" + vid + ".1", ver) if "smallgearlab" in ver else ver
+    lines[0] = f"{name} ({new}) {codename}; {rest}"
+    open(p, "w").write("\n".join(lines))
+    short = p.split("packaging/")[1]
+    print("##### " + short + ": " + ver + " " + dist + " -> " + new + " " + codename)
+PY
+  done;
+  cd $w/packaging/'"$package"';'
+
 tty=()
 [ -t 0 ] && tty=(-t)
 log=$state/log-$package-$(date +%Y%m%d-%H%M%S).txt
@@ -88,5 +119,4 @@ echo "##### $package in $image; log: $log"
 docker run --rm "${tty[@]}" --security-opt seccomp=unconfined \
     -u "$(id -u):$(id -g)" -e HOME="$HOME" -e USER=builder -e LOGNAME=builder -e TERM="${TERM:-dumb}" \
     -v "$state/home:$HOME" -v "$here:$HOME/.local/share/apt:ro" \
-    -w "$HOME/.local/share/apt/packaging/$package" \
-    "$image" bash -c "$src $deps exec ./build.sh \"\$@\"" build.sh "$@" 2>&1 | tee "$log"
+    "$image" bash -c "$src $prep $deps exec ./build.sh \"\$@\"" build.sh "$@" 2>&1 | tee "$log"
