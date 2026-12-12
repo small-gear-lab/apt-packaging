@@ -36,7 +36,7 @@ Description: Fraunhofer Versatile Video Encoder (VVenC)
   * Expert mode encoder interface available, allowing fine-grained control
     of the encoding proces.
 
-Package: libvvenc1.12
+Package: libvvenc1.14
 Architecture: any
 Section: libs
 Multi-Arch: same
@@ -72,7 +72,7 @@ Package: libvvenc-dev
 Architecture: any
 Section: libdevel
 Multi-Arch: same
-Depends: libvvenc1.12 (= ${binary:Version}), ${misc:Depends}
+Depends: libvvenc1.14 (= ${binary:Version}), ${misc:Depends}
 Description: Fraunhofer Versatile Video Encoder - devel files.
  Versatile Video Coding (VVC) is the most recent international video coding
  standard, developed by the Joint Video Experts Team (JVET) of the ITU-T

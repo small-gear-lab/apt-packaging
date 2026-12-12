@@ -47,4 +47,4 @@ which they do not use; the `ffmpeg` command and OBS use the 9.1 libraries (`liba
 ## Following the upstream releases
 
 `upstream-watch` has all of these (`ffmpeg`, `fdk-aac`, `vvenc`, `vmaf`, `amf`, `sureal`; `libklvanc` and `setupmeta` in `watch-local.yaml`): the policy is to build a new version the day it appears. For each: the version in
-`debian/changelog`, the version and the sha256 in `build.sh`, build, register. If the soname of a library changes (`libvvenc1.12` → …), rebuild `ffmpeg` and `obs-studio`.
+`debian/changelog`, the version and the sha256 in `build.sh`, build, register. If the soname of a library changes (`libvvenc1.12` → `libvvenc1.14`), rebuild `ffmpeg` and `obs-studio`.

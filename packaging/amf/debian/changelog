@@ -1,3 +1,9 @@
+amf (1.5.3-1~smallgearlab26.04.1) resolute; urgency=medium
+
+  * New upstream release 1.5.3 (https://github.com/GPUOpen-LibrariesAndSDKs/AMF/archive/refs/tags/v1.5.3.tar.gz), with the debian/ of the previous entry unchanged (day-1 tracking).
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 01:31:02 +0900
+
 amf (1.4.29-1~smallgearlab26.04.1) resolute; urgency=medium
 
   * Rebuilt for Ubuntu 26.04 from the archive of the upstream release (https://github.com/GPUOpen-LibrariesAndSDKs/AMF/archive/refs/tags/v1.4.29.tar.gz) with the debian/ of the

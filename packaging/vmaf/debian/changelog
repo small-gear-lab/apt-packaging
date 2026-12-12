@@ -1,3 +1,9 @@
+vmaf (3.2.1-1~smallgearlab26.04.1) resolute; urgency=medium
+
+  * New upstream release 3.2.1 (https://github.com/Netflix/vmaf/archive/refs/tags/v3.2.1.tar.gz), with the debian/ of the previous entry unchanged except that the patch 01_Fix-build-GCC-14 is dropped: it is Netflix's own commit and the release contains it (the patch reverse-applies) (day-1 tracking).
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 01:31:08 +0900
+
 vmaf (3.0.0-1~smallgearlab26.04.1) resolute; urgency=medium
 
   * Rebuilt for Ubuntu 26.04 from the archive of the upstream release (https://github.com/Netflix/vmaf/archive/refs/tags/v3.0.0.tar.gz) with the debian/ of the

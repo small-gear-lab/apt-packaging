@@ -4,7 +4,7 @@
 #
 #   build.sh [--no-clean]      -> ~/.cache/ffmpeg-dl/build/*.deb
 #
-# Version: 10:9.1-0+smallgearlab26.04.1 (the epoch is the PPA's: no ffmpeg of Ubuntu must replace this one, which has more features; see debian/changelog).
+# Version: 10:9.1-0+smallgearlab26.04.2 (the epoch is the PPA's: no ffmpeg of Ubuntu must replace this one, which has more features; see debian/changelog).
 # Run it through scripts/build-in-release.sh to build for a release that is not the host's. See scripts/lib/debian-repack.sh and docs/ffmpeg-build.md.
 set -euo pipefail
 for a in "$@"; do

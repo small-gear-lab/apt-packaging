@@ -1,5 +1,8 @@
 #!/usr/bin/make -f
 
+# setupmeta takes its version from git, which the release archive does not have: tell it the tag (the version it builds itself as).
+export SCM_DESCRIBE = v$(shell dpkg-parsechangelog -SVersion | sed -E 's/-[^-]*$$//')
+
 %:
 	dh $@ -Spybuild
 
@@ -7,6 +10,6 @@ override_dh_clean:
 	dh_clean setupmeta.egg-info/*
 
 override_dh_installchangelogs:
-	dh_installchangelogs HISTORY.rst
+	dh_installchangelogs CHANGELOG.md
 
 override_dh_auto_test:

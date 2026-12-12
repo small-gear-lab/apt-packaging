@@ -1,3 +1,10 @@
+ffmpeg (10:9.1-0+smallgearlab26.04.2) resolute; urgency=medium
+
+  * Rebuilt against libvvenc 1.14.0 (libvvenc1.14), libvmaf 3.2.1, libklvanc 1.7.0 and the AMF headers 1.5.3: the soname of libvvenc changed (1.12 to 1.14), so the
+    binaries have to be linked again. The source and debian/ are those of the previous entry.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 01:50:49 +0900
+
 ffmpeg (10:9.1-0+smallgearlab26.04.1) resolute; urgency=medium
 
   * Rebuilt for Ubuntu 26.04 from the archive of the upstream release (https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz) with the debian/ of the
