@@ -1,0 +1,8 @@
+ninja-build (1.13.2-1+smallgearlab26.04.1) resolute; urgency=medium
+
+  * Built from the v1.13.2 tag with CMake, generating for Ninja (Release, no tests), as it had been built by hand into
+    ~/.local/opt/ninja. Ubuntu's ninja-build has the same version, so the suffix is "+": "~" would sort below it.
+  * Ships ninja, the bash and zsh completions and the vim syntax file, like Ubuntu's package (no man page and no HTML manual: they need
+    asciidoc).
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 04:00:00 +0900

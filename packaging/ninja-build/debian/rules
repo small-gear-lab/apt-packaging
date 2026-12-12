@@ -1,0 +1,13 @@
+#!/usr/bin/make -f
+# The CMake build of upstream, generated for Ninja: the package is built by a ninja (Ubuntu's or an earlier one of this package).
+%:
+	dh $@ --buildsystem=cmake+ninja
+
+override_dh_auto_configure:
+	dh_auto_configure -- -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+
+override_dh_auto_install:
+	dh_auto_install
+	install -D -m 0644 misc/bash-completion debian/ninja-build/usr/share/bash-completion/completions/ninja
+	install -D -m 0644 misc/zsh-completion debian/ninja-build/usr/share/zsh/vendor-completions/_ninja
+	install -D -m 0644 misc/ninja.vim debian/ninja-build/usr/share/vim/addons/syntax/ninja.vim
