@@ -7,7 +7,7 @@
 #
 # What it does:
 #   1. downloads the upstream source of v<version> and checks it: the commit id embedded in the GitHub tarball
-#      must equal the commit the tag points to (asked of the GitHub API with gh);
+#      must equal the commit the tag points to (asked of the GitHub API, see scripts/lib/gh-public.sh);
 #   2. reads cmake.deps/deps.txt of that source and downloads the tree-sitter grammars upstream pins
 #      (c lua vim vimdoc query markdown), each checked against the sha256 in deps.txt, into
 #      debian/external/ts/<lang>/ together with their LICENSE files (debian/external/ts-licenses/);
@@ -19,6 +19,7 @@
 # The version in debian/changelog must match <version>; bump the ~smallgearlab number there.
 # The work tree is ~/.cache/nvim-dl/build/neovim-<version>/ (disposable); debs land in its parent.
 set -euo pipefail
+. "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../../scripts/lib/gh-public.sh"
 for a in "$@"; do
     case "$a" in -h|--help) sed -n '2,/^set -e/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; exit 0 ;; esac
 done
@@ -47,9 +48,9 @@ tarball=$dl/neovim-$version.tar.gz
 [ -f "$tarball" ] || curl -o "$tarball" "https://github.com/neovim/neovim/archive/refs/tags/v$version.tar.gz"
 # get-tar-commit-id stops reading after the header, so gzip gets SIGPIPE: not an error here.
 embedded=$(set +o pipefail; gzip -dc "$tarball" | git get-tar-commit-id)
-ref=$(gh api "repos/neovim/neovim/git/ref/tags/v$version" --jq '.object.type + " " + .object.sha')
+ref=$(ghapi "repos/neovim/neovim/git/ref/tags/v$version" '.object.type + " " + .object.sha')
 if [ "${ref%% *}" = tag ]; then
-    tagged=$(gh api "repos/neovim/neovim/git/tags/${ref#* }" --jq .object.sha)
+    tagged=$(ghapi "repos/neovim/neovim/git/tags/${ref#* }" .object.sha)
 else
     tagged=${ref#* }
 fi

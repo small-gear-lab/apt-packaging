@@ -7,7 +7,7 @@
 #
 # What it does:
 #   1. downloads the upstream source of v<version> and checks it: the commit id embedded in the GitHub tarball
-#      must equal the commit the tag points to (asked of the GitHub API with gh);
+#      must equal the commit the tag points to (asked of the GitHub API, see scripts/lib/gh-public.sh);
 #   2. applies the patches of debian/patches with quilt (stops at the first one that does not apply);
 #   3. builds with dpkg-buildpackage in an empty environment (the login shell exports LD_RUN_PATH & co, which
 #      leak a RUNPATH into the binaries). The build needs ldc and the other build dependencies of debian/control:
@@ -18,6 +18,7 @@
 # bump the ~smallgearlab number there. The binary reports the version of debian/changelog (v2.5.11-1~smallgearlab1).
 # The work tree is ~/.cache/onedrive-dl/build/onedrive-<version>/ (disposable); the deb lands in its parent.
 set -euo pipefail
+. "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../../scripts/lib/gh-public.sh"
 for a in "$@"; do
     case "$a" in -h|--help) sed -n '2,/^set -e/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; exit 0 ;; esac
 done
@@ -45,9 +46,9 @@ tarball=$dl/onedrive-$version.tar.gz
     "https://github.com/abraunegg/onedrive/archive/refs/tags/v$version.tar.gz"
 # get-tar-commit-id stops reading after the header, so gzip gets SIGPIPE: not an error here.
 embedded=$(set +o pipefail; gzip -dc "$tarball" | git get-tar-commit-id)
-ref=$(gh api "repos/abraunegg/onedrive/git/ref/tags/v$version" --jq '.object.type + " " + .object.sha')
+ref=$(ghapi "repos/abraunegg/onedrive/git/ref/tags/v$version" '.object.type + " " + .object.sha')
 if [ "${ref%% *}" = tag ]; then
-    tagged=$(gh api "repos/abraunegg/onedrive/git/tags/${ref#* }" --jq .object.sha)
+    tagged=$(ghapi "repos/abraunegg/onedrive/git/tags/${ref#* }" .object.sha)
 else
     tagged=${ref#* }
 fi

@@ -11,6 +11,7 @@
 # It is a repack, not a source build: the binary is statically linked Rust, so the crates inside it keep their
 # own licenses, which are not enumerated here (see debian copyright in the package).
 set -euo pipefail
+. "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../../scripts/lib/gh-public.sh"
 for a in "$@"; do
     case "$a" in -h|--help) sed -n '2,/^set -e/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; exit 0 ;; esac
 done
@@ -32,8 +33,8 @@ rm -rf "$work"
 mkdir -p "$work/dl" "$work/src" "$work/bin" "$work/root/DEBIAN" "$work/out"
 
 echo "== download $asset"
-gh release download "$version" -R neovide/neovide -p "$asset" -D "$work/dl" --clobber
-expected=$(gh api "repos/neovide/neovide/releases/tags/$version" --jq ".assets[] | select(.name==\"$asset\") | .digest")
+ghdl neovide/neovide "$version" "$asset" "$work/dl/$asset"
+expected=$(ghapi "repos/neovide/neovide/releases/tags/$version" ".assets[] | select(.name==\"$asset\") | .digest")
 actual=sha256:$(sha256sum "$work/dl/$asset" | cut -d' ' -f1)
 if [ -z "$expected" ] || [ "$expected" != "$actual" ]; then
     echo "digest mismatch: expected '$expected', got '$actual'" >&2
@@ -47,9 +48,9 @@ echo "== source at the tag (desktop entry, icons, license)"
 curl -o "$work/dl/src.tar.gz" "https://github.com/neovide/neovide/archive/refs/tags/$version.tar.gz"
 # get-tar-commit-id stops reading after the header, so gzip gets SIGPIPE: not an error here.
 embedded=$(set +o pipefail; gzip -dc "$work/dl/src.tar.gz" | git get-tar-commit-id)
-ref=$(gh api "repos/neovide/neovide/git/ref/tags/$version" --jq '.object.type + " " + .object.sha')
+ref=$(ghapi "repos/neovide/neovide/git/ref/tags/$version" '.object.type + " " + .object.sha')
 if [ "${ref%% *}" = tag ]; then
-    tagged=$(gh api "repos/neovide/neovide/git/tags/${ref#* }" --jq .object.sha)
+    tagged=$(ghapi "repos/neovide/neovide/git/tags/${ref#* }" .object.sha)
 else
     tagged=${ref#* }
 fi

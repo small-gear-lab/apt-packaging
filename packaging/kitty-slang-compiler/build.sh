@@ -13,6 +13,7 @@
 # The archive is the glibc-2.27 build from https://github.com/shader-slang/slang/releases.
 # It is checked against the sha256 digest GitHub reports for the asset.
 set -euo pipefail
+. "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../../scripts/lib/gh-public.sh"
 # -h/--help: the comment at the top of this file, before anything else is read or done.
 for a in "$@"; do
     case "$a" in -h|--help) sed -n '2,/^set -e/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; exit 0 ;; esac
@@ -35,9 +36,9 @@ maintainer='small-gear-lab <289302950+marie-222@users.noreply.github.com>'
 mkdir -p "$work/dl"
 
 echo "== download $asset"
-gh release download "v$version" -R shader-slang/slang -p "$asset" -D "$work/dl" --clobber
-expected=$(gh api "repos/shader-slang/slang/releases/tags/v$version" \
-    --jq ".assets[] | select(.name==\"$asset\") | .digest")
+ghdl shader-slang/slang "v$version" "$asset" "$work/dl/$asset"
+expected=$(ghapi "repos/shader-slang/slang/releases/tags/v$version" \
+    ".assets[] | select(.name==\"$asset\") | .digest")
 actual=sha256:$(sha256sum "$work/dl/$asset" | cut -d' ' -f1)
 if [ -z "$expected" ] || [ "$expected" != "$actual" ]; then
     echo "digest mismatch: expected '$expected', got '$actual'" >&2

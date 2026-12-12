@@ -20,6 +20,7 @@
 # debian/patches (the usual case when only rebuilding). When a patch changed, edit it in the
 # work tree with quilt, run `save`, then `build`.
 set -euo pipefail
+. "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../../scripts/lib/gh-public.sh"
 # -h/--help: the comment at the top of this file, before anything else is read or done.
 for a in "$@"; do
     case "$a" in -h|--help) sed -n '2,/^set -e/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; exit 0 ;; esac
@@ -59,8 +60,8 @@ find_nerd_release() {
         cat "$nerd_cache/tag"
         return 0
     fi
-    for tag in $(gh api 'repos/ryanoasis/nerd-fonts/releases?per_page=30' --jq '.[] | select(.prerelease | not) | .tag_name'); do
-        if [ "$(gh release download "$tag" -R ryanoasis/nerd-fonts -p NerdFontsSymbolsOnly.tar.xz -O - 2>/dev/null |
+    for tag in $(ghapi 'repos/ryanoasis/nerd-fonts/releases?per_page=30' '.[] | select(.prerelease | not) | .tag_name'); do
+        if [ "$(ghdl ryanoasis/nerd-fonts "$tag" NerdFontsSymbolsOnly.tar.xz - 2>/dev/null |
             tar -xJO "$nerd_ttf" 2>/dev/null | sha256sum | cut -d' ' -f1)" = "$sha" ]; then
             echo "$tag" | tee "$nerd_cache/tag"
             return 0

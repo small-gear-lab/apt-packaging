@@ -14,7 +14,7 @@
 #     of ours (the curl chain) can install it from there.
 #   - --security-opt seccomp=unconfined: the default seccomp profile blocks the user namespaces that Bazel (mozc) and
 #     other build sandboxes need. The container is disposable (--rm) and runs as the host's uid, not as root.
-#   - network; no GitHub token (see the note in docs/README.md about `gh`).
+#   - network; no GitHub token and no `gh`: the scripts read the public API with scripts/lib/gh-public.sh.
 # The full output goes to the terminal and, unfiltered, to ~/.cache/sgl-build/<codename>/log-<package>-<time>.txt.
 set -euo pipefail
 for a in "$@"; do

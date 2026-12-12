@@ -70,11 +70,13 @@ machine is upgraded to it.
 - The debs stay in the cache of the release (`~/.cache/sgl-build/<codename>/home/.cache/<name>-dl/...`). Including them
   (`SGL_REPREPRO_RELEASE=<codename> sgl-reprepro includedeb ...`) and signing happen on the host; the container never
   sees the signing key. The whole output of a run is also in `~/.cache/sgl-build/<codename>/log-<package>-<time>.txt`.
-- **No GitHub login inside.** `gh api` (the tag check of `neovim/build.sh` and `onedrive/build.sh`) fails there: a token
-  in the environment would be readable by everything the build runs, including the upstream's own build scripts.
-  Scripts that need `gh` have to be given another way to check the tag, or their source fetched on the host.
-- Checked with `v4l2loopback` on `resolute`: the deb has the same file list and the same `md5sums` as the one built on
-  the host.
+- **No GitHub login inside, and none needed.** The scripts only read public data (the commit a tag points to, the sha256
+  digest GitHub reports for a release asset, a release asset itself). They do it through `scripts/lib/gh-public.sh`
+  (`ghapi`, `ghdl`: plain `curl` and `jq`, no token), not through `gh`, which would need a token that everything the
+  build runs, including the upstream's own build scripts, could read. The API allows 60 such requests an hour from one
+  address; a build asks for a few. A script that has to read something private must get its own, narrower way in.
+- Checked on `resolute`: `v4l2loopback` gives the same file list and `md5sums` as the host's build; `tree-sitter-cli`
+  (the tag and digest checks, with no `gh`) gives the same files, except the date inside `changelog.Debian.gz`.
 
 ## Suites
 

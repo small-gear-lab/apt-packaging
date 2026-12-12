@@ -15,6 +15,7 @@
 # use, about 700 MB under ~/.rustup). Cargo downloads the crates and skia's prebuilt binaries during the build.
 # Meant for the resolute-testing suite; the repacked official binary (build.sh) stays the default.
 set -euo pipefail
+. "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../../scripts/lib/gh-public.sh"
 for a in "$@"; do
     case "$a" in -h|--help) sed -n '2,/^set -e/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; exit 0 ;; esac
 done
@@ -32,9 +33,9 @@ mkdir -p "$work/dl" "$work/src" "$work/root/DEBIAN" "$work/out"
 echo "== source at the tag"
 curl -o "$work/dl/src.tar.gz" "https://github.com/neovide/neovide/archive/refs/tags/$version.tar.gz"
 embedded=$(set +o pipefail; gzip -dc "$work/dl/src.tar.gz" | git get-tar-commit-id)
-ref=$(gh api "repos/neovide/neovide/git/ref/tags/$version" --jq '.object.type + " " + .object.sha')
+ref=$(ghapi "repos/neovide/neovide/git/ref/tags/$version" '.object.type + " " + .object.sha')
 if [ "${ref%% *}" = tag ]; then
-    tagged=$(gh api "repos/neovide/neovide/git/tags/${ref#* }" --jq .object.sha)
+    tagged=$(ghapi "repos/neovide/neovide/git/tags/${ref#* }" .object.sha)
 else
     tagged=${ref#* }
 fi

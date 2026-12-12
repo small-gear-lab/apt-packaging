@@ -12,6 +12,7 @@
 # tarball's embedded commit id must equal the commit the tag points to). It is a repack: the Rust crates linked
 # into the binary keep their own licenses, which are not enumerated here.
 set -euo pipefail
+. "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../../scripts/lib/gh-public.sh"
 for a in "$@"; do
     case "$a" in -h|--help) sed -n '2,/^set -e/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; exit 0 ;; esac
 done
@@ -34,8 +35,8 @@ rm -rf "$work"
 mkdir -p "$work/dl" "$work/src" "$work/root/DEBIAN" "$work/out"
 
 echo "== download $asset"
-gh release download "$tag" -R tree-sitter/tree-sitter -p "$asset" -D "$work/dl" --clobber
-expected=$(gh api "repos/tree-sitter/tree-sitter/releases/tags/$tag" --jq ".assets[] | select(.name==\"$asset\") | .digest")
+ghdl tree-sitter/tree-sitter "$tag" "$asset" "$work/dl/$asset"
+expected=$(ghapi "repos/tree-sitter/tree-sitter/releases/tags/$tag" ".assets[] | select(.name==\"$asset\") | .digest")
 actual=sha256:$(sha256sum "$work/dl/$asset" | cut -d' ' -f1)
 if [ -z "$expected" ] || [ "$expected" != "$actual" ]; then
     echo "digest mismatch: expected '$expected', got '$actual'" >&2
@@ -48,9 +49,9 @@ echo "== source at the tag (license)"
 curl -o "$work/dl/src.tar.gz" "https://github.com/tree-sitter/tree-sitter/archive/refs/tags/$tag.tar.gz"
 # get-tar-commit-id stops reading after the header, so gzip gets SIGPIPE: not an error here.
 embedded=$(set +o pipefail; gzip -dc "$work/dl/src.tar.gz" | git get-tar-commit-id)
-ref=$(gh api "repos/tree-sitter/tree-sitter/git/ref/tags/$tag" --jq '.object.type + " " + .object.sha')
+ref=$(ghapi "repos/tree-sitter/tree-sitter/git/ref/tags/$tag" '.object.type + " " + .object.sha')
 if [ "${ref%% *}" = tag ]; then
-    tagged=$(gh api "repos/tree-sitter/tree-sitter/git/tags/${ref#* }" --jq .object.sha)
+    tagged=$(ghapi "repos/tree-sitter/tree-sitter/git/tags/${ref#* }" .object.sha)
 else
     tagged=${ref#* }
 fi
