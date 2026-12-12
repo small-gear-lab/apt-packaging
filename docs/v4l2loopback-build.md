@@ -5,7 +5,7 @@ Upstream v4l2loopback 0.15.4 as a DKMS package, with the virtual camera of this 
 
 | Suite | Version | What |
 |---|---|---|
-| `resolute` (priority 500) | `0.15.4-1~smallgearlab1` | `v4l2loopback-dkms` (`Architecture: all`). `apt upgrade` takes it. |
+| `resolute` (priority 500) | `0.15.4-1~smallgearlab2` | `v4l2loopback-dkms` (`Architecture: all`). `apt upgrade` takes it. |
 
 ## Why it is a package
 

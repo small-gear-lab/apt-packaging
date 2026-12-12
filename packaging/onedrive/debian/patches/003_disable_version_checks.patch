@@ -1,0 +1,19 @@
+Description: Disable version checks notifications
+ Turn off notifications about a new version being available.
+Author: Sebastien Badia <sbadia@debian.org>
+Origin: other
+Bug-Debian: https://bugs.debian.org/1101407
+Forwarded: not-needed
+Last-Update: 2026-12-12
+
+--- a/src/config.d
++++ b/src/config.d
+@@ -473,7 +473,7 @@ class ApplicationConfig {
+ 		boolValues["display_manager_integration"] = false;
+ 		
+ 		// Disable GitHub Version check
+-		boolValues["disable_version_check"] = false;
++		boolValues["disable_version_check"] = true;
+ 
+ 		// Mirror the local state online
+ 		// Can only be used with --local-first

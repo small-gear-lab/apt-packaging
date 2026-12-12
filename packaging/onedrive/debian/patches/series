@@ -1,0 +1,3 @@
+001_create-version-from-debian-changelog.patch
+002_documentation_packaging.patch
+003_disable_version_checks.patch

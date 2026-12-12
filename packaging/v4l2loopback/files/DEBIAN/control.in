@@ -1,7 +1,7 @@
 Package: v4l2loopback-dkms
 Version: @VERSION@
 Architecture: all
-Maintainer: small-gear-lab <noreply@users.noreply.github.com>
+Maintainer: small-gear-lab <289302950+marie-222@users.noreply.github.com>
 Installed-Size: @SIZE@
 Depends: dkms (>= 3.0.11)
 Suggests: v4l2loopback-utils
