@@ -6,7 +6,7 @@ not a general-purpose tool.
 
 | Where | What |
 |---|---|
-| `docs/` | how the repository works, and one build note per package family (`kitty-build.md`, `curl-build.md`, `rustls-build.md`, `openssl4-build.md`, `mozc-build.md`, `neovim-build.md`, `neovide-patched.md`, `aria2-build.md`, `photocraft-build.md`, `v4l2loopback-build.md`, `onedrive-build.md`, `chatwork-cli-build.md`, `mcp-language-server-build.md`, `gitleaks-build.md`, `libinput-gestures-build.md`, `golang-build.md`, `ninja-build.md`, `rbw-build.md`, `ripgsed-build.md`, `gyazo-mcp-server-build.md`, `ios-webkit-debug-proxy-build.md`, `sgl-compat-names.md`, `sgl-clamav-scan.md`, `mainline-build.md`, `git-build.md`, `ffmpeg-build.md`, `obs-studio-build.md`, `sgl-workstation.md`, `vendor-debs.md`, `fcitx5-build.md`) |
+| `docs/` | how the repository works, and one build note per package family (`kitty-build.md`, `curl-build.md`, `rustls-build.md`, `openssl4-build.md`, `mozc-build.md`, `neovim-build.md`, `neovide-patched.md`, `aria2-build.md`, `photocraft-build.md`, `v4l2loopback-build.md`, `onedrive-build.md`, `chatwork-cli-build.md`, `mcp-language-server-build.md`, `gitleaks-build.md`, `libinput-gestures-build.md`, `golang-build.md`, `ninja-build.md`, `rbw-build.md`, `ripgsed-build.md`, `gyazo-mcp-server-build.md`, `ios-webkit-debug-proxy-build.md`, `usbmuxd-build.md`, `sgl-compat-names.md`, `sgl-clamav-scan.md`, `mainline-build.md`, `git-build.md`, `ffmpeg-build.md`, `obs-studio-build.md`, `sgl-workstation.md`, `vendor-debs.md`, `fcitx5-build.md`) |
 | `packaging/` | one directory per package: `build.sh` and the `debian/` tree it builds from |
 | `pubkeys/` | the public key that signs the repository |
 | `repos/small-gear-lab/<codename>/conf/` | reprepro's configuration of one Ubuntu release, `resolute` today (the generated `db/`, `dists/` and `pool/` are not kept) |
@@ -69,6 +69,7 @@ Packages built here:
 - `golang-1.27-go` and the rest of the Go toolchain 1.27.5, and `golang-go` and the others at `2:1.27~1`: Debian's source package of the
   latest Go (Ubuntu 26.04 has 1.26) and Ubuntu stonking's `golang-defaults`, rebuilt for 26.04 (`docs/golang-build.md`)
 - `sgl-compat-names`: the names `bat` and `fd` (links) for Ubuntu's `bat` and `fd-find`, which install `batcat` and `fdfind` (`docs/sgl-compat-names.md`)
+- `usbmuxd`: a pinned snapshot of upstream's master (89 commits after the 2020 release that Ubuntu ships), through `scripts/lib/git-snapshot.sh` (`docs/usbmuxd-build.md`)
 - `sgl-clamav-scan`: the weekly and dependency-cache ClamAV scans and their timers, with the Chatwork report (`docs/sgl-clamav-scan.md`)
 - `ffmpeg` 9.1 (with libfdk-aac, libvvenc, libvmaf, libklvanc) and its libraries, and `obs-studio` 33.0.2 (browser source, AJA): built from the upstream sources with the packaging
   of the ubuntuhandbook1 and OBS PPAs, which they replace (`docs/ffmpeg-build.md`, `docs/obs-studio-build.md`)
