@@ -1,0 +1,9 @@
+tree-sitter-cli (0.27.2-1~smallgearlab26.04.1) resolute; urgency=medium
+
+  * Built from the v0.27.2 tag with the Rust of Ubuntu and the crates of
+    Cargo.lock, instead of repacking the official release binary (the
+    repository builds what has a source; docs/README.md). The default features
+    of the crate are used (qjs-rt); the official binary may have been built with
+    more (wasm), which this package does not have.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 00:00:00 +0900

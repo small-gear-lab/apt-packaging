@@ -1,0 +1,16 @@
+Source: tree-sitter-cli
+Section: devel
+Priority: optional
+Maintainer: small-gear-lab <289302950+marie-222@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), cargo, rustc, ca-certificates, pkgconf
+Standards-Version: 4.7.0
+Homepage: https://tree-sitter.github.io/
+Rules-Requires-Root: no
+
+Package: tree-sitter-cli
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: command-line for Tree-sitter parsers
+ The tree-sitter command-line tool: generates and builds parsers from grammars
+ (used e.g. by nvim-treesitter, which needs 0.26.1 or later to build parsers;
+ Ubuntu's package is older).

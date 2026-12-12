@@ -1,0 +1,21 @@
+#!/usr/bin/make -f
+# The crates come from crates.io as locked by Cargo.lock: the build needs the network (cargo fetch).
+export CARGO_HOME ?= $(HOME)/.cargo
+export CARGO_TERM_COLOR = never
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+	cargo build --release --locked -p tree-sitter-cli
+
+override_dh_auto_test:
+
+override_dh_auto_clean:
+
+override_dh_auto_install:
+	install -D -m 0755 target/release/tree-sitter debian/tree-sitter-cli/usr/bin/tree-sitter
+
+override_dh_dwz:

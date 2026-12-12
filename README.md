@@ -30,10 +30,10 @@ Packages built here:
 - `neovim` and `neovim-runtime` 0.12.7: Ubuntu's 0.11.6 packaging carried over to the newer upstream release, built
   without the test suite and with the tree-sitter grammars that upstream pins (Ubuntu's `tree-sitter-*-src`
   packages are older than what the 0.12 runtime queries expect)
-- `neovide` 0.17.2 and `tree-sitter-cli` 0.27.2: repacks of the official release binaries, checked against the sha256
-  digest GitHub reports for each asset. `tree-sitter-cli` has Ubuntu's package name with a newer version, because
-  nvim-treesitter needs 0.26.1 or later to build parsers. `resolute-testing` also has a `neovide` built from source
-  with a patch series (see `docs/neovide-patched.md`)
+- `neovide` 0.17.2: a repack of the official release binary, checked against the sha256 digest GitHub reports for the asset.
+  `resolute-testing` also has a `neovide` built from source with a patch series (see `docs/neovide-patched.md`)
+- `tree-sitter-cli` 0.27.2: built from the tag with Ubuntu's Rust (the default features: the official binary also has wasm). It has
+  Ubuntu's package name with a newer version, because nvim-treesitter needs 0.26.1 or later to build parsers
 - `aria2` 1.37.0 with SOCKS5 proxy support (Ubuntu's packaging plus one patch)
 - `software-properties-common` and `python3-software-properties` 0.120.2 (Ubuntu's packaging, with the packagekit
   dependencies of `software-properties-common` removed: it does not use PackageKit; `add-apt-repository` works without it).
