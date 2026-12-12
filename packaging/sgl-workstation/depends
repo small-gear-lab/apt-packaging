@@ -27,6 +27,7 @@ kitty
 onedrive
 software-properties-common
 python3-software-properties
+python-is-python3
 
 # --- ours: the desktop (COSMIC) and the input method
 cosmic-session

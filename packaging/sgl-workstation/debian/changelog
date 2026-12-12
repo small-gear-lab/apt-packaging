@@ -1,3 +1,9 @@
+sgl-workstation (1.12~smallgearlab26.04.1) resolute; urgency=medium
+
+  * python-is-python3 (Ubuntu's: /usr/bin/python -> python3) joins Depends: it replaces a symbolic link that was made by hand in /usr/local/bin.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 12:40:00 +0900
+
 sgl-workstation (1.11~smallgearlab26.04.1) resolute; urgency=medium
 
   * sgl-clamav-scan joins Depends from our own repository: the ClamAV scan scripts and timers were files in /usr/local and /etc/systemd/system.
