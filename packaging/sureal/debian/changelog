@@ -1,0 +1,85 @@
+sureal (0.9.0-1~smallgearlab26.04.1) resolute; urgency=medium
+
+  * Rebuilt for Ubuntu 26.04 from the archive of the upstream release (https://github.com/Netflix/sureal/archive/refs/tags/v0.9.0.tar.gz) with the debian/ of the
+    ubuntuhandbook1 PPA's sureal 0.9.0-1build1~ubuntu2604 (the packaging only, unchanged), so that the package does not depend on a PPA, which a release
+    upgrade disables. The packages of that PPA are the ones that this one replaces.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 11:30:00 +0900
+
+sureal (0.9.0-1build1~ubuntu2604) resolute; urgency=medium
+
+  * New upstream release.
+
+ -- pandajim (key for lives deb) <ubuntuhandbook1@gmail.com>  Wed, 29 Jun 2022 08:43:49 +0200
+
+sureal-dmo (0.8.1-dmo1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Christian Marillat <marillat@deb-multimedia.org>  Tue, 26 Apr 2022 08:41:30 +0200
+
+sureal-dmo (0.7.1-dmo1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Christian Marillat <marillat@deb-multimedia.org>  Fri, 22 Apr 2022 08:37:20 +0200
+
+sureal-dmo (0.7.0-dmo1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Christian Marillat <marillat@deb-multimedia.org>  Thu, 21 Apr 2022 08:59:46 +0200
+
+sureal-dmo (0.6.2-dmo1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Christian Marillat <marillat@deb-multimedia.org>  Fri, 30 Oct 2020 07:59:43 +0100
+
+sureal-dmo (0.6.1-dmo2) unstable; urgency=medium
+
+  * Add python3-setuptools to Build-Depends
+
+ -- Christian Marillat <marillat@deb-multimedia.org>  Sun, 13 Sep 2020 15:45:49 +0200
+
+sureal-dmo (0.6.1-dmo1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Christian Marillat <marillat@deb-multimedia.org>  Sun, 06 Sep 2020 08:50:46 +0200
+
+sureal-dmo (0.6.0-dmo1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Christian Marillat <marillat@deb-multimedia.org>  Tue, 01 Sep 2020 08:40:51 +0200
+
+sureal-dmo (0.4.2-dmo1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Christian Marillat <marillat@deb-multimedia.org>  Fri, 15 Nov 2019 08:38:56 +0100
+
+sureal-dmo (0.4.1-dmo2) unstable; urgency=medium
+
+  * Don't erase generated egg-info files.
+
+ -- Christian Marillat <marillat@deb-multimedia.org>  Mon, 03 Jun 2019 01:45:13 +0200
+
+sureal-dmo (0.4.1-dmo1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Christian Marillat <marillat@deb-multimedia.org>  Sun, 02 Jun 2019 14:56:55 +0200
+
+sureal-dmo (0.3.4-dmo1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Christian Marillat <marillat@deb-multimedia.org>  Wed, 03 Apr 2019 08:46:09 +0200
+
+sureal-dmo (0.3-dmo1) unstable; urgency=medium
+
+  * Initial release.
+
+ -- Christian Marillat <marillat@deb-multimedia.org>  Fri, 29 Mar 2019 10:55:53 +0100

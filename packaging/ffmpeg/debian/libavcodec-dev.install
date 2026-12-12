@@ -1,0 +1,4 @@
+usr/include/${DEB_HOST_MULTIARCH}/libavcodec
+usr/lib/${DEB_HOST_MULTIARCH}/libavcodec.a
+usr/lib/${DEB_HOST_MULTIARCH}/libavcodec.so
+usr/lib/${DEB_HOST_MULTIARCH}/pkgconfig/libavcodec.pc

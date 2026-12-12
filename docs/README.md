@@ -193,6 +193,11 @@ the login is stale: `rbw purge`, then `rbw login`.
   suffix, because the file is not changed.
 - **When the upstream version is the one Ubuntu has** (`ninja-build 1.13.2`, `aria2 1.37.0+debian-4`), the suffix is `+smallgearlab<release>.<N>`: with `~` it would
   sort below Ubuntu's own package and apt would never take ours.
+- **With `~`, the Debian revision must be 1 or more** (`1.13.1-1~smallgearlab26.04.1`, not `1.13.1-0~…`). Packages that link against a library depend on it as
+  `(>= <upstream version>)`, and `1.13.1-0~smallgearlab…` is lower than `1.13.1` (`~` sorts before the end of the string), so nothing could be installed against it
+  (`docs/ffmpeg-build.md`). Revisions that are not 0, or the suffix with `+`, do not have the problem.
+- **Replacing a PPA's package that has more features than Ubuntu's** (`ffmpeg` with libfdk-aac): keep the PPA's epoch (`10:`), so that no package of Ubuntu replaces ours, whatever its revision,
+  and the switch from the PPA is an ordinary upgrade. Where the PPA's version is higher than ours by its revision or epoch (`libfdk-aac2`, `libvmaf3`), the switch needs `--allow-downgrades` once.
 - Do not put a hyphen in the suffix. The Debian revision is whatever follows the last hyphen.
 - An `Architecture: all` deb whose dependencies do not change between releases (`v4l2loopback-dkms`, the fonts) can go
   into the next release's repository as it is, with its version unchanged. Build it again, with the new release in the
@@ -210,7 +215,7 @@ the older ESM kitty won over our newer one. The pin file lowers ESM to 500 for t
 packages only; `Package: *` is deliberately not used.
 
 See also, one build note per package family: `kitty-build.md`, `curl-build.md`, `rustls-build.md`,
-`openssl4-build.md`, `mozc-build.md`, `neovim-build.md`, `neovide-patched.md`, `photocraft-build.md`, `onedrive-build.md` (the OneDrive client on Ubuntu's packaging), `chatwork-cli-build.md` (Chatwork CLI, a Rust build), `mcp-language-server-build.md` (a Go build), `gitleaks-build.md` (the secret scanner, a Go build), `libinput-gestures-build.md` (touchpad gestures, scripts), `golang-build.md` (the Go toolchain, from Debian's source), `ninja-build.md` (ninja, with `+` in the version), `rbw-build.md` (the Bitwarden client, kept at the latest), `sgl-compat-names.md` (the names `bat` and `fd`), `git-build.md`, `mainline-build.md`, `sgl-workstation.md` (the metapackage of what the machine needs), `vendor-debs.md` (discord and obsidian, the vendors' files as they are), `fcitx5-build.md` (the fcitx5 packages on Debian's packaging, without GTK2 and KDE), `v4l2loopback-build.md` (DKMS source of the virtual camera module, with its two config files), `aria2-build.md` (aria2 with
+`openssl4-build.md`, `mozc-build.md`, `neovim-build.md`, `neovide-patched.md`, `photocraft-build.md`, `onedrive-build.md` (the OneDrive client on Ubuntu's packaging), `chatwork-cli-build.md` (Chatwork CLI, a Rust build), `mcp-language-server-build.md` (a Go build), `gitleaks-build.md` (the secret scanner, a Go build), `libinput-gestures-build.md` (touchpad gestures, scripts), `golang-build.md` (the Go toolchain, from Debian's source), `ninja-build.md` (ninja, with `+` in the version), `rbw-build.md` (the Bitwarden client, kept at the latest), `sgl-compat-names.md` (the names `bat` and `fd`), `git-build.md`, `mainline-build.md`, `ffmpeg-build.md`, `obs-studio-build.md`, `sgl-workstation.md` (the metapackage of what the machine needs), `vendor-debs.md` (discord and obsidian, the vendors' files as they are), `fcitx5-build.md` (the fcitx5 packages on Debian's packaging, without GTK2 and KDE), `v4l2loopback-build.md` (DKMS source of the virtual camera module, with its two config files), `aria2-build.md` (aria2 with
 SOCKS5; its version uses `+smallgearlab<N>`, not `~`).
 
 ## Desktop entries (kitty)

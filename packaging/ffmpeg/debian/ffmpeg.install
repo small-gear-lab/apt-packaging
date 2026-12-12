@@ -1,0 +1,18 @@
+tools/qt-faststart	usr/bin
+usr/bin/ff*
+usr/share/ffmpeg
+usr/share/man/man1/ffmpeg.1
+usr/share/man/man1/ffmpeg-all.1
+usr/share/man/man1/ffmpeg-bitstream-filters.1
+usr/share/man/man1/ffmpeg-codecs.1
+usr/share/man/man1/ffmpeg-devices.1
+usr/share/man/man1/ffmpeg-filters.1
+usr/share/man/man1/ffmpeg-formats.1
+usr/share/man/man1/ffmpeg-protocols.1
+usr/share/man/man1/ffmpeg-resampler.1
+usr/share/man/man1/ffmpeg-scaler.1
+usr/share/man/man1/ffmpeg-utils.1
+usr/share/man/man1/ffplay.1
+usr/share/man/man1/ffplay-all.1
+usr/share/man/man1/ffprobe.1
+usr/share/man/man1/ffprobe-all.1

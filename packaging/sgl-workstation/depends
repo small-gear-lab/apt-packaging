@@ -9,6 +9,9 @@ rbw
 ninja-build
 git
 mainline
+ffmpeg
+obs-studio
+obs-backgroundremoval
 sgl-compat-names
 libinput-gestures
 gemini-api-cli

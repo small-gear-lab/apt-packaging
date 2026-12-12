@@ -1,0 +1,13 @@
+libklvanc (1.6.0-1~smallgearlab26.04.1) resolute; urgency=medium
+
+  * Rebuilt for Ubuntu 26.04 from the archive of the upstream release (https://github.com/stoth68000/libklvanc/archive/refs/tags/vid.obe.1.6.0.tar.gz) with the debian/ of the
+    ubuntuhandbook1 PPA's libklvanc 1.6.0-0build1~resolute (the packaging only, unchanged), so that the package does not depend on a PPA, which a release
+    upgrade disables. The packages of that PPA are the ones that this one replaces.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 11:30:00 +0900
+
+libklvanc (1.6.0-0build1~resolute) resolute; urgency=medium
+
+  * Initial release.
+
+ -- pandajim (key for lives deb) <ubuntuhandbook1@gmail.com>  Sat, 02 Dec 2023 16:18:13 +0100

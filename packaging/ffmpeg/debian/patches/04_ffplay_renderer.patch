@@ -1,0 +1,12 @@
+Index: ffmpeg-8.1/fftools/ffplay_renderer.c
+===================================================================
+--- ffmpeg-8.1.orig/fftools/ffplay_renderer.c
++++ ffmpeg-8.1/fftools/ffplay_renderer.c
+@@ -44,6 +44,7 @@
+ #include "libavutil/bprint.h"
+ #include "libavutil/mem.h"
+ #include "libavutil/internal.h"
++#include "libavutil/hwcontext_vulkan.h"
+ 
+ #endif
+ 

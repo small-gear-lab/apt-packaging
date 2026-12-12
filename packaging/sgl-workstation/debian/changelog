@@ -1,3 +1,10 @@
+sgl-workstation (1.7~smallgearlab26.04.1) resolute; urgency=medium
+
+  * ffmpeg (9.1, with libfdk-aac, libvvenc, libvmaf, libklvanc), obs-studio (33.0.2, with the browser source and AJA) and obs-backgroundremoval
+    join Depends from our own repository: they were packages of the ubuntuhandbook1 ffmpeg PPAs and of the OBS project's PPA.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 13:30:00 +0900
+
 sgl-workstation (1.6~smallgearlab26.04.1) resolute; urgency=medium
 
   * git (2.56.1) and mainline (1.4.15) join Depends from our own repository: they were packages of the git-core and cappelikan PPAs.

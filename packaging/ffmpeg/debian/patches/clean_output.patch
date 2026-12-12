@@ -1,0 +1,13 @@
+Index: ffmpeg-9.1/fftools/opt_common.c
+===================================================================
+--- ffmpeg-9.1.orig/fftools/opt_common.c
++++ ffmpeg-9.1/fftools/opt_common.c
+@@ -154,7 +154,7 @@ static int warned_cfg = 0;
+ 
+ #define INDENT        1
+ #define SHOW_VERSION  2
+-#define SHOW_CONFIG   4
++#define SHOW_CONFIG   0
+ #define SHOW_COPYRIGHT 8
+ 
+ #define PRINT_LIB_INFO(libname, LIBNAME, flags, level)                  \

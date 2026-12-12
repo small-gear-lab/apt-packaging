@@ -1,0 +1,5 @@
+version=4
+
+opts=pgpsigurlmangle=s/$/.asc/,\
+uversionmangle=s/-rc1|-rc2|snapshot-git|snapshot//g \
+https://ffmpeg.org/releases/ffmpeg-(.*)@ARCHIVE_EXT@

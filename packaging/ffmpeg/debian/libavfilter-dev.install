@@ -1,0 +1,4 @@
+usr/include/${DEB_HOST_MULTIARCH}/libavfilter
+usr/lib/${DEB_HOST_MULTIARCH}/libavfilter.a
+usr/lib/${DEB_HOST_MULTIARCH}/libavfilter.so
+usr/lib/${DEB_HOST_MULTIARCH}/pkgconfig/libavfilter.pc

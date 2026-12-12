@@ -1,0 +1,20 @@
+--- a/sureal.egg-info/SOURCES.txt
++++ b/sureal.egg-info/SOURCES.txt
+@@ -1,6 +1,7 @@
+ LICENSE
+ NOTICE.md
+ README.rst
++setup.cfg
+ setup.py
+ sureal/__init__.py
+ sureal/__main__.py
+--- a/sureal.egg-info/requires.txt
++++ b/sureal.egg-info/requires.txt
+@@ -1,5 +1,5 @@
+-numpy>=1.12.0
+-scipy>=0.17.1
+ matplotlib>=2.0.0
++numpy>=1.12.0
+ pandas>=0.19.2
++scipy>=0.17.1
+ setupmeta

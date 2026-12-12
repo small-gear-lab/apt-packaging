@@ -1,0 +1,42 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: vmaf
+Source: https://github.com/Netflix/vmaf/releases
+Files-Excluded:
+ .git*
+ .travis.yml
+ .dockerignore
+ matlab/STMAD_2011_MatlabCode/ical_stat.mexw64]
+ matlab/STMAD_2011_MatlabCode/ical_std.mexw64]
+ matlab/strred/matlabPyrTools/MEX/corrDn.dll]
+ matlab/strred/matlabPyrTools/MEX/corrDn.mexw32]
+ matlab/strred/matlabPyrTools/MEX/histo.dll]
+ matlab/strred/matlabPyrTools/MEX/innerProd.dll]
+ matlab/strred/matlabPyrTools/MEX/pointOp.dll]
+ matlab/strred/matlabPyrTools/MEX/range2.dll]
+ matlab/strred/matlabPyrTools/MEX/upConv.dll]
+
+
+Files: *
+Copyright: 2016-2025, Netflix, Inc
+License: Apache-2
+ All code here, except where otherwise indicated is licensed under the
+ Apache Licence version 2.0. See /usr/share/common-licenses/Apache-2.0
+
+Files: debian/*
+Copyright: 2018-2025, Christian Marillat <marillat@deb-multimedia.org>
+License: GPL-2+
+ This package is free software; you can redistribute it and/or modify it
+ under the terms of the GNU General Public License as published by the Free
+ Software Foundation; either version 2 of the License, or (at your option)
+ any later version.
+ .
+ This package is distributed in the hope that it will be useful, but WITHOUT
+ ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ more details.
+ .
+ You should have received a copy of the GNU General Public License along
+ with this program. If not, see <https://www.gnu.org/licenses/>
+ .
+ On Debian systems, the complete text of the GNU General Public License
+ version 2 can be found in "/usr/share/common-licenses/GPL-2".

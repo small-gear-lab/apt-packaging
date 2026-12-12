@@ -1,0 +1,2 @@
+usr/lib/${DEB_HOST_MULTIARCH}/libavcodec.so.*
+usr/lib/${DEB_HOST_MULTIARCH}/altivec/libavcodec.so.*

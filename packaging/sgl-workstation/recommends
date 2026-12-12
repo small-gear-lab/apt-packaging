@@ -23,9 +23,6 @@ bazel
 displaylink-driver
 
 # --- PPAs
-ffmpeg
-obs-studio
-obs-backgroundremoval
 aspnetcore-runtime-9.0
 dotnet-sdk-9.0
 

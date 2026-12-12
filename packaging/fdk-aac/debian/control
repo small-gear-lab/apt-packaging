@@ -1,0 +1,39 @@
+Source: fdk-aac
+Section: libs
+Maintainer: Christian Marillat <marillat@deb-multimedia.org>
+Bugs: mailto:marillat@deb-multimedia.org
+Homepage: https://github.com/mstorsjo/fdk-aac
+Standards-Version: 4.7.4
+Build-Depends: debhelper-compat (= 13), cmake, ninja-build,
+
+Package: libfdk-aac2
+Architecture: any
+Multi-Arch: same
+Description: Fraunhofer FDK AAC codec library.
+ Fraunhofer IIS software implementations of the open ISO MPEG audio codecs
+ AAC, HE-AAC, HE-AACv2 and AAC-ELD.
+
+Package: libfdk-aac-dev
+Architecture: any
+Section: libdevel
+Multi-Arch: same
+Depends: libfdk-aac2 (= ${binary:Version}),
+Description: Development files for libfdk-aac2.
+ Fraunhofer IIS software implementations of the open ISO MPEG audio codecs
+ AAC, HE-AAC, HE-AACv2 and AAC-ELD.
+
+Package: libfdk-xhe-aac0
+Architecture: any
+Multi-Arch: same
+Description: Fraunhofer xHE-AAC codec library.
+ Fraunhofer IIS software implementations of the open ISO MPEG audio codecs
+ AAC, HE-AAC, HE-AACv2 and AAC-ELD.
+
+Package: libfdk-xhe-aac-dev
+Architecture: any
+Section: libdevel
+Multi-Arch: same
+Depends: libfdk-xhe-aac0 (= ${binary:Version}),
+Description: Development files for libfdk-xhe-aac0.
+ Fraunhofer IIS software implementations of the open ISO MPEG audio codecs
+ AAC, HE-AAC, HE-AACv2 and AAC-ELD.

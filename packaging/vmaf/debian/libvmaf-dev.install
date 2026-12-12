@@ -1,0 +1,4 @@
+usr/include
+usr/lib/${DEB_HOST_MULTIARCH}/libvmaf.a
+usr/lib/${DEB_HOST_MULTIARCH}/libvmaf.so
+usr/lib/${DEB_HOST_MULTIARCH}/pkgconfig

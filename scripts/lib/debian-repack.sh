@@ -4,9 +4,12 @@
 #
 #   debrepack <source> <upstream version> <sha256 of the orig tarball> [--no-clean]
 #
-# The version in debian/changelog must start with <source> (<upstream version>-. The work tree is
+# The version in debian/changelog must start with <source> ([<epoch>:]<upstream version>-. The work tree is
 # ~/.cache/<source>-dl/build/<source>-<upstream>/ and the debs land in ~/.cache/<source>-dl/build/. Build dependencies
 # are not installed here (sudo apt-get build-dep ./ on the packaging directory, or scripts/build-in-release.sh).
+# The orig tarball comes from the pool of Debian by default (<source>_<version>.orig.tar.xz); another place (the archive of a tag of
+# the upstream) is given with DEBREPACK_ORIG_URL and DEBREPACK_ORIG_EXT (xz, gz, bz2: the name it is saved as). The sha256 is the pin
+# in both cases.
 # The patches of debian/patches are applied with quilt here, and the build stops at the first one that does not apply
 # (dpkg-source would skip all of them without a word, see docs/onedrive-build.md).
 debrepack() {
@@ -16,17 +19,18 @@ debrepack() {
     local here; here=$(cd "$(dirname "${BASH_SOURCE[1]}")" && pwd)
     local root=$HOME/.cache/$src-dl dl work
     dl=$root/dl; work=$root/build/$src-$up
-    if [ "$(sed -n "1s/^$src (\([^ -]*\)-.*/\1/p" "$here/debian/changelog")" != "$up" ]; then
+    if [ "$(sed -n "1s/^$src (\([0-9]\+:\)\{0,1\}\([^ -]*\)-.*/\2/p" "$here/debian/changelog")" != "$up" ]; then
         echo "debian/changelog does not start with $src ($up-...)" >&2; return 1
     fi
     mkdir -p "$dl" "$root/build"
-    local tarball=$dl/${src}_$up.orig.tar.xz
-    [ -f "$tarball" ] || env -u LD_LIBRARY_PATH /usr/bin/curl -fsSL -o "$tarball" \
-        "https://deb.debian.org/debian/pool/main/${src:0:1}/$src/${src}_$up.orig.tar.xz"
+    local ext=${DEBREPACK_ORIG_EXT:-xz}
+    local url=${DEBREPACK_ORIG_URL:-https://deb.debian.org/debian/pool/main/${src:0:1}/$src/${src}_$up.orig.tar.xz}
+    local tarball=$dl/${src}_$up.orig.tar.$ext
+    [ -f "$tarball" ] || env -u LD_LIBRARY_PATH /usr/bin/curl -fsSL -o "$tarball" "$url"
     echo "$sha  $tarball" | sha256sum -c - || return 1
     if [ "$noclean" = 0 ]; then rm -rf "$work"; fi
-    if [ ! -d "$work" ]; then mkdir -p "$work"; tar -xJf "$tarball" -C "$work" --strip-components=1; fi
-    cp -f "$tarball" "$root/build/${src}_$up.orig.tar.xz"
+    if [ ! -d "$work" ]; then mkdir -p "$work"; tar -xf "$tarball" -C "$work" --strip-components=1; fi
+    cp -f "$tarball" "$root/build/${src}_$up.orig.tar.$ext"
     rm -rf "$work/debian"; cp -a "$here/debian" "$work/debian"
     cd "$work" || return 1
     # a kept work tree (--no-clean) has its patches applied already, and .pc says so: quilt then answers 2 ("nothing to push")

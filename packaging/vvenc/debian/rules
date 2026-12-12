@@ -1,0 +1,32 @@
+#!/usr/bin/make -f
+# Include /usr/share/dpkg/pkg-info.mk to get DEB_{SOURCE,VERSION}
+include /usr/share/dpkg/pkg-info.mk
+
+# Include /usr/share/dpkg/architecture.mk to get DEB_HOST_{MULTI,}ARCH
+include /usr/share/dpkg/architecture.mk
+
+ifeq "$(DEB_BUILD_ARCH)" "armhf"
+	ARCH_SPECIFIC_OPTIONS = -DCMAKE_CXX_FLAGS="-mfpu=neon"
+endif
+
+%:
+	dh $@ -Scmake+ninja --with quilt
+
+override_dh_auto_configure:
+	dh_auto_configure -- \
+	-DBUILD_SHARED_LIBS=ON \
+	-DCMAKE_BUILD_TYPE=RelWithDebInfo \
+	-DCMAKE_SKIP_INSTALL_RPATH=ON \
+	-DVVENC_ENABLE_INSTALL=ON \
+	-DVVENC_ENABLE_LINK_TIME_OPT=OFF \
+	$(ARCH_SPECIFIC_OPTIONS) \
+	$(confflags)
+
+
+override_dh_clean:
+	dh_clean 
+
+	rm -rf bin
+	rm -rf lib
+
+override_dh_auto_test:

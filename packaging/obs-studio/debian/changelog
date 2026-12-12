@@ -1,0 +1,16 @@
+obs-studio (33.0.2-1~smallgearlab26.04.1) resolute; urgency=medium
+
+  * Rebuilt for Ubuntu 26.04 from the source package of the OBS project's PPA (33.0.2-0obsproject1~resolute: its orig tarball, which is the
+    upstream tag 33.0.2 with its submodules plus build_dependencies/ with the CEF 7871 binary distribution of OBS and the AJA SDK;
+    checked on 2026-12-13, see docs/obs-studio-build.md), against our ffmpeg 9.1, so that obs-studio does not depend on a PPA.
+  * debian/rules: the OAuth client ids and secrets of the OBS project (Twitch, Restream, YouTube) are not passed: they belong to the
+    official builds. The "connect account" logins of these three services are off; stream keys, the browser source, AJA and the rest stay.
+  * debian/control: Maintainer is ours; linux-generic and v4l2loopback-dkms are not build dependencies (a kernel is not needed to build).
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 12:30:00 +0900
+
+obs-studio (33.0.2-0obsproject1~resolute) resolute; urgency=low
+
+  OBS Studio 33.0.2
+
+ -- Kevin Henkel <obs.goldace@gmail.com>  Sun, 22 Nov 2026 03:16:17 +0100

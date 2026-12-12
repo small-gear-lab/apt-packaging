@@ -1,0 +1,4 @@
+usr/include/${DEB_HOST_MULTIARCH}/libswscale
+usr/lib/${DEB_HOST_MULTIARCH}/libswscale.a
+usr/lib/${DEB_HOST_MULTIARCH}/libswscale.so
+usr/lib/${DEB_HOST_MULTIARCH}/pkgconfig/libswscale.pc

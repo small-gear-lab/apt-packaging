@@ -1,0 +1,3 @@
+version=4
+
+https://pypi.debian.net/sureal/sureal-(.*)@ARCHIVE_EXT@
