@@ -63,8 +63,8 @@ COSMIC packages. This is written down, not remembered: `packaging/<dir>/own-buil
   source must be declared once, every needed name must be a source of ours) and with the Build-Depends of every
   `debian/control` (virtual names such as `libcurl-dev` followed through `Provides`): a Build-Depends on a package of ours
   that is not declared fails, and so does a declared one that no Build-Depends asks for. It also looks for a cycle. 47 of
-  the 64 sources have a `debian/control` to compare with; for the other 17 (repacks and the like, built by `build.sh` with
-  `dpkg-deb`, and mutter, whose build dependencies are those of Ubuntu's source package) the declaration stands alone.
+  the 63 sources have a `debian/control` to compare with; for the other 16 (repacks and the like, built by `build.sh` with
+  `dpkg-deb`) the declaration stands alone.
   Run it after changing a `debian/control` or adding a package; it exits 1 on any difference.
 - `scripts/own-deps.py --order` prints the build order (levels: what is in a level can be built in any order, once the
   levels above it are registered and installed); `--dot` the graph; without arguments, every edge, also the run-time ones
@@ -194,8 +194,7 @@ packages only; `Package: *` is deliberately not used.
 
 See also, one build note per package family: `kitty-build.md`, `curl-build.md`, `rustls-build.md`,
 `openssl4-build.md`, `mozc-build.md`, `neovim-build.md`, `neovide-patched.md`, `photocraft-build.md`, `onedrive-build.md` (the OneDrive client on Ubuntu's packaging), `v4l2loopback-build.md` (DKMS source of the virtual camera module, with its two config files), `aria2-build.md` (aria2 with
-SOCKS5; its version uses `+smallgearlab<N>`, not `~`), and `mutter-input-method.md` (mutter with input-method-v2 for fcitx5;
-`+smallgearlab<N>` too, and a patch rather than a repack).
+SOCKS5; its version uses `+smallgearlab<N>`, not `~`).
 
 ## Desktop entries (kitty)
 

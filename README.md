@@ -6,7 +6,7 @@ not a general-purpose tool.
 
 | Where | What |
 |---|---|
-| `docs/` | how the repository works, and one build note per package family (`kitty-build.md`, `curl-build.md`, `rustls-build.md`, `openssl4-build.md`, `mozc-build.md`, `neovim-build.md`, `neovide-patched.md`, `aria2-build.md`, `photocraft-build.md`, `v4l2loopback-build.md`, `onedrive-build.md`, `mutter-input-method.md`) |
+| `docs/` | how the repository works, and one build note per package family (`kitty-build.md`, `curl-build.md`, `rustls-build.md`, `openssl4-build.md`, `mozc-build.md`, `neovim-build.md`, `neovide-patched.md`, `aria2-build.md`, `photocraft-build.md`, `v4l2loopback-build.md`, `onedrive-build.md`) |
 | `packaging/` | one directory per package: `build.sh` and the `debian/` tree it builds from |
 | `pubkeys/` | the public key that signs the repository |
 | `repos/small-gear-lab/<codename>/conf/` | reprepro's configuration of one Ubuntu release, `resolute` today (the generated `db/`, `dists/` and `pool/` are not kept) |
@@ -38,9 +38,6 @@ Packages built here:
 - `software-properties-common` and `python3-software-properties` 0.120.2 (Ubuntu's packaging, with the packagekit
   dependencies of `software-properties-common` removed: it does not use PackageKit; `add-apt-repository` works without it).
   `packagekit` and `gir1.2-packagekitglib-1.0` are pinned to -1 in `system/apt/preferences.d/small-gear-lab`
-- `mutter` 50.1 (Ubuntu's packaging plus one patch): input-method-v2 and virtual-keyboard-v1 for fcitx5's Wayland
-  frontend in GNOME Shell, off until an experimental feature is turned on (`docs/mutter-input-method.md`). In
-  `resolute-testing`
 - `evdi` 1.15.1-197 (Synaptics' DisplayLink package, repacked with one patch to the DKMS source): the cursor plane of a
   DisplayLink output is sent as rectangles to cosmic-comp too, and the place of a cursor that goes away is sent
   (`docs/evdi-cursor.md`).
