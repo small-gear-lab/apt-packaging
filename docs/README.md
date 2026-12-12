@@ -29,7 +29,8 @@ and `pool/`. The signing key and `pubkeys/small-gear-lab.asc` are shared. This i
 
 - **The pool is not shared.** reprepro keeps one `pool/` per base dir, so a `foo_1.0-1~smallgearlab1_amd64.deb` built on
   26.04 and another one built on 28.04 would collide in a common pool (same file name, different checksum). Separate
-  base dirs make that impossible, and the version suffix stays `~smallgearlab<N>` for every release.
+  base dirs make that impossible. (They do not make versions comparable across releases: that is what the release in the
+  version suffix is for, see "Version rules".)
 - **A machine reads one repository.** `/etc/apt/sources.list.d/small-gear-lab.sources` names the base dir and the two
   suites of its own release (`Suites: resolute resolute-testing`). Packages built for another release are never
   candidates there. On a release upgrade the upgrader switches the source off; switch it to the new release
@@ -139,12 +140,28 @@ the login is stale: `rbw purge`, then `rbw login`.
 
 ## Version rules
 
-- Our rebuilds carry the suffix `~smallgearlab<N>`, e.g. `0.51.0-1~smallgearlab2`.
-- `~` sorts below nothing, so `0.51.0-1~smallgearlab2` is older than a future official
-  `0.51.0-1`; the official package takes over by itself.
+- Our rebuilds carry the suffix `~smallgearlab<release>.<N>`: `<release>` is the Ubuntu release the deb is built for, written
+  as Ubuntu writes it (`26.04`, `26.10`, `28.04`), and `<N>` counts the builds for that release, from 1. For example
+  `0.51.1-1~smallgearlab26.04.1`. Where the packaging already used `+` (it has to sort above Ubuntu's `-4`, see
+  `aria2-build.md`), the same with `+`: `1.37.0+debian-4+smallgearlab26.04.1`.
+- **Why the release is in it.** A release upgrade keeps what is installed. If the build for 26.10 had the same version as
+  the one built for 26.04, apt would see nothing to upgrade and leave the old binaries, linked against the old
+  libraries, in place. With the release in the version, the build for the newer release always sorts higher
+  (`26.10.1` > `26.04.9`: the numbers are compared, `10` > `04`), so `apt full-upgrade` after the switch of the source
+  replaces every package that was built again. The same holds across years (`28.04.1` > `26.10.1`).
+- Bump `<N>` whenever the content changes within a release. Re-including the same version with different content will
+  not upgrade anything that is already installed.
+- `~` sorts below nothing, so `0.51.1-1~smallgearlab26.04.1` is older than a future official `0.51.1-1`; the official
+  package takes over by itself.
 - Do not put a hyphen in the suffix. The Debian revision is whatever follows the last hyphen.
-- Bump `<N>` whenever the content changes. Re-including the same version with different
-  content will not upgrade anything that is already installed.
+- An `Architecture: all` deb whose dependencies do not change between releases (`v4l2loopback-dkms`, the fonts) can go
+  into the next release's repository as it is, with its version unchanged. Build it again, with the new release in the
+  version, only when its `Depends` has to change.
+- **The packages registered before this rule** keep `~smallgearlab<N>` (`~smallgearlab2`, ...) until they are built
+  again; the first build with the new rule sorts above them (`26` > `2`). Nothing is renamed ahead of time.
+- Written down as `debian/changelog` entries and `build.sh` arguments: the `~smallgearlab<N>` there becomes
+  `~smallgearlab<release>.<N>`. Builds in a container get the release from the image (`$VERSION_ID` of
+  `/etc/os-release`).
 
 ## apt priorities (why the pin file exists)
 

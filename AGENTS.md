@@ -40,7 +40,8 @@ package family. This file is only the working rules.
 
 ## Releasing a package
 
-1. Bump the revision in `debian/changelog` (`<upstream>-1~smallgearlab<N>`, suite `resolute`) and say what changed.
+1. Bump the revision in `debian/changelog` (`<upstream>-1~smallgearlab<release>.<N>`, e.g. `-1~smallgearlab26.04.2`, suite
+   `resolute`; `docs/README.md`, "Version rules") and say what changed.
 2. Build, then look at the result with `dpkg-deb -f <deb> Version Depends ...`.
 3. Add the debs with `sgl-reprepro includedeb <suite> <debs>`. The suite (`resolute-testing` or `resolute`) is
    named in the header of the package's `build.sh`.
