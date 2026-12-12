@@ -14,7 +14,7 @@ ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
         build-essential devscripts debhelper dpkg-dev fakeroot quilt lintian \
-        ca-certificates curl git gnupg jq rsync sudo xz-utils zstd patch \
+        ca-certificates curl git gnupg jq ripgrep rsync sudo xz-utils zstd patch \
  && rm -rf /var/lib/apt/lists/*
 # ubuntu images have a user "ubuntu" with uid 1000: replace it by the host's
 RUN (userdel -r ubuntu 2>/dev/null || true) \
