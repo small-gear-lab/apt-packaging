@@ -159,9 +159,8 @@ the login is stale: `rbw purge`, then `rbw login`.
   version, only when its `Depends` has to change.
 - **The packages registered before this rule** keep `~smallgearlab<N>` (`~smallgearlab2`, ...) until they are built
   again; the first build with the new rule sorts above them (`26` > `2`). Nothing is renamed ahead of time.
-- Written down as `debian/changelog` entries and `build.sh` arguments: the `~smallgearlab<N>` there becomes
-  `~smallgearlab<release>.<N>`. Builds in a container get the release from the image (`$VERSION_ID` of
-  `/etc/os-release`).
+- In `debian/changelog` and in the arguments of the `build.sh` scripts, the `~smallgearlab<N>` becomes
+  `~smallgearlab<release>.<N>`. It is written by hand for now; the scripts do not fill the release in themselves.
 
 ## apt priorities (why the pin file exists)
 
