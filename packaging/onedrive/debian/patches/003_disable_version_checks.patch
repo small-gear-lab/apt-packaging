@@ -8,12 +8,12 @@ Last-Update: 2026-12-12
 
 --- a/src/config.d
 +++ b/src/config.d
-@@ -473,7 +473,7 @@ class ApplicationConfig {
+@@ -532,7 +532,7 @@
  		boolValues["display_manager_integration"] = false;
  		
  		// Disable GitHub Version check
 -		boolValues["disable_version_check"] = false;
 +		boolValues["disable_version_check"] = true;
  
- 		// Mirror the local state online
- 		// Can only be used with --local-first
+ 		// Disable external Microsoft service-time validation. Network connectivity
+ 		// checks remain active; this only bypasses the clock safety subsystem.

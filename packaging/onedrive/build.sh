@@ -8,7 +8,8 @@
 # What it does:
 #   1. downloads the upstream source of v<version> and checks it: the commit id embedded in the GitHub tarball
 #      must equal the commit the tag points to (asked of the GitHub API with gh);
-#   2. builds with dpkg-buildpackage in an empty environment (the login shell exports LD_RUN_PATH & co, which
+#   2. applies the patches of debian/patches with quilt (stops at the first one that does not apply);
+#   3. builds with dpkg-buildpackage in an empty environment (the login shell exports LD_RUN_PATH & co, which
 #      leak a RUNPATH into the binaries). The build needs ldc and the other build dependencies of debian/control:
 #      sudo apt-get build-dep onedrive (or install them by hand).
 #
@@ -68,6 +69,11 @@ cp -f "$tarball" "$root/onedrive_$version.orig.tar.gz"
 rm -rf "$work/debian"
 cp -a "$here/debian" "$work/debian"
 cd "$work"
+# dpkg-source --before-build applies the patches only if the first one applies cleanly: when it does not (upstream
+# edited the lines around it), it takes the patches for applied and skips ALL of them, without a word. So apply them
+# here, and stop at the first one that does not apply.
+rm -rf .pc
+QUILT_PATCHES=debian/patches quilt push -a
 env -i \
     HOME="$HOME" LOGNAME="${LOGNAME:-$USER}" USER="${USER:-$LOGNAME}" LANG=C.UTF-8 TERM="${TERM:-dumb}" \
     PATH=/usr/sbin:/usr/bin:/sbin:/bin \

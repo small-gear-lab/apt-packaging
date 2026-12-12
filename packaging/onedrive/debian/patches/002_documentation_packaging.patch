@@ -7,7 +7,7 @@ Last-Update: 2026-12-12
 
 --- a/Makefile.in
 +++ b/Makefile.in
-@@ -58,7 +58,7 @@ endif
+@@ -61,7 +61,7 @@ 
  system_unit_files = contrib/systemd/onedrive@.service
  user_unit_files = contrib/systemd/onedrive.service
  

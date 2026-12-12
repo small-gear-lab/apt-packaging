@@ -52,7 +52,7 @@ Packages built here:
   (apt.llvm.org's still point at 23). In `resolute-testing`
 - `v4l2loopback-dkms` 0.15.4: the DKMS source of the virtual camera module, from the upstream release (Ubuntu has 0.15.3), with
   the two files that load it at boot as `/dev/video10` ("Virtual Camera"; `docs/v4l2loopback-build.md`)
-- `onedrive` 2.5.11: abraunegg/onedrive on Ubuntu's 2.5.10 packaging (the same three patches, refreshed), so that the client
+- `onedrive` 2.5.12: abraunegg/onedrive on Ubuntu's 2.5.10 packaging (the same three patches, refreshed), so that the client
   is a package with the system's libcurl instead of a copy built by hand (`docs/onedrive-build.md`)
 - `gemini-api-cli` 0.6.0: repack of the official `gemini-api` release binary
 - `pollo-cli` 0.14.0: repack of the official Pollo AI CLI (`pollo`, from the npm package `@pollo-ai/cli-linux-x64`), checked

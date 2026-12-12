@@ -1,19 +1,15 @@
 Description: Create version file using dpkg-parsechangelog
 Author: Norbert Preining
 Forwarded: not-needed
-Last-Update: 2019-12-04
-
----
- Makefile.in |    6 +-----
- 1 file changed, 1 insertion(+), 5 deletions(-)
+Last-Update: 2026-12-12
 
 --- a/Makefile.in
 +++ b/Makefile.in
-@@ -104,11 +104,7 @@ distclean: clean
+@@ -109,11 +109,7 @@
  	rm -f Makefile contrib/pacman/PKGBUILD contrib/spec/onedrive.spec onedrive.1 $(system_unit_files) $(user_unit_files)
  
  onedrive: $(SOURCES)
--	if [ -f .git/HEAD ] ; then \
+-	if [ -d .git ] || [ -f .git ]; then \
 -		git describe --tags > version ; \
 -	else \
 -		echo $(version) > version ; \
