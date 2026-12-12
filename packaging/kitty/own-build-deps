@@ -3,4 +3,5 @@
 # `none` is a statement, not a blank: a package with no line here is a mistake the check (scripts/own-deps.py --check)
 # reports. Where a debian/control exists, the check also compares this with its Build-Depends.
 # The slang shader compiler that kitty's build needs (Ubuntu's is older than the one kitty asks for).
-kitty: kitty-slang-compiler
+# And the Go toolchain (golang-go is ours: golang-defaults, docs/golang-build.md): kitty builds its kitten tool with Go.
+kitty: kitty-slang-compiler golang-defaults

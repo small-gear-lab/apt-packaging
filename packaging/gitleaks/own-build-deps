@@ -2,5 +2,5 @@
 # our own packages). One line per source package:  <source> [<source> ...]: <needed source> [...]   or   <source>: none
 # `none` is a statement, not a blank: a package with no line here is a mistake the check (scripts/own-deps.py --check)
 # reports. Where a debian/control exists, the check also compares this with its Build-Depends.
-# Built with the Go of Ubuntu (golang-go) and the modules of go.sum, fetched from the Go module proxy.
-gitleaks: none
+# Built with golang-go, which is now ours (golang-defaults, pointing at golang-1.27, docs/golang-build.md), and the modules of go.sum, fetched from the Go module proxy.
+gitleaks: golang-defaults
