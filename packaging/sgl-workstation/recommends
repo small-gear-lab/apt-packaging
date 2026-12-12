@@ -31,6 +31,6 @@ mainline
 aspnetcore-runtime-9.0
 dotnet-sdk-9.0
 
-# Installed by hand from .deb files (no repository; cannot be named here): discord, slack-desktop, obsidian, electron39,
-# session-manager-plugin, balena-etcher, libinput-gestures, speedtest, pinta, microsoft-online-apps, fig-headless,
-# openprinting-ppds-postscript-sharp, gitleaks, neofetch.
+# Installed by hand from .deb files (no repository; cannot be named here): electron39, session-manager-plugin, balena-etcher,
+# libinput-gestures, speedtest, pinta, microsoft-online-apps, fig-headless, openprinting-ppds-postscript-sharp, gitleaks, neofetch.
+# (discord and obsidian are in `depends` now; slack-desktop was removed: not used.)

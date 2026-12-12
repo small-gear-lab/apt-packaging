@@ -6,7 +6,7 @@ not a general-purpose tool.
 
 | Where | What |
 |---|---|
-| `docs/` | how the repository works, and one build note per package family (`kitty-build.md`, `curl-build.md`, `rustls-build.md`, `openssl4-build.md`, `mozc-build.md`, `neovim-build.md`, `neovide-patched.md`, `aria2-build.md`, `photocraft-build.md`, `v4l2loopback-build.md`, `onedrive-build.md`, `chatwork-cli-build.md`, `mcp-language-server-build.md`, `sgl-workstation.md`, `fcitx5-build.md`) |
+| `docs/` | how the repository works, and one build note per package family (`kitty-build.md`, `curl-build.md`, `rustls-build.md`, `openssl4-build.md`, `mozc-build.md`, `neovim-build.md`, `neovide-patched.md`, `aria2-build.md`, `photocraft-build.md`, `v4l2loopback-build.md`, `onedrive-build.md`, `chatwork-cli-build.md`, `mcp-language-server-build.md`, `sgl-workstation.md`, `vendor-debs.md`, `fcitx5-build.md`) |
 | `packaging/` | one directory per package: `build.sh` and the `debian/` tree it builds from |
 | `pubkeys/` | the public key that signs the repository |
 | `repos/small-gear-lab/<codename>/conf/` | reprepro's configuration of one Ubuntu release, `resolute` today (the generated `db/`, `dists/` and `pool/` are not kept) |
@@ -60,6 +60,8 @@ Packages built here:
   `docs/mcp-language-server-build.md`)
 - `sgl-workstation`: a metapackage (no files) whose Depends and Recommends are what this machine is set up with, so that the list to
   carry over to a new release is one file (`docs/sgl-workstation.md`)
+- `discord`, `obsidian`: the vendors' `.deb` files, fetched from the vendors by their recipes and registered unchanged (in `stable`,
+  with the vendor's version; `docs/vendor-debs.md`)
 - `gemini-api-cli` 0.6.0: repack of the official `gemini-api` release binary
 - `pollo-cli` 0.14.0: repack of the official Pollo AI CLI (`pollo`, from the npm package `@pollo-ai/cli-linux-x64`), checked
   against the registry's sha512 integrity and its ECDSA signature. Upstream calls it a preview, so it is in `resolute-testing`

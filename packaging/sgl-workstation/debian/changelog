@@ -1,3 +1,10 @@
+sgl-workstation (1.1~smallgearlab26.04.1) resolute; urgency=medium
+
+  * discord and obsidian (the vendors' .deb files, taken as they are: packaging/discord, packaging/obsidian) move from the
+    list of what is installed by hand into Depends. slack-desktop is not used and is dropped.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sat, 12 Dec 2026 21:00:00 +0900
+
 sgl-workstation (1.0~smallgearlab26.04.1) resolute; urgency=medium
 
   * First version: the packages this machine needs, from our own repositories and from Ubuntu (Depends) and from vendors and

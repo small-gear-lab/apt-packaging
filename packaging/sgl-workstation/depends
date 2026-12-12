@@ -33,6 +33,10 @@ fcitx5-frontend-qt6
 fonts-sgl-status-icons
 storytold-craft-fonts
 
+# --- ours: vendors' .deb files taken as they are (packaging/discord, packaging/obsidian; docs/vendor-debs.md)
+discord
+obsidian
+
 # --- ours: kernel module, compilers, curl
 v4l2loopback-dkms
 clang

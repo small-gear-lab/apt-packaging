@@ -189,6 +189,8 @@ the login is stale: `rbw purge`, then `rbw login`.
   not upgrade anything that is already installed.
 - `~` sorts below nothing, so `0.51.1-1~smallgearlab26.04.1` is older than a future official `0.51.1-1`; the official
   package takes over by itself.
+- **Exception: a vendor's `.deb` taken as it is** (`discord`, `obsidian`, `docs/vendor-debs.md`) keeps the vendor's version, with no
+  suffix, because the file is not changed.
 - Do not put a hyphen in the suffix. The Debian revision is whatever follows the last hyphen.
 - An `Architecture: all` deb whose dependencies do not change between releases (`v4l2loopback-dkms`, the fonts) can go
   into the next release's repository as it is, with its version unchanged. Build it again, with the new release in the
@@ -206,7 +208,7 @@ the older ESM kitty won over our newer one. The pin file lowers ESM to 500 for t
 packages only; `Package: *` is deliberately not used.
 
 See also, one build note per package family: `kitty-build.md`, `curl-build.md`, `rustls-build.md`,
-`openssl4-build.md`, `mozc-build.md`, `neovim-build.md`, `neovide-patched.md`, `photocraft-build.md`, `onedrive-build.md` (the OneDrive client on Ubuntu's packaging), `chatwork-cli-build.md` (Chatwork CLI, a Rust build), `mcp-language-server-build.md` (a Go build), `sgl-workstation.md` (the metapackage of what the machine needs), `fcitx5-build.md` (the fcitx5 packages on Debian's packaging, without GTK2 and KDE), `v4l2loopback-build.md` (DKMS source of the virtual camera module, with its two config files), `aria2-build.md` (aria2 with
+`openssl4-build.md`, `mozc-build.md`, `neovim-build.md`, `neovide-patched.md`, `photocraft-build.md`, `onedrive-build.md` (the OneDrive client on Ubuntu's packaging), `chatwork-cli-build.md` (Chatwork CLI, a Rust build), `mcp-language-server-build.md` (a Go build), `sgl-workstation.md` (the metapackage of what the machine needs), `vendor-debs.md` (discord and obsidian, the vendors' files as they are), `fcitx5-build.md` (the fcitx5 packages on Debian's packaging, without GTK2 and KDE), `v4l2loopback-build.md` (DKMS source of the virtual camera module, with its two config files), `aria2-build.md` (aria2 with
 SOCKS5; its version uses `+smallgearlab<N>`, not `~`).
 
 ## Desktop entries (kitty)
