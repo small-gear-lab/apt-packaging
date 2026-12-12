@@ -1,14 +1,14 @@
 #!/bin/bash
-# Make the repository of another Ubuntu release next to the existing ones: repos/<codename>/conf/distributions, made from
+# Make the repository of another Ubuntu release next to the existing ones: repos/small-gear-lab/<codename>/conf/distributions, made from
 # the one of an existing release (same key, same layout), with its own db/, dists/ and pool/ when the first deb is
 # included. Nothing is signed or exported here.
 #
 #   scripts/new-release.sh <codename> <ubuntu-version> [<from-codename>]
-#   scripts/new-release.sh <codename> 28.04             # copies repos/resolute (the default for <from-codename>)
+#   scripts/new-release.sh <codename> 28.04             # copies repos/small-gear-lab/resolute (the default for <from-codename>)
 #
 # Then:
 #   SGL_REPREPRO_RELEASE=<codename> sgl-reprepro includedeb <codename> <debs>     (or run it on that release)
-#   system/apt/small-gear-lab.sources.in with repos/resolute -> repos/<codename> and Suites: <codename> <codename>-testing
+#   system/apt/small-gear-lab.sources.in with repos/small-gear-lab/resolute -> repos/small-gear-lab/<codename> and Suites: <codename> <codename>-testing
 # See docs/README.md, "Several Ubuntu releases".
 set -euo pipefail
 for a in "$@"; do
@@ -19,8 +19,9 @@ codename=$1
 version=$2
 from=${3:-resolute}
 here=$(cd "$(dirname "$0")/.." && pwd)
-src=$here/repos/$from/conf/distributions
-dst=$here/repos/$codename
+name=${REPONAME:-small-gear-lab}
+src=$here/repos/$name/$from/conf/distributions
+dst=$here/repos/$name/$codename
 case "$codename" in *[!a-z0-9-]*|'') echo "bad codename: $codename" >&2; exit 2 ;; esac
 case "$version" in [0-9][0-9].[0-9][0-9]) ;; *) echo "version must look like 26.04: $version" >&2; exit 2 ;; esac
 [ -f "$src" ] || { echo "no $src" >&2; exit 1; }

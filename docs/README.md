@@ -10,12 +10,12 @@ To reproduce the setup elsewhere, see `../system/README.md` (the files that live
 ~/.local/share/apt/
 ├── docs/                      this directory
 ├── pubkeys/small-gear-lab.asc public key (644, readable by _apt)
-└── repos/resolute/            reprepro base dir of Ubuntu 26.04 (conf/ db/ dists/ pool/); one per release
+└── repos/small-gear-lab/resolute/   reprepro base dir of Ubuntu 26.04 (conf/ db/ dists/ pool/); one per release
 ```
 
 | Where | What |
 |---|---|
-| `/etc/apt/sources.list.d/small-gear-lab.sources` | `file:` URI of `repos/resolute`, `Suites: resolute resolute-testing`, `Signed-By` = the public key above |
+| `/etc/apt/sources.list.d/small-gear-lab.sources` | `file:` URI of `repos/small-gear-lab/resolute`, `Suites: resolute resolute-testing`, `Signed-By` = the public key above |
 | `/etc/apt/preferences.d/small-gear-lab` | lowers the ESM pin (510 -> 500) for the kitty packages only, so that they compete on version; sets 700 (= apt.llvm.org) for the LLVM meta packages |
 | `~/.local/bin/sgl-reprepro` | runs reprepro with the signing passphrase supplied from a password manager |
 | `~/.local/bin/pinentry-secret-tool` | pinentry for rbw: answers the master password from the desktop keyring |
@@ -24,7 +24,7 @@ To reproduce the setup elsewhere, see `../system/README.md` (the files that live
 
 ## Several Ubuntu releases
 
-One repository per Ubuntu release: `repos/<codename>/`, each a reprepro base dir with its own `conf/`, `db/`, `dists/`
+One repository per Ubuntu release: `repos/small-gear-lab/<codename>/`, each a reprepro base dir with its own `conf/`, `db/`, `dists/`
 and `pool/`. The signing key and `pubkeys/small-gear-lab.asc` are shared. This is how releases live side by side:
 
 - **The pool is not shared.** reprepro keeps one `pool/` per base dir, so a `foo_1.0-1~smallgearlab1_amd64.deb` built on
@@ -33,11 +33,12 @@ and `pool/`. The signing key and `pubkeys/small-gear-lab.asc` are shared. This i
 - **A machine reads one repository.** `/etc/apt/sources.list.d/small-gear-lab.sources` names the base dir and the two
   suites of its own release (`Suites: resolute resolute-testing`). Packages built for another release are never
   candidates there. On a release upgrade the upgrader switches the source off; switch it to the new release
-  (`URIs: .../repos/<codename>`, `Suites: <codename> <codename>-testing`) when the repository of that release exists.
+  (`URIs: .../repos/small-gear-lab/<codename>`, `Suites: <codename> <codename>-testing`) when the repository of that release exists.
 - **`sgl-reprepro` picks the repository** of `$SGL_REPREPRO_RELEASE`, else of the codename of the machine it runs on
   (`VERSION_CODENAME` in `/etc/os-release`); `repo=` in `~/.config/sgl-reprepro.conf` overrides both with a path.
-  It refuses to run when `repos/<codename>/conf` does not exist.
-- **Adding a release:** `scripts/new-release.sh <codename> <ubuntu-version>` makes `repos/<codename>/conf/distributions`
+  The directory above the release is the name of the repository (`small-gear-lab`; `reponame=` in the config file
+  changes it). It refuses to run when `<base>/conf` does not exist.
+- **Adding a release:** `scripts/new-release.sh <codename> <ubuntu-version>` makes `repos/small-gear-lab/<codename>/conf/distributions`
   from the one of `resolute` (same key; the codenames and the "Ubuntu 26.04" of the descriptions change). Then build
   on that release and include the debs; the first `includedeb` creates `db/`, `dists/` and `pool/`.
 - **What carries over:** `Architecture: all` debs (`v4l2loopback-dkms`, the fonts) are the same
@@ -46,7 +47,7 @@ and `pool/`. The signing key and `pubkeys/small-gear-lab.asc` are shared. This i
   headers say `resolute` for the suite and `debian/changelog` has `resolute` as its distribution: change them (or the
   environment of the script, where it has one) when a package is built for another release.
 - **The old release** keeps working as long as its directory stays: nothing in the new release's repository
-  touches it. Remove `repos/<old>` when no machine runs that release any more.
+  touches it. Remove `repos/small-gear-lab/<old>` when no machine runs that release any more.
 - `/etc/apt/preferences.d/small-gear-lab` is per machine and does not name the release; check its package names
   against the new release's archive when you install it there.
 
@@ -91,7 +92,7 @@ drops the older one from the repo.
   Which entry to read is set in `~/.config/sgl-reprepro.conf`. The certificate is an attachment of the
   entry (`rbw` cannot read attachments; download it from the web vault).
 - If the key is lost: make a new one, re-export `pubkeys/small-gear-lab.asc`, set `SignWith` in
-  `repos/resolute/conf/distributions` (of every release) and the keygrip in `~/.config/sgl-reprepro.conf`, run
+  `repos/small-gear-lab/resolute/conf/distributions` (of every release) and the keygrip in `~/.config/sgl-reprepro.conf`, run
   `sgl-reprepro export`, and revoke the old key with its certificate. The passphrase can stay the same.
   Keep a backup of the secret key itself (`gpg --export-secret-keys`), not only of the passphrase.
 - History: the key `35CC 622C …1E1D` was lost with the GnuPG home directory and replaced on 2026-11-18.

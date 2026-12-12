@@ -9,6 +9,7 @@ item='Name of your rbw entry'
 field=Passphrase
 
 # Optional overrides
-# (default: repos/$SGL_REPREPRO_RELEASE, else repos/<the codename of this machine>)
-#repo=$HOME/.local/share/apt/repos/resolute
+# (default: repos/$reponame/$SGL_REPREPRO_RELEASE, else repos/$reponame/<the codename of this machine>)
+#reponame=small-gear-lab
+#repo=$HOME/.local/share/apt/repos/small-gear-lab/resolute
 #preset=/usr/lib/gnupg/gpg-preset-passphrase

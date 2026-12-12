@@ -5,7 +5,7 @@
 # handed to gpg-agent just for this run, and forgotten again on exit. rbw can unlock itself through
 # pinentry-secret-tool (see system/README.md).
 #
-# One repository per Ubuntu release: repos/<codename>/ (the pool is not shared between releases, so that
+# One repository per Ubuntu release: repos/<reponame>/<codename>/ (the pool is not shared between releases, so that
 # two builds of the same name and version for two releases cannot collide). Which one is used:
 #   $SGL_REPREPRO_RELEASE (e.g. resolute), else the VERSION_CODENAME of /etc/os-release of this machine;
 #   `repo=` in the config file below overrides both with a full path.
@@ -27,7 +27,7 @@ conf=${SGL_REPREPRO_CONF:-${XDG_CONFIG_HOME:-$HOME/.config}/sgl-reprepro.conf}
 field=${field:-Passphrase}
 if [ -z "${repo:-}" ]; then
     release=${SGL_REPREPRO_RELEASE:-$(. /etc/os-release && echo "$VERSION_CODENAME")}
-    repo=$HOME/.local/share/apt/repos/$release
+    repo=$HOME/.local/share/apt/repos/${reponame:-small-gear-lab}/$release
 fi
 [ -d "$repo/conf" ] || { echo "sgl-reprepro: no repository at $repo (see docs/README.md, \"Several Ubuntu releases\")" >&2; exit 1; }
 preset=${preset:-/usr/lib/gnupg/gpg-preset-passphrase}
