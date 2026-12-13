@@ -215,10 +215,22 @@ build)
                 || { echo "could not drop $spec: dropping all of $cache" >&2; rm -rf "$cache"; mkdir -p "$cache"; }
         done
     fi
+    # One profile for the components that take their crates from packages: the same lto, opt-level and panic make the same compiled crates, which are
+    # shared (cargo gives a crate another hash for each of them). thin, opt-level 3 and unwind, because the components are modules of one desktop: a panic
+    # ends the thread or the module and not the whole process. Not for what upstream makes fat (cosmic-comp, cosmic-screenshot, pop-launcher) and not
+    # for cosmic-randr, whose dependencies are made small on purpose (a per-package setting that no variable of the environment changes).
+    profile=()
+    if [ "$use_crates" = 1 ]; then
+        case "$comp" in
+        cosmic-comp|cosmic-screenshot|pop-launcher|cosmic-randr) ;;
+        *) profile=(CARGO_PROFILE_RELEASE_LTO=thin CARGO_PROFILE_RELEASE_OPT_LEVEL=3 CARGO_PROFILE_RELEASE_PANIC=unwind) ;;
+        esac
+    fi
     # -d: Build-Depends cannot see the toolchain of sgl-rust (not named in Build-Depends), so dpkg's dependency check is skipped.
     # -nc: no `clean` first (dh_clean deletes *.orig, which vendored crates list in their checksum files).
     build_env \
         CARGO_HOME="$work/debian/cargo-home" CARGO_NET_OFFLINE=true \
+        ${profile[@]+"${profile[@]}"} \
         DEB_BUILD_OPTIONS="nocheck parallel=$(nproc)" \
         dpkg-buildpackage -us -uc -b -d -nc 2>&1 | tee "$dl/log-$comp-$full.txt"
     # only the debs of this version: the directory still has those of the versions built before
