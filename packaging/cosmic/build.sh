@@ -15,6 +15,12 @@
 #                                tree of the last build instead (its debian/ is still copied in again): use it only when
 #                                nothing but debian/ metadata changed. A change of the source or of a patch is not that:
 #                                the tree would still have the old source and the old patch applied.
+#   build.sh crates <component>  (on the host: it needs sgl-cargo and sgl-reprepro) make a package of every crate of that tarball (sgl-cargo), register them in
+#                                the suite <codename>-crates of the repository of the release, and keep the list of them (build-depends.txt) and the cargo
+#                                config that goes with them in $XDG_DATA_HOME/sgl-packaging/<codename>/cosmic/crates/<component>/. Then `build` in the container of
+#                                that release installs those crates (apt) and builds with no vendor/, and a target directory that all the components share:
+#                                a crate that another component compiled is not compiled again (docs/sgl-cargo.md). cosmic-comp stays with its vendor/ (the
+#                                variant of cosmic-protocols that it patches comes in a later step).
 #   build.sh diff <component>    what debian/<component>/ here changes in the debian/ that upstream ships in the
 #                                same tarball (needs only the tarball that `fetch` downloaded: works offline)
 #
@@ -49,7 +55,9 @@ comp=${2:-}
 [ -n "$comp" ] && [ -d "$here/debian/$comp" ] || { echo "usage: $0 fetch|build|diff <component> [--no-clean | --fresh-target]   (see --help)" >&2; exit 2; }
 
 dl=${XDG_CACHE_HOME:-$HOME/.cache}/cosmic-dl
-origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/$(. /etc/os-release && echo "$VERSION_CODENAME")/cosmic/orig   # the sources the debs are built from: not a cache
+codename=${SGL_CODENAME:-$(. /etc/os-release && echo "$VERSION_CODENAME")}   # SGL_CODENAME: the release that the host works for (crates)
+origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/$codename/cosmic/orig   # the sources the debs are built from: not a cache
+cratesdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/$codename/cosmic/crates/$comp
 out=$dl/out
 cl=$here/debian/$comp/changelog
 full=$(dpkg-parsechangelog -l "$cl" -S Version)          # 1.12.0-1~smallgearlab1
@@ -119,6 +127,21 @@ fetch)
     tar -cJf "$orig" "$comp-$upstream"
     echo "vendored into $orig ($(du -h "$orig" | cut -f1))"
     ;;
+crates)
+    case "$comp" in cosmic-comp) echo "$comp: stays with its vendor/ (no crate packages)"; exit 0 ;; esac
+    [ -f "$orig" ] || { echo "run '$0 fetch $comp' first" >&2; exit 1; }
+    sgl_cargo=${SGL_CARGO:-$(command -v sgl-cargo || true)}
+    [ -x "$sgl_cargo" ] || { echo "sgl-cargo is not installed (cargo install --path ~/work/small-gear-lab/sgl-cargo)" >&2; exit 1; }
+    tmp=$(mktemp -d "$dl/crates.XXXXXX")
+    trap 'rm -rf "$tmp"' EXIT
+    tar -xJf "$orig" -C "$tmp"
+    tree=$tmp/$comp-$upstream
+    "$sgl_cargo" debs --app "$comp" --vendor "$tree/vendor" --lock "$tree/Cargo.lock" --config "$tree/.cargo/config.toml" --out "$tmp/out"
+    SGL_REPREPRO_RELEASE=$codename sgl-reprepro includedeb "$codename-crates" "$tmp"/out/crates/*.deb
+    mkdir -p "$cratesdir"
+    cp "$tmp/out/apps/$comp/build-depends.txt" "$tmp/out/apps/$comp/cargo-config.toml" "$cratesdir/"
+    echo "$comp: $(wc -l < "$cratesdir/build-depends.txt") crate packages in $codename-crates, listed in $cratesdir"
+    ;;
 diff)
     [ -f "$tarball" ] || { echo "run '$0 fetch $comp' first (the tarball is not there)" >&2; exit 1; }
     tmp=$(mktemp -d "$dl/diff.XXXXXX")
@@ -142,6 +165,15 @@ build)
         tar -xJf "$orig" -C "$bd"
     fi
     rsync -a --delete "$here/debian/$comp/" "$work/debian/"
+    # The crates from packages (SGL_USE_CRATES=1 in the build containers, once `crates` has made the list): no vendor/, and the same path for the crates of every component
+    use_crates=0
+    if [ "${SGL_USE_CRATES:-0}" = 1 ] && [ -f "$cratesdir/cargo-config.toml" ] && [ "$noclean" != 1 ]; then
+        use_crates=1
+        sudo apt-get install -y --no-install-recommends $(sed 's/ (=.*//; s/,//' "$cratesdir/build-depends.txt")
+        rm -rf "$work/vendor" "$work/.cargo"
+        mkdir "$work/.cargo"
+        cp "$cratesdir/cargo-config.toml" "$work/.cargo/config.toml"
+    fi
     # A crate of the tree whose build.rs does not say `rerun-if-changed` (cosmic-comp, cosmic-files, cosmic-notifications)
     # has the whole package directory as its input, debian/ included: a debian/ file newer than the last build, which
     # an edit of debian/control makes, would compile the crate again. Cargo only asks whether a file is *newer* than
@@ -157,6 +189,8 @@ build)
     # With --no-clean the tree already has the target directory that it was built with.
     if [ "$noclean" != 1 ]; then
         cache=$dl/target/$comp
+        # the compiled crates of every component that takes its crates from packages are in one directory (the same path for the sources: a crate is compiled once)
+        [ "$use_crates" = 1 ] && cache=$dl/target/shared
         [ "$freshtarget" = 1 ] && rm -rf "$cache"
         mkdir -p "$cache"
         rm -rf "$work/target"

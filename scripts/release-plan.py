@@ -25,7 +25,7 @@ CACHE = os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache")
 DEB_ROOTS = {"mozc": [".local/src/mozc"]}
 
 STEPS = {
-    "cosmic": [["fetch", "{source}"], ["build", "{source}"]],
+    "cosmic": [["fetch", "{source}"], ["@host", "crates", "{source}"], ["build", "{source}"]],   # @host: run on the host (build.sh of the directory), not in the container
     "mozc": [["fetch"], ["dict"], ["build"]],   # dict: the UT dictionaries are merged between the two
 }
 
@@ -142,7 +142,10 @@ def main():
                 pass  # one directory, one build (a directory of several sources builds them all)
             else:
                 for st in steps:
-                    subprocess.run([os.path.join(here, "scripts", "build-in-release.sh"), a.to, d, *st], check=True)
+                    if st and st[0] == "@host":
+                        subprocess.run([os.path.join(here, "packaging", d, "build.sh"), *st[1:]], check=True, env=dict(env, SGL_CODENAME=a.to))
+                    else:
+                        subprocess.run([os.path.join(here, "scripts", "build-in-release.sh"), a.to, d, *st], check=True)
                 built_dirs.add(key)
             home = os.path.join(CACHE, "sgl-build", a.to, "home")
             # the debs of a build are somewhere in .cache of the container's home; mozc's are in .local/src/mozc (see DEB_ROOTS)
