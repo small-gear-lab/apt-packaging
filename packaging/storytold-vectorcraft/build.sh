@@ -197,6 +197,14 @@ crates)
     tree=$tmp/vectorcraft-$version
     tar -xJf "$vend" -C "$tree"
     apply_lock_patches "$tree"
+    # Is the Cargo.lock still in the versions that the other storytold applications use? They move too: say what could be moved (scripts/align-lock.sh makes the patch again).
+    # A warning: the build is right either way, only the compiled crates are not shared. STRICT_ALIGN=1 stops here.
+    left=$(python3 -I "$here/../../scripts/align-lock.py" "$codename" "$tree/Cargo.lock" "$cratesdir" | sed '/^#/d')
+    if [ -n "$left" ]; then
+        echo "storytold-vectorcraft: $(echo "$left" | wc -l) crates could be in the version that the other storytold applications use (scripts/align-lock.sh packaging/storytold-vectorcraft):" >&2
+        echo "$left" | sed 's/^/  /' >&2
+        [ "${STRICT_ALIGN:-0}" != 1 ] || exit 1
+    fi
     # what <codename>-crates has already is not made again (a crate of the same name and version is the same crate), only listed for the application
     SGL_REPREPRO_RELEASE=$codename sgl-reprepro list "$codename-crates" | awk '{print $2}' | sort -u > "$tmp/have"
     "$sgl_cargo" debs --app storytold-vectorcraft --vendor "$tree/vendor" --lock "$tree/Cargo.lock" --config "$tree/.cargo/config.toml" --out "$tmp/out" --have "$tmp/have"
