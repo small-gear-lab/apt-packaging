@@ -17,6 +17,7 @@
 set -euo pipefail
 export LC_ALL=C   # the order of sort (and so the tree digest) must not depend on the locale
 . "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../../scripts/lib/gh-public.sh"
+. "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../../scripts/lib/download.sh"
 [ $# -ge 2 ] || { sed -n '2,/^set -e/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; exit 1; }
 version=$1
 out=$(readlink -f "$2")
@@ -44,7 +45,7 @@ echo "source ok: $version = $head"
 read -r cef_url cef_sha < <(jq -r '[.. | objects | select(.url? // "" | test("cef_binary_[0-9]+_linux_x86_64")) | .url, .sha256] | .[0:2] | @tsv' "$work/src/build-aux/com.obsproject.Studio.json")
 [ -n "$cef_url" ] && [ -n "$cef_sha" ] || { echo "no CEF url in build-aux/com.obsproject.Studio.json" >&2; exit 1; }
 cef=$dl/$(basename "$cef_url")
-[ -f "$cef" ] || env -u LD_LIBRARY_PATH /usr/bin/curl -fsSL -o "$cef" "$cef_url"
+[ -f "$cef" ] || sgl_download "$cef_url" "$cef"
 echo "$cef_sha  $cef" | sha256sum -c - >&2
 tar -xJf "$cef" -C "$work/stage/build_dependencies"
 cefdir=$(find "$work/stage/build_dependencies" -maxdepth 1 -name 'cef_binary_*' -printf '%f')
@@ -53,7 +54,7 @@ echo "CEF ok: $cefdir ($cef_url)"
 
 # 3. AJA SDK
 aja=$dl/obs-studio_33.0.2.orig.tar.gz
-[ -f "$aja" ] || env -u LD_LIBRARY_PATH /usr/bin/curl -fsSL -o "$aja" "$aja_orig_url"
+[ -f "$aja" ] || sgl_download "$aja_orig_url" "$aja"
 echo "$aja_orig_sha  $aja" | sha256sum -c - >&2
 tar -xzf "$aja" -C "$work/stage/build_dependencies" --strip-components=2 obs-studio/build_dependencies/aja
 echo "AJA ok: from the orig of 33.0.2"
