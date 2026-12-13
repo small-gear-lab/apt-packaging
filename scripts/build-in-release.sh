@@ -52,6 +52,8 @@ if [ -f "$repo/dists/$codename/InRelease" ]; then
     # <codename>-testing only once it has packages (an empty suite has no InRelease, and apt would stop on the missing Release file)
     suites=$codename
     [ -f "$repo/dists/$codename-testing/InRelease" ] && suites="$codename $codename-testing"
+    # <codename>-crates (the sources of the Rust crates, sgl-crate-*): the same
+    [ -f "$repo/dists/$codename-crates/InRelease" ] && suites="$suites $codename-crates"
     src="printf 'Types: deb\nURIs: file://%s\nSuites: %s\nComponents: main\nSigned-By: %s\n' \
         '$repo' '$suites' '$here/pubkeys/small-gear-lab.asc' \
         | sudo tee /etc/apt/sources.list.d/small-gear-lab.sources >/dev/null;"

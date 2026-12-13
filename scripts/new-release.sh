@@ -29,7 +29,7 @@ case "$version" in [0-9][0-9].[0-9][0-9]) ;; *) echo "version must look like 26.
 
 mkdir -p "$dst/conf"
 # the codenames, and the "Ubuntu <x> (<codename>)" of the descriptions; the key and the layout stay
-sed -e "s/Codename: $from\(-testing\)\?\$/Codename: $codename\1/" \
+sed -e "s/Codename: $from\(-testing\|-crates\)\?\$/Codename: $codename\1/" \
     -e "s/for Ubuntu [0-9][0-9]\.[0-9][0-9] ($from)/for Ubuntu $version ($codename)/" "$src" > "$dst/conf/distributions"
 echo "made $dst/conf/distributions:"
 sed -n '/^Codename:\|^Description:/p' "$dst/conf/distributions"

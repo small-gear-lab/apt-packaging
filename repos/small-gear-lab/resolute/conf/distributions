@@ -17,3 +17,14 @@ NotAutomatic: yes
 ButAutomaticUpgrades: yes
 Description: small-gear-lab packages for Ubuntu 26.04 (resolute), opt-in testing
 SignWith: 533DC1F854C11155A03BF31F08EB1DD205FF1685
+
+Origin: small-gear-lab
+Label: small-gear-lab
+Codename: resolute-crates
+Suite: crates
+Architectures: amd64
+Components: main
+NotAutomatic: yes
+ButAutomaticUpgrades: yes
+Description: small-gear-lab packages for Ubuntu 26.04 (resolute): the sources of the Rust crates (sgl-crate-*, from sgl-cargo), an apt source of the build containers only
+SignWith: 533DC1F854C11155A03BF31F08EB1DD205FF1685
