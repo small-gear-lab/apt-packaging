@@ -227,6 +227,12 @@ build)
         mkdir "$work/.cargo"
         cp "$cratesdir/cargo-config.toml" "$work/.cargo/config.toml"
         crate_dirs=$(printf '%s:' /usr/share/cargo/sgl-registry /usr/share/cargo/sgl-git/*)
+        # One target directory for every application that takes its crates from packages (the one of the components of COSMIC): a crate is compiled once, whoever needs it first.
+        # The work tree is thrown away at every build, and its target/ with it: this is where the compiled crates stay. rules install from target/release/, which is this link.
+        cache=${XDG_CACHE_HOME:-$HOME/.cache}/cosmic-dl/target/shared
+        mkdir -p "$cache"
+        rm -rf "$work/target"
+        ln -s "$cache" "$work/target"
         profile=(CARGO_PROFILE_RELEASE_LTO=thin CARGO_PROFILE_RELEASE_OPT_LEVEL=3 CARGO_PROFILE_RELEASE_PANIC=unwind CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16)
         # A build.rs that writes below `target/` of its own crate directory finds /usr/share/cargo, root's: those directories are made writable (in this container only).
         for rs in $(rg -l --glob build.rs -e 'from\("target' -e '"target/' /usr/share/cargo 2>/dev/null); do
