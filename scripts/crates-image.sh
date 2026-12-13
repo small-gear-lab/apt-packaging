@@ -6,14 +6,18 @@
 # crate costs a new layer of its own size. It starts from the base again (and installs every crate) when the base image is another one than the one it was made on (the label
 # sgl.base), and when the image has 100 layers (docker allows 127): that is also the way to make one layer of them.
 #
-#   scripts/crates-image.sh <codename>
+#   scripts/crates-image.sh [--rebuild] <codename>
+#     --rebuild  start from the base image and install every crate in one layer, whatever the image of the crates is (it is made again: the layers
+#                that every update added become one; the old image stays as an image without a name until `docker image prune`)
 #
 # scripts/build-in-release.sh starts the build containers from this image when it exists. Not signed or exported here: the suite is made by `build.sh crates`.
 set -euo pipefail
 for a in "$@"; do
     case "$a" in -h|--help) sed -n '2,/^set -e/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; exit 0 ;; esac
 done
-[ $# -eq 1 ] || { echo "usage: $0 <codename>   (see --help)" >&2; exit 2; }
+rebuild=0
+if [ "${1:-}" = --rebuild ]; then rebuild=1; shift; fi
+[ $# -eq 1 ] || { echo "usage: $0 [--rebuild] <codename>   (see --help)" >&2; exit 2; }
 codename=$1
 here=$(cd "$(dirname "$0")/.." && pwd)
 repo=$here/repos/small-gear-lab/$codename
@@ -23,7 +27,9 @@ image=$base-crates
 docker image inspect "$base" >/dev/null 2>&1 || { echo "no image $base: run scripts/build-in-release.sh <codename> <package> once" >&2; exit 1; }
 base_id=$(docker image inspect "$base" --format '{{.Id}}')
 from=$base
-if docker image inspect "$image" >/dev/null 2>&1; then
+if [ "$rebuild" = 1 ]; then
+    echo "--rebuild: starting from $base"
+elif docker image inspect "$image" >/dev/null 2>&1; then
     made_on=$(docker image inspect "$image" --format '{{index .Config.Labels "sgl.base"}}')
     layers=$(docker image inspect "$image" --format '{{len .RootFS.Layers}}')
     if [ "$made_on" != "$base_id" ]; then
