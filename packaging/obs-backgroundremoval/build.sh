@@ -28,7 +28,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 version=${1:-1.4.1}
 repo=royshil/obs-backgroundremoval
 root=${XDG_CACHE_HOME:-$HOME/.cache}/obs-backgroundremoval-dl
-origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/obs-backgroundremoval/orig   # the sources the debs are built from: not a cache
+origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/$(. /etc/os-release && echo "$VERSION_CODENAME")/obs-backgroundremoval/orig   # the sources the debs are built from: not a cache
 rm -rf "$root/work" "$root/out"
 mkdir -p "$origdir" "$root/work" "$root/out"
 

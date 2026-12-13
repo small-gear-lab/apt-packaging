@@ -43,7 +43,7 @@ if [ -z "$version" ]; then
 fi
 [ -n "$version" ] || { echo "no version of software-properties in the archive" >&2; exit 1; }
 dl=${XDG_CACHE_HOME:-$HOME/.cache}/software-properties-dl
-origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/software-properties/orig   # the sources the debs are built from: not a cache
+origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/$(. /etc/os-release && echo "$VERSION_CODENAME")/software-properties/orig   # the sources the debs are built from: not a cache
 orig=$origdir/software-properties_$version.tar.xz
 bd=$dl/deb/build
 work=$bd/software-properties-$version

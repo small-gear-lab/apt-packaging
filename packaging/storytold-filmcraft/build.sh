@@ -29,7 +29,7 @@ set -- ${args[@]+"${args[@]}"}
 cmd=${1:-}
 version=${2:-0.20.1}
 dl=${XDG_CACHE_HOME:-$HOME/.cache}/filmcraft-dl
-origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/storytold-filmcraft/orig   # the sources the debs are built from: not a cache
+origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/$(. /etc/os-release && echo "$VERSION_CODENAME")/storytold-filmcraft/orig   # the sources the debs are built from: not a cache
 orig=$origdir/filmcraft-$version.tar.gz
 vend=$origdir/filmcraft-$version-vendor.tar.xz
 bd=$dl/deb/build

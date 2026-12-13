@@ -49,7 +49,7 @@ comp=${2:-}
 [ -n "$comp" ] && [ -d "$here/debian/$comp" ] || { echo "usage: $0 fetch|build|diff <component> [--no-clean | --fresh-target]   (see --help)" >&2; exit 2; }
 
 dl=${XDG_CACHE_HOME:-$HOME/.cache}/cosmic-dl
-origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/cosmic/orig   # the sources the debs are built from: not a cache
+origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/$(. /etc/os-release && echo "$VERSION_CODENAME")/cosmic/orig   # the sources the debs are built from: not a cache
 out=$dl/out
 cl=$here/debian/$comp/changelog
 full=$(dpkg-parsechangelog -l "$cl" -S Version)          # 1.12.0-1~smallgearlab1

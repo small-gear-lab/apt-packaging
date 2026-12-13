@@ -29,7 +29,7 @@ set -- ${args[@]+"${args[@]}"}
 cmd=${1:-}
 version=${2:-0.24.1}
 dl=${XDG_CACHE_HOME:-$HOME/.cache}/vectorcraft-dl
-origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/storytold-vectorcraft/orig   # the sources the debs are built from: not a cache
+origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/$(. /etc/os-release && echo "$VERSION_CODENAME")/storytold-vectorcraft/orig   # the sources the debs are built from: not a cache
 orig=$origdir/vectorcraft-$version.tar.gz
 vend=$origdir/vectorcraft-$version-vendor.tar.xz
 bd=$dl/deb/build

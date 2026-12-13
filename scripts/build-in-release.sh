@@ -142,6 +142,11 @@ if [ -f "$here/packaging/$package/container-setup.sh" ]; then
     setup="bash \$HOME/.local/share/apt/packaging/$package/container-setup.sh || exit 1;"
 fi
 
+# The sources of the packages of this release (orig: the upstream tarballs, the vendor tarballs) are kept on the host, where the user keeps data, not in
+# the home of the container (which is a cache), and are the same directory in the container.
+sources=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/$codename
+mkdir -p "$sources"
+
 tty=()
 [ -t 0 ] && tty=(-t)
 log=$state/log-$package-$(date +%Y%m%d-%H%M%S).txt
@@ -150,6 +155,7 @@ set +e
 docker run --rm "${tty[@]}" --security-opt seccomp=unconfined \
     -u "$(id -u):$(id -g)" -e HOME="$HOME" -e USER=builder -e LOGNAME=builder -e TERM="${TERM:-dumb}" \
     -v "$state/home:$HOME" -v "$here:$HOME/.local/share/apt:ro" \
+    -v "$sources:$HOME/.local/share/sgl-packaging/$codename" \
     "$image" bash -c "$src $prep $rust $setup $deps exec ./${SGL_BUILD_SCRIPT:-build.sh} \"\$@\"" build.sh "$@" 2>&1 | tee "$log"
 # the exit status of the container and of tee, in the log: a run once ended with 2 after a build that had gone through (git, ripgsed), and the log said nothing
 rcs=("${PIPESTATUS[@]}")

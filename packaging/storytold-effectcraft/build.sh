@@ -30,7 +30,7 @@ set -- ${args[@]+"${args[@]}"}
 cmd=${1:-}
 version=${2:-0.25.1}
 dl=${XDG_CACHE_HOME:-$HOME/.cache}/effectcraft-dl
-origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/storytold-effectcraft/orig   # the sources the debs are built from: not a cache
+origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/$(. /etc/os-release && echo "$VERSION_CODENAME")/storytold-effectcraft/orig   # the sources the debs are built from: not a cache
 orig=$origdir/effectcraft-$version.tar.gz
 vend=$origdir/effectcraft-$version-cargo-home.tar.xz
 bd=$dl/deb/build

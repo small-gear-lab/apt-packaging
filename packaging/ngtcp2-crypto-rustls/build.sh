@@ -39,7 +39,7 @@ cmd=${1:-}
 version=${NGTCP2_VERSION:-$(apt-cache showsrc ngtcp2 2>/dev/null | awk '/^Version:/ { v = $2; sub(/^[0-9]+:/, "", v); sub(/-.*/, "", v); print v }' | sort -V | tail -n 1)}
 version=${version:-1.16.0}
 dl=${XDG_CACHE_HOME:-$HOME/.cache}/ngtcp2-crypto-rustls-dl
-origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/ngtcp2-crypto-rustls/orig   # the sources the debs are built from: not a cache
+origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/$(. /etc/os-release && echo "$VERSION_CODENAME")/ngtcp2-crypto-rustls/orig   # the sources the debs are built from: not a cache
 orig=$origdir/ngtcp2_$version.orig.tar.xz
 bd=$dl/deb/build
 work=$bd/ngtcp2-crypto-rustls-$version
