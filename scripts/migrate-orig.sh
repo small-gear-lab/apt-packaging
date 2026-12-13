@@ -31,6 +31,8 @@ pairs=(
     "storytold-effectcraft effectcraft-dl"
     "storytold-filmcraft filmcraft-dl"
     "storytold-photocraft photocraft-dl"
+    "storytold-vectorcraft vectorcraft-dl"
+    "neovide neovide-dl"
 )
 
 # move every entry of <old> to <new>, but not over one that is there
