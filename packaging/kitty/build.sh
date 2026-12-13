@@ -79,7 +79,7 @@ fetch_nerd_notices() {
     rm -rf "$nerd_notices"
     mkdir -p "$nerd_notices"
     tmp=$(mktemp -d "$nerd_cache/release.XXXXXX")
-    gh release download "$tag" -R ryanoasis/nerd-fonts -p "$asset" -D "$tmp"
+    env -u LD_LIBRARY_PATH /usr/bin/curl -fsSL -o "$tmp/$asset" "https://github.com/ryanoasis/nerd-fonts/releases/download/$tag/$asset"
     tar -xJf "$tmp/$asset" -C "$nerd_notices" LICENSE
     rm -rf "$tmp"
     env -u LD_LIBRARY_PATH /usr/bin/curl -fsSL -o "$nerd_notices/NERD-FONTS-LICENSE" "$raw/LICENSE"
