@@ -12,6 +12,7 @@
 # in both cases.
 # The patches of debian/patches are applied with quilt here, and the build stops at the first one that does not apply
 # (dpkg-source would skip all of them without a word, see docs/onedrive-build.md).
+. "$(dirname "${BASH_SOURCE[0]}")/download.sh"
 debrepack() {
     local src=$1 up=$2 sha=$3; shift 3
     local noclean=0 a
@@ -26,8 +27,15 @@ debrepack() {
     local ext=${DEBREPACK_ORIG_EXT:-xz}
     local url=${DEBREPACK_ORIG_URL:-https://deb.debian.org/debian/pool/main/${src:0:1}/$src/${src}_$up.orig.tar.xz}
     local tarball=$dl/${src}_$up.orig.tar.$ext
-    [ -f "$tarball" ] || env -u LD_LIBRARY_PATH /usr/bin/curl -fsSL -o "$tarball" "$url"
-    echo "$sha  $tarball" | sha256sum -c - || return 1
+    [ -f "$tarball" ] || sgl_download "$url" "$tarball" || return 1
+    if ! echo "$sha  $tarball" | sha256sum -c - ; then
+        # GitHub's archives have no Content-Length, so a connection that ends early is not an error for curl and leaves a short file that
+        # would fail here on every later run: drop it and fetch once more.
+        echo "checksum mismatch: fetching $url again" >&2
+        sgl_download_discard "$tarball"
+        sgl_download "$url" "$tarball" || return 1
+        echo "$sha  $tarball" | sha256sum -c - || { sgl_download_discard "$tarball"; return 1; }
+    fi
     if [ "$noclean" = 0 ]; then rm -rf "$work"; fi
     if [ ! -d "$work" ]; then mkdir -p "$work"; tar -xf "$tarball" -C "$work" --strip-components=1; fi
     cp -f "$tarball" "$root/build/${src}_$up.orig.tar.$ext"

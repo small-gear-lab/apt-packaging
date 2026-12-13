@@ -1,3 +1,9 @@
+sgl-workstation (1.17~smallgearlab26.04.1) resolute; urgency=medium
+
+  * cosmic-term leaves Depends: kitty is the terminal here, and the package is no longer built.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 19:00:00 +0900
+
 sgl-workstation (1.16~smallgearlab26.04.1) resolute; urgency=medium
 
   * virtualbox-7.2 leaves Recommends: no virtual machine was left on this machine (only a Manjaro root file system and a few trials), and the apt repository of Oracle is

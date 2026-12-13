@@ -11,9 +11,10 @@
 #
 # To move to a newer commit: put the new commit id and date in build.sh, run it once with SGL_SNAPSHOT_SHA256=skip to see the sha256
 # it prints, write that in build.sh, and bump debian/changelog. The version must keep rising: a later date, `+git` before the date.
+. "$(dirname "${BASH_SOURCE[0]}")/download.sh"
 snapshot_fetch() {
     local repo=$1 commit=$2 sha256=$3 file=$4 embedded got date
-    [ -f "$file" ] || env -u LD_LIBRARY_PATH /usr/bin/curl -fsSL -o "$file" "https://github.com/$repo/archive/$commit.tar.gz"
+    [ -f "$file" ] || sgl_download "https://github.com/$repo/archive/$commit.tar.gz" "$file" || return 1
     got=$(sha256sum "$file" | cut -d' ' -f1)
     if [ "${SGL_SNAPSHOT_SHA256:-}" = skip ]; then
         echo "sha256 of $file: $got"

@@ -14,8 +14,10 @@ ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
         build-essential devscripts debhelper dpkg-dev fakeroot quilt lintian \
-        ca-certificates curl git gnupg jq ripgrep rsync sudo xz-utils zstd patch \
+        aria2 ca-certificates curl git gnupg jq ripgrep rsync sudo xz-utils zstd patch \
  && rm -rf /var/lib/apt/lists/*
+# `apt-get source` (aria2, curl, openssl4, software-properties, ngtcp2: the packagings that start from Ubuntu's source package) needs deb-src
+RUN for f in /etc/apt/sources.list.d/ubuntu.sources; do [ -f "$f" ] && sed -i 's/^Types: deb$/Types: deb deb-src/' "$f"; done
 # ubuntu images have a user "ubuntu" with uid 1000: replace it by the host's
 RUN (userdel -r ubuntu 2>/dev/null || true) \
  && (getent group ${GID} >/dev/null || groupadd -g ${GID} builder) \

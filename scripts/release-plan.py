@@ -89,6 +89,9 @@ def main():
         for s in srcs:
             if s not in from_main and s not in from_test:
                 continue
+            if s not in dirs:
+                print(f"# {s}: registered in {a.src} but declared in no own-build-deps: left out", file=sys.stderr)
+                continue
             suite = a.to + "-testing" if s in from_test and s not in from_main else a.to
             done = s in to_main or s in to_test
             plan.append((lvl, s, dirs[s], suite, steps_for(dirs[s], s), done))
