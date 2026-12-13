@@ -116,6 +116,12 @@ check_prereqs() {
 case "$cmd" in
 fetch)
     rev=${2:-$(sed -n '1p' "$here/REV" 2>/dev/null || echo main)}
+    if [ ! -d "$repo/.git" ] && [ ! -d "$repo/objects" ]; then
+        # no clone of ours on this machine (a build container): a bare clone of the public repository, kept in the cache and brought up to date
+        repo=$dl/clone.git
+        mkdir -p "$dl"
+        if [ -d "$repo" ]; then git -C "$repo" fetch -q --tags origin; else git clone -q --bare https://github.com/small-gear-lab/rustls-ffi-quic.git "$repo"; fi
+    fi
     commit=$(git -C "$repo" rev-parse --verify "$rev^{commit}")
     # the source must be what is in the repository, with the Cargo.lock and the version this script expects
     [ "$(git -C "$repo" show "$commit:librustls/Cargo.toml" | sed -n 's/^version = "\(.*\)"/\1/p' | sed -n '1p')" = "$version" ] \

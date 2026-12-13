@@ -15,7 +15,8 @@
 #                              the license documents of its Nerd Fonts release
 #
 # The work tree is ~/.cache/kitty-dl/deb/build/kitty-<version>/: the upstream source with
-# `go mod vendor` already run (steps 1-4 of ~/.local/share/apt/docs/kitty-build.md).
+# `go mod vendor` already run (steps 1-4 of ~/.local/share/apt/docs/kitty-build.md). `build` makes it when there is none
+# (the signed source tarball of the release, debian/ and its patches from here, `go mod vendor`).
 # `build` expects the quilt patches in the tree to be in the same state as the ones in
 # debian/patches (the usual case when only rebuilding). When a patch changed, edit it in the
 # work tree with quilt, run `save`, then `build`.
@@ -103,17 +104,7 @@ fetch_nerd_font() {
         for f in "$archive" "$archive.sig"; do
             [ -f "$kitty_dl/$f" ] || env -u LD_LIBRARY_PATH /usr/bin/curl -fsSL -o "$kitty_dl/$f" "$url/$f"
         done
-        gh=$(mktemp -d "$HOME/.cache/kitty-dl/gnupg.XXXXXX")
-        chmod 700 "$gh"
-        env -u LD_LIBRARY_PATH /usr/bin/curl -fsS https://calibre-ebook.com/signatures/kovid.gpg \
-            | GNUPGHOME=$gh gpg --quiet --import
-        out=$(GNUPGHOME=$gh gpg --status-fd 1 --verify "$kitty_dl/$archive.sig" "$kitty_dl/$archive" 2>&1 || true)
-        rm -rf "$gh"
-        if ! grep -q '^\[GNUPG:\] GOODSIG ' <<<"$out" || ! grep -q "^\[GNUPG:\] VALIDSIG $kovid_fpr " <<<"$out"; then
-            echo "signature check of $archive failed:" >&2
-            echo "$out" >&2
-            exit 1
-        fi
+        verify_kovid "$kitty_dl/$archive"
         tar -xJf "$kitty_dl/$archive" -C "$nerd_cache" --strip-components=3 "lib/kitty/fonts/$nerd_ttf" \
             || { echo "no $nerd_ttf in $archive" >&2; exit 1; }
     fi
@@ -127,6 +118,42 @@ fetch_nerd_font() {
         fetch_nerd_notices "$tag"
     fi
     echo "$nerd_ttf from $archive (signature ok): Nerd Fonts $(cat "$nerd_cache/tag"), sha256 ${sha:0:16}"
+}
+
+# Check the signature (<file>.sig beside it) of a file that Kovid Goyal published, against his key (calibre-ebook.com/signatures/kovid.gpg,
+# the fingerprint is pinned in kovid_fpr).
+verify_kovid() {
+    local file=$1 gh out
+    gh=$(mktemp -d "$HOME/.cache/kitty-dl/gnupg.XXXXXX")
+    chmod 700 "$gh"
+    env -u LD_LIBRARY_PATH /usr/bin/curl -fsS https://calibre-ebook.com/signatures/kovid.gpg \
+        | GNUPGHOME=$gh gpg --quiet --import
+    out=$(GNUPGHOME=$gh gpg --status-fd 1 --verify "$file.sig" "$file" 2>&1 || true)
+    rm -rf "$gh"
+    if ! grep -q '^\[GNUPG:\] GOODSIG ' <<<"$out" || ! grep -q "^\[GNUPG:\] VALIDSIG $kovid_fpr " <<<"$out"; then
+        echo "signature check of $file failed:" >&2
+        echo "$out" >&2
+        exit 1
+    fi
+}
+
+# The work tree, when there is none (a build container, or a new version): the upstream source tarball (signature checked), debian/ of this
+# directory, its quilt patches, and `go mod vendor` (steps 1-4 of docs/kitty-build.md, which were done by hand). The patches are applied before
+# `go mod vendor`: one of them removes the `toolchain` line of go.mod.
+prepare_tree() {
+    local tarball=kitty-$version.tar.xz url=https://github.com/kovidgoyal/kitty/releases/download/v$version f rc=0
+    mkdir -p "$kitty_dl" "$HOME/.cache/kitty-dl/deb/build"
+    for f in "$tarball" "$tarball.sig"; do
+        [ -f "$kitty_dl/$f" ] || env -u LD_LIBRARY_PATH /usr/bin/curl -fsSL -o "$kitty_dl/$f" "$url/$f"
+    done
+    verify_kovid "$kitty_dl/$tarball"
+    rm -rf "$work"; mkdir -p "$work"
+    tar -xJf "$kitty_dl/$tarball" -C "$work" --strip-components=1
+    cp -a "$here/debian" "$work/debian"
+    ( cd "$work" && QUILT_PATCHES=debian/patches quilt push -a ) || rc=$?
+    [ "$rc" = 0 ] || [ "$rc" = 2 ] || { echo "a patch of debian/patches does not apply to kitty $version" >&2; exit 1; }
+    ( cd "$work" && GOFLAGS=-mod=mod GOTOOLCHAIN=local go mod vendor )
+    echo "work tree made: $work"
 }
 
 # Build output inside debian/ that must not be saved (and must survive the sync).
@@ -148,7 +175,7 @@ save)
     echo "saved $work/debian -> $here/debian"
     ;;
 build)
-    [ -d "$work" ] || { echo "no source tree at $work (see kitty-build.md, steps 1-4)" >&2; exit 1; }
+    [ -d "$work" ] || prepare_tree
     rsync -a --delete "${excludes[@]}" "$here/debian/" "$work/debian/"
     fetch_nerd_font
     install -d "$work/debian/external/fonts"

@@ -64,7 +64,7 @@ build-stamp:
 
 override_dh_auto_build-arch: build-stamp
 	$(MAKE) -C contrib/subtree all $(OPTS)
-	ln -s contrib/subtree/git-subtree
+	ln -sf contrib/subtree/git-subtree
 	$(MAKE) -C contrib/diff-highlight $(OPTS)
 
 override_dh_auto_test-arch:

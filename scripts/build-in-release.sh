@@ -19,6 +19,8 @@
 #   - network; no GitHub token and no `gh`: the scripts read the public API with scripts/lib/gh-public.sh.
 # The full output goes to the terminal and, unfiltered, to ~/.cache/sgl-build/<codename>/log-<package>-<time>.txt.
 set -euo pipefail
+# the body is one group: bash reads it to the end before running it, so that this file can be edited while a build runs
+{
 for a in "$@"; do
     case "$a" in -h|--help) sed -n '2,/^set -e/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; exit 0 ;; esac
 done
@@ -137,7 +139,15 @@ tty=()
 [ -t 0 ] && tty=(-t)
 log=$state/log-$package-$(date +%Y%m%d-%H%M%S).txt
 echo "##### $package in $image; log: $log"
+set +e
 docker run --rm "${tty[@]}" --security-opt seccomp=unconfined \
     -u "$(id -u):$(id -g)" -e HOME="$HOME" -e USER=builder -e LOGNAME=builder -e TERM="${TERM:-dumb}" \
     -v "$state/home:$HOME" -v "$here:$HOME/.local/share/apt:ro" \
     "$image" bash -c "$src $prep $rust $deps exec ./build.sh \"\$@\"" build.sh "$@" 2>&1 | tee "$log"
+# the exit status of the container and of tee, in the log: a run once ended with 2 after a build that had gone through (git, ripgsed), and the log said nothing
+rcs=("${PIPESTATUS[@]}")
+set -e
+echo "##### $package: exit status of the container ${rcs[0]}, of tee ${rcs[1]:-?}" | tee -a "$log"
+exit "${rcs[0]}"
+}
+exit $?
