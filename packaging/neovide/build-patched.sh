@@ -11,11 +11,16 @@
 # serial with the activation token, so GNOME moves the focus instead of only showing a notification);
 # the build uses a patched copy of winit through [patch.crates-io].
 # The source is the tag's tarball, whose embedded commit id must equal the commit the tag points to.
-# The Rust toolchain is the nightly pinned by the source's rust-toolchain.toml (rustup installs it on first
-# use, about 700 MB under ~/.rustup). Cargo downloads the crates and skia's prebuilt binaries during the build.
-# Meant for the resolute-testing suite; the repacked official binary (build.sh) stays the default.
+# The Rust toolchain is the one of the repository (scripts/lib/rust.sh, sgl-rust: stable, no rustup). The source's rust-toolchain.toml names a
+# nightly, but nothing of the source uses an unstable feature (no #![feature]), and only rustup reads that file. Cargo downloads the crates and
+# skia's prebuilt binaries during the build. In a container of another release (SGL_BUILD_SCRIPT=build-patched.sh scripts/build-in-release.sh
+# <codename> neovide 0.17.7 26.10.1) the smallgearlab number is the one of the version rules: 26.10.1 for Ubuntu 26.10. The repacked
+# official binary (build.sh) is what the release plan builds by default.
 set -euo pipefail
 . "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../../scripts/lib/gh-public.sh"
+. "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../../scripts/lib/rust.sh"
+PATH=$(sgl_rust_bin):$PATH
+codename=$(. /etc/os-release && echo "$VERSION_CODENAME")
 for a in "$@"; do
     case "$a" in -h|--help) sed -n '2,/^set -e/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; exit 0 ;; esac
 done
@@ -90,7 +95,7 @@ install -m 644 "$here"/patches/*.patch "$root/usr/share/doc/neovide/patches/"
 install -d -m 755 "$root/usr/share/doc/neovide/winit-patches"
 install -m 644 "$here"/winit-patches/*.patch "$root/usr/share/doc/neovide/winit-patches/"
 gzip -9n -c > "$root/usr/share/doc/neovide/changelog.Debian.gz" <<EOF
-neovide ($deb_version) resolute; urgency=medium
+neovide ($deb_version) $codename; urgency=medium
 
   * Build of Neovide $version from source with patches: --reuse-instance, --new-window and --chdir on
     Linux, per-window OpenGL context switching, neovide.cycle_window, neovide.open_window,

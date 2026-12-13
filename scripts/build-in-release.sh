@@ -128,7 +128,7 @@ PY
 # in `stable`, which is an apt source of the container by now), and, where it runs cargo-cinstall, cargo-c and cmake. No rustup: the toolchain of a build is one version, from a
 # package, the same on the host and in every container.
 rust=""
-if grep -q 'scripts/lib/rust.sh' "$here/packaging/$package/build.sh"; then
+if grep -qs 'scripts/lib/rust.sh' "$here/packaging/$package"/*.sh; then
     rv=$(tr -d '[:space:]' < "$here/RUST_VERSION")
     rpk="sgl-rust-${rv%.*}"
     grep -q 'cargo-cinstall' "$here/packaging/$package/build.sh" && rpk="$rpk cargo-c cmake"
@@ -150,7 +150,7 @@ set +e
 docker run --rm "${tty[@]}" --security-opt seccomp=unconfined \
     -u "$(id -u):$(id -g)" -e HOME="$HOME" -e USER=builder -e LOGNAME=builder -e TERM="${TERM:-dumb}" \
     -v "$state/home:$HOME" -v "$here:$HOME/.local/share/apt:ro" \
-    "$image" bash -c "$src $prep $rust $setup $deps exec ./build.sh \"\$@\"" build.sh "$@" 2>&1 | tee "$log"
+    "$image" bash -c "$src $prep $rust $setup $deps exec ./${SGL_BUILD_SCRIPT:-build.sh} \"\$@\"" build.sh "$@" 2>&1 | tee "$log"
 # the exit status of the container and of tee, in the log: a run once ended with 2 after a build that had gone through (git, ripgsed), and the log said nothing
 rcs=("${PIPESTATUS[@]}")
 set -e
