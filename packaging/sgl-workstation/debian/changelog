@@ -1,3 +1,10 @@
+sgl-workstation (1.16~smallgearlab26.04.1) resolute; urgency=medium
+
+  * virtualbox-7.2 leaves Recommends: no virtual machine was left on this machine (only a Manjaro root file system and a few trials), and the apt repository of Oracle is
+    gone with it.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 18:00:00 +0900
+
 sgl-workstation (1.15~smallgearlab26.04.1) resolute; urgency=medium
 
   * clang, clang-format, lld, lldb, llvm, llvm-dev and libclang-dev come from Ubuntu (LLVM 21) again: our llvm-defaults (LLVM 24 from apt.llvm.org) is gone.

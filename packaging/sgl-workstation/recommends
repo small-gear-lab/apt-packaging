@@ -12,7 +12,6 @@ docker-ce-cli
 containerd.io
 docker-buildx-plugin
 docker-compose-plugin
-virtualbox-7.2
 cloudflare-warp
 zoom
 google-cloud-cli
