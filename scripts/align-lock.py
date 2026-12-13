@@ -6,8 +6,9 @@
 cargo gives a compiled crate a hash that includes the versions of every crate below it: one crate of another version (libc, unicode-ident, syn) and everything
 above it is compiled again. The versions that the other applications of the family use (the directories storytold-*) are in their lists of crate packages (<data>/sgl-packaging/<codename>/storytold-*/crates/build-depends.txt):
 only the family is aligned among itself, and not with the components of COSMIC.
-A crate of this lock with one version is moved to the version that most of the other applications use, when that version is newer than its own, compatible with it (the same
-major version, for 0.x the same minor) and used at all. Nothing is moved back: an older version could lack what the application uses. Prints `name old new` per line, and
+A crate of this lock with one version is moved to the newest version that one of the other applications uses, when that version is newer than its own and compatible with it (the same
+major version, for 0.x the same minor). Nothing is moved back: an older version could lack what the application uses. The newest and not the most used: with a majority the applications that
+have the newest stay where they are and the others stop at the majority, and the family never becomes one version; with the newest every application ends there, whoever moved first. Prints `name old new` per line, and
 what it leaves alone as a comment (#).
 """
 import os, re, sys, tomllib
@@ -50,8 +51,8 @@ for name, versions in sorted(by_name.items()):
     v = versions[0]
     cand = {x: n for x, n in used.get(key, {}).items() if x != v and compatible(x, v) and parse(x) and parse(v) and parse(x) > parse(v)}
     if not cand: continue
-    best = sorted(cand.items(), key=lambda kv: (-kv[1], tuple(-i if isinstance(i, int) else -int(i) for i in parse(kv[0]))))[0]
+    best = max(cand.items(), key=lambda kv: parse(kv[0]))
     moves.append((name, v, best[0], best[1]))
 print(f"# {apps} other applications; {len(by_name)} registry crates in this lock; {len(moves)} to move")
 for name, old, new, n in moves:
-    print(f"{name} {old} {new}   # {n} applications")
+    print(f"{name} {old} {new}   # used by {n} of the others")
