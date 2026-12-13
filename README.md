@@ -72,7 +72,7 @@ Packages built here:
 - `rclone`: built from the tag (static, no cgo), in place of the binary that upstream's install script put into `/usr/bin` (`docs/rclone-build.md`)
 - `usbmuxd`: a pinned snapshot of upstream's master (89 commits after the 2020 release that Ubuntu ships), through `scripts/lib/git-snapshot.sh` (`docs/usbmuxd-build.md`)
 - `sgl-clamav-scan`: the weekly and dependency-cache ClamAV scans and their timers, with the Chatwork report (`docs/sgl-clamav-scan.md`)
-- `ffmpeg` 9.1 (with libfdk-aac, libvvenc, libvmaf, libklvanc) and its libraries, and `obs-studio` 33.0.2 (browser source, AJA): built from the upstream sources with the packaging
+- `ffmpeg` 9.1 (with libfdk-aac, libvvenc, libvmaf, libklvanc) and its libraries, and `obs-studio` 33.0.3 (browser source, AJA): built from the upstream sources with the packaging
   of the ubuntuhandbook1 and OBS PPAs, which they replace (`docs/ffmpeg-build.md`, `docs/obs-studio-build.md`)
 - `git` 2.56.1 (all its packages) and `mainline` 1.4.15: built from the tags, replacing the packages of the `git-core` and `cappelikan` PPAs (`docs/git-build.md`,
   `docs/mainline-build.md`)

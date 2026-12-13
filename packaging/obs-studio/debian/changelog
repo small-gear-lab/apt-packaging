@@ -1,3 +1,13 @@
+obs-studio (33.0.3-1~smallgearlab26.04.1) resolute; urgency=medium
+
+  * New upstream version 33.0.3. The PPA of the OBS project has not published an orig for it, so the orig is assembled here (assemble-orig.sh):
+    the upstream tag with its submodules, the CEF 7871 binary distribution that the tag's flatpak manifest names (sha256 checked, libcef.so
+    stripped), and the AJA SDK as in the orig of 33.0.2. The same procedure applied to 33.0.2 gives the PPA's orig (content compared: only the
+    .git files of the submodules differ). debian/ is unchanged apart from the version in debian/rules.
+  * Built against our ffmpeg 9.1-0+smallgearlab26.04.2 (libvvenc1.14, libvmaf3 3.2.1, libklvanc 1.7.0).
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 16:00:00 +0900
+
 obs-studio (33.0.2-1~smallgearlab26.04.1) resolute; urgency=medium
 
   * Rebuilt for Ubuntu 26.04 from the source package of the OBS project's PPA (33.0.2-0obsproject1~resolute: its orig tarball, which is the
