@@ -32,12 +32,10 @@ python-is-python3
 
 # --- ours: the desktop (COSMIC) and the input method
 cosmic-session
-cosmic-edit
 cosmic-ext-applet-runcat
 cosmic-greeter
 cosmic-monitor
 cosmic-player
-cosmic-store
 cosmic-viewer
 fcitx5-mozc
 fcitx5-config-qt

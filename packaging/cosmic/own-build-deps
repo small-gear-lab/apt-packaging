@@ -5,5 +5,5 @@
 # clang and libclang-dev are Ubuntu's (LLVM 21 on 26.04; our llvm-defaults for LLVM 24 was removed on 2026-12-13): nothing of ours is needed.
 cosmic-osd: cosmic-randr
 cosmic-applets cosmic-app-library cosmic-bg cosmic-comp cosmic-ext-applet-runcat cosmic-greeter cosmic-icons cosmic-idle cosmic-launcher cosmic-monitor cosmic-notifications cosmic-osk cosmic-panel cosmic-player cosmic-randr cosmic-screenshot cosmic-session cosmic-settings cosmic-settings-daemon cosmic-viewer cosmic-workspaces pop-launcher xdg-desktop-portal-cosmic: none
-cosmic-edit cosmic-files cosmic-store: git
+cosmic-files: git
 cosmic-sound-theme: ninja-build

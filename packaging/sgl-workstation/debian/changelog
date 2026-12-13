@@ -1,3 +1,10 @@
+sgl-workstation (1.18~smallgearlab26.04.1) resolute; urgency=medium
+
+  * cosmic-store and cosmic-edit leave Depends and are no longer built: the store only does Flatpak here (none is installed) and PackageKit is masked,
+    and the editor is Neovim.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 19:30:00 +0900
+
 sgl-workstation (1.17~smallgearlab26.04.1) resolute; urgency=medium
 
   * cosmic-term leaves Depends: kitty is the terminal here, and the package is no longer built.
