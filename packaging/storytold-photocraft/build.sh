@@ -34,6 +34,12 @@ origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/${SGL_CODENAME:-$(. /
 orig=$origdir/photocraft-$version.tar.gz
 vend=$origdir/photocraft-$version-vendor.tar.xz
 cratesdir=$(dirname "$origdir")/crates   # the packages sgl-crate-* of this application (made by `crates`)
+# lock-patches/*.patch (scripts/align-lock.sh): the Cargo.lock in the versions of the crates that the other applications use, so that the compiled crates are shared with them.
+apply_lock_patches() {
+    local p
+    for p in "$here"/lock-patches/*.patch; do [ -e "$p" ] || continue; patch -d "$1" -p1 --no-backup-if-mismatch -s < "$p"; done
+}
+lock_patches_sum() { cat "$here"/lock-patches/*.patch 2>/dev/null | sha256sum | cut -d' ' -f1 | sed -e '/^e3b0c44298fc1c14/d'; }   # empty for no patch (the sum of nothing)
 bd=$dl/deb/build
 work=$bd/storytold-photocraft-$version
 repo=https://github.com/storytold/photocraft
@@ -139,7 +145,9 @@ case "$cmd" in
 fetch)
     mkdir -p "$origdir" "$dl"
     # the orig and the vendor tarball of a version are made once (the vendor of a tag does not change): REFETCH=1 makes them again
-    if [ -f "$orig" ] && [ -f "$vend" ] && [ "${REFETCH:-0}" != 1 ]; then echo "$orig and $vend are there (REFETCH=1 makes them again)"; exit 0; fi
+    if [ -f "$orig" ] && [ -f "$vend" ] && [ "${REFETCH:-0}" != 1 ] && [ "$(tar -xJOf "$vend" .lock-patches-sha256 2>/dev/null || true)" = "$(lock_patches_sum)" ]; then
+        echo "$orig and $vend are there (REFETCH=1 makes them again)"; exit 0
+    fi
     cd "$origdir"
     [ -f "$orig" ] || env -u LD_LIBRARY_PATH /usr/bin/curl -fsSL -o "$orig" "$repo/archive/refs/tags/v$version.tar.gz"
     # GitHub's tag tarballs are not signed. Tie it to the tag instead: the tarball records the commit it was
@@ -167,12 +175,14 @@ fetch)
     trap 'rm -rf "$tmp"' EXIT
     tar -xzf "$orig" -C "$tmp"
     cd "$tmp/photocraft-$version"
+    apply_lock_patches .
     mkdir -p .cargo
     # --versioned-dirs: every directory gets its version (vendor/xml-0.8.10/). Without it a crate with a single
     # version is vendor/xml/, which the zbus-lockstep macros of atspi-common take for their `../xml` directory of
     # D-Bus XML files and panic on its LICENSE ("File has no extension").
     build_env cargo vendor --locked --versioned-dirs vendor > .cargo/config.toml
-    tar -cJf "$vend" vendor .cargo
+    lock_patches_sum > .lock-patches-sha256
+    tar -cJf "$vend" vendor .cargo .lock-patches-sha256
     echo "vendored $(find vendor -mindepth 1 -maxdepth 1 -type d | wc -l) crates into $vend ($(du -h "$vend" | cut -f1))"
     ;;
 crates)
@@ -186,6 +196,7 @@ crates)
     tar -xzf "$orig" -C "$tmp"
     tree=$tmp/photocraft-$version
     tar -xJf "$vend" -C "$tree"
+    apply_lock_patches "$tree"
     # what <codename>-crates has already is not made again (a crate of the same name and version is the same crate), only listed for the application
     SGL_REPREPRO_RELEASE=$codename sgl-reprepro list "$codename-crates" | awk '{print $2}' | sort -u > "$tmp/have"
     "$sgl_cargo" debs --app storytold-photocraft --vendor "$tree/vendor" --lock "$tree/Cargo.lock" --config "$tree/.cargo/config.toml" --out "$tmp/out" --have "$tmp/have"
@@ -211,6 +222,7 @@ build)
         tar -xzf "$bd/storytold-photocraft_$version.orig.tar.gz" -C "$bd"
         mv "$bd/photocraft-$version" "$work"
         tar -xJf "$vend" -C "$work"
+        apply_lock_patches "$work"
     fi
     # debian/ always comes from here, also in a kept tree.
     rsync -a --delete "$here/debian/" "$work/debian/"
