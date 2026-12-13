@@ -183,6 +183,11 @@ build)
         rm -rf "$work/vendor" "$work/.cargo"
         mkdir "$work/.cargo"
         cp "$cratesdir/cargo-config.toml" "$work/.cargo/config.toml"
+        # A build.rs that writes below `target/` of its own crate directory (cosmic-files makes target/xdgen) writes in a directory of root here, /usr/share/cargo;
+        # in the vendor/ tree it was ours. Those directories are made writable (in this container only: the image has them as the package has them).
+        for rs in $(rg -l --glob build.rs -e 'from\("target' -e '"target/' /usr/share/cargo 2>/dev/null); do
+            sudo install -d -o "$(id -u)" -g "$(id -g)" "$(dirname "$rs")/target"
+        done
     fi
     # A crate of the tree whose build.rs does not say `rerun-if-changed` (cosmic-comp, cosmic-files, cosmic-notifications)
     # has the whole package directory as its input, debian/ included: a debian/ file newer than the last build, which
