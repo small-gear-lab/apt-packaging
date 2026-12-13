@@ -18,8 +18,12 @@ here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 repos = os.path.join(here, "repos", "small-gear-lab")
 
 # directories whose steps cannot be read from the header of build.sh; {source} is replaced
+# where, besides .cache, the debs of a directory end up in the home of the container
+DEB_ROOTS = {"mozc": [".local/src/mozc"]}
+
 STEPS = {
     "cosmic": [["fetch", "{source}"], ["build", "{source}"]],
+    "mozc": [["fetch"], ["dict"], ["build"]],   # dict: the UT dictionaries are merged between the two
 }
 
 def packages(repo, suite):
@@ -137,8 +141,10 @@ def main():
                 for st in steps:
                     subprocess.run([os.path.join(here, "scripts", "build-in-release.sh"), a.to, d, *st], check=True)
                 built_dirs.add(key)
-            home = os.path.expanduser(f"~/.cache/sgl-build/{a.to}/home/.cache")
-            debs = [f for f in glob.glob(os.path.join(home, "**", "*.deb"), recursive=True)
+            home = os.path.expanduser(f"~/.cache/sgl-build/{a.to}/home")
+            # the debs of a build are somewhere in .cache of the container's home; mozc's are in .local/src/mozc (see DEB_ROOTS)
+            roots = [os.path.join(home, ".cache")] + [os.path.join(home, r) for r in DEB_ROOTS.get(d, [])]
+            debs = [f for r in roots for f in glob.glob(os.path.join(r, "**", "*.deb"), recursive=True)
                     if "-dbgsym" not in f and os.path.getmtime(f) >= t0 - 1]
             if not debs:
                 raise RuntimeError("no deb was produced")

@@ -135,6 +135,13 @@ if grep -q 'scripts/lib/rust.sh' "$here/packaging/$package/build.sh"; then
     rust="sudo apt-get update -qq && sudo apt-get install -y $rpk || exit 1;"
 fi
 
+# A package that needs more in the container than its debian/control says (mozc: Bazel from Google's repository, python3-venv) has a
+# packaging/<dir>/container-setup.sh, which runs after the Rust toolchain and before the build dependencies.
+setup=""
+if [ -f "$here/packaging/$package/container-setup.sh" ]; then
+    setup="bash \$HOME/.local/share/apt/packaging/$package/container-setup.sh || exit 1;"
+fi
+
 tty=()
 [ -t 0 ] && tty=(-t)
 log=$state/log-$package-$(date +%Y%m%d-%H%M%S).txt
@@ -143,7 +150,7 @@ set +e
 docker run --rm "${tty[@]}" --security-opt seccomp=unconfined \
     -u "$(id -u):$(id -g)" -e HOME="$HOME" -e USER=builder -e LOGNAME=builder -e TERM="${TERM:-dumb}" \
     -v "$state/home:$HOME" -v "$here:$HOME/.local/share/apt:ro" \
-    "$image" bash -c "$src $prep $rust $deps exec ./build.sh \"\$@\"" build.sh "$@" 2>&1 | tee "$log"
+    "$image" bash -c "$src $prep $rust $setup $deps exec ./build.sh \"\$@\"" build.sh "$@" 2>&1 | tee "$log"
 # the exit status of the container and of tee, in the log: a run once ended with 2 after a build that had gone through (git, ripgsed), and the log said nothing
 rcs=("${PIPESTATUS[@]}")
 set -e
