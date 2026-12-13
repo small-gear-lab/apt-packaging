@@ -30,8 +30,8 @@ Packages built here:
 - `neovim` and `neovim-runtime` 0.13.0: Ubuntu's 0.11.6 packaging carried over to the newer upstream release, built
   without the test suite and with the tree-sitter grammars that upstream pins (Ubuntu's `tree-sitter-*-src`
   packages are older than what the 0.12 runtime queries expect)
-- `neovide` 0.17.2: a repack of the official release binary, checked against the sha256 digest GitHub reports for the asset.
-  `resolute-testing` also has a `neovide` built from source with a patch series (see `docs/neovide-patched.md`)
+- `neovide`: in `stonking` 0.17.2, a repack of the official release binary, checked against the sha256 digest GitHub reports for the asset. In `resolute`
+  it is 0.17.7, built from source with a patch series (see `docs/neovide-patched.md`)
 - `tree-sitter-cli` 0.27.2: built from the tag with Ubuntu's Rust (the default features: the official binary also has wasm). It has
   Ubuntu's package name with a newer version, because nvim-treesitter needs 0.26.1 or later to build parsers
 - `aria2` 1.37.0 with SOCKS5 proxy support (Ubuntu's packaging plus one patch)
@@ -81,16 +81,14 @@ Packages built here:
 - `gemini-api-cli` 0.7.0: google-gemini's Gemini API client, built from the tag with the Go of this repository (the module asks for Go 1.26.10;
   Ubuntu has 1.26.8), a static binary that carries its version and build time (`docs/golang-build.md`)
 - `pollo-cli` 0.14.0: repack of the official Pollo AI CLI (`pollo`, from the npm package `@pollo-ai/cli-linux-x64`), checked
-  against the registry's sha512 integrity and its ECDSA signature. Upstream calls it a preview, so it is in `resolute-testing`
+  against the registry's sha512 integrity and its ECDSA signature. Upstream calls it a preview, so it was in `resolute-testing` until it was promoted (2026-12-13)
 - fonts: `fonts-shippori-mincho`, `storytold-craft-fonts` (a metapackage) and `fonts-sgl-status-icons`
-- `storytold-photocraft` and `photocraft-cli`: the PhotoCraft image editor and its CLI, built from the upstream tag. In
-  `resolute-testing`
+- `storytold-photocraft` and `photocraft-cli`: the PhotoCraft image editor and its CLI, built from the upstream tag
 - `storytold-vectorcraft` and `vectorcraft-cli`: the VectorCraft vector illustration editor and its CLI, built the same
-  way and split the same way. In `resolute-testing`
+  way and split the same way
 - `storytold-filmcraft` and `storytold-effectcraft` (each with a `-cli` package): the FilmCraft video editor and the
   EffectCraft motion graphics compositor, built the same way and split the same way. EffectCraft is built from a
-  snapshot of a `cargo fetch` CARGO_HOME, because `cargo vendor` cannot handle its lock. In `resolute-testing`
-
+  snapshot of a `cargo fetch` CARGO_HOME, because `cargo vendor` cannot handle its lock. 
 Start with `docs/README.md`.
 
 Before publishing, run `scripts/check-publishable.sh` (needs `gitleaks` and `ripgrep`). It scans the tree and

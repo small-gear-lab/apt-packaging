@@ -136,8 +136,10 @@ source to `~/.cache/sgl-build/<to>/status.tsv`; a failure does not stop the run,
 
 - `resolute` (Suite `stable`): normal. `apt upgrade` takes packages from here.
 - `resolute-testing` (Suite `testing`): `NotAutomatic` + `ButAutomaticUpgrades`, so it is opt-in
-  (`apt install pkg/resolute-testing`). It holds the patched `neovide`, `storytold-photocraft`, `storytold-vectorcraft`, `storytold-filmcraft`, `storytold-effectcraft` and `pollo-cli` (`sgl-reprepro list resolute-testing`
-  shows the current list).
+  (`apt install pkg/resolute-testing`). It is empty since 2026-12-13, when everything in it was promoted to `resolute` (and `stonking-testing` to `stonking`): the patched `neovide`,
+  the `storytold-*` applications, `pollo-cli` and `git`. A package on trial goes there first (`sgl-reprepro includedeb resolute-testing …`) and is promoted
+  with `reprepro copy resolute resolute-testing <names>` and `reprepro remove resolute-testing <names>` once it has run for long enough (`sgl-reprepro list
+  resolute-testing` shows the current list). The suite keeps its `Release` file when it is emptied, so `apt update` does not stop on it.
 
 The names follow Ubuntu's own `resolute-updates` / `resolute-backports` style, because
 reprepro allows only one Codename per distribution stanza.
