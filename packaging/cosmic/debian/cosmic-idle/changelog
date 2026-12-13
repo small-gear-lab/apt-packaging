@@ -1,3 +1,10 @@
+cosmic-idle (1.12.0-1~smallgearlab26.04.1) resolute; urgency=medium
+
+  * Built in the build container of the release, from the crates of the packages sgl-crate-* (sgl-cargo) and not from a vendor/ directory of the source
+    tree. The source and the patches are the same.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Mon, 14 Dec 2026 23:30:00 +0900
+
 cosmic-idle (1.12.0-1~smallgearlab1) resolute; urgency=medium
 
   * COSMIC Epoch 1.12.0 (tag epoch-1.12.0 of cosmic-idle), built for Ubuntu 26.04 from the tag tarball with the

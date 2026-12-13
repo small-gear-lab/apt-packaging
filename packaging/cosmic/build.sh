@@ -89,6 +89,8 @@ build_env() {
 case "$cmd" in
 fetch)
     mkdir -p "$dl/src" "$origdir"
+    # the orig of a release is made once (the vendor of a tag does not change): REFETCH=1 makes it again
+    if [ -f "$orig" ] && [ "${REFETCH:-0}" != 1 ]; then echo "$orig is there (REFETCH=1 makes it again)"; exit 0; fi
     [ -f "$tarball" ] || env -u LD_LIBRARY_PATH /usr/bin/curl -fsSL -o "$tarball" "$repo/archive/refs/tags/$tag.tar.gz"
     # GitHub's tag tarballs are not signed. Tie it to the tag instead: the tarball records the commit it was
     # made from, which must equal the commit the tag points at on the remote.
@@ -136,6 +138,7 @@ crates)
     trap 'rm -rf "$tmp"' EXIT
     tar -xJf "$orig" -C "$tmp"
     tree=$tmp/$comp-$upstream
+    [ -f "$tree/Cargo.lock" ] || { echo "$comp: no Cargo.lock (not a Rust application): no crates"; exit 0; }
     "$sgl_cargo" debs --app "$comp" --vendor "$tree/vendor" --lock "$tree/Cargo.lock" --config "$tree/.cargo/config.toml" --out "$tmp/out"
     SGL_REPREPRO_RELEASE=$codename sgl-reprepro includedeb "$codename-crates" "$tmp"/out/crates/*.deb
     mkdir -p "$cratesdir"

@@ -93,6 +93,7 @@ def main():
     ap.add_argument("--to", default="stonking")
     ap.add_argument("--run", action="store_true")
     ap.add_argument("--only", default="")
+    ap.add_argument("--force", action="store_true", help="build the sources that are registered in the release already too (their version must be a new one)")
     ap.add_argument("--skip", default="", help="sources left out (e.g. one whose files are being edited: the container gets a copy of the working tree, uncommitted changes included)")
     ap.add_argument("--level", type=int)
     ap.add_argument("--stop-on-error", action="store_true")
@@ -132,7 +133,7 @@ def main():
     env = dict(os.environ, SGL_REPREPRO_RELEASE=a.to, PATH=os.path.expanduser("~/.cargo/bin") + ":" + os.environ["PATH"])
     built_dirs = set()
     for lvl, s, d, suite, steps, done in plan:
-        if (only and s not in only) or (a.level and lvl != a.level) or done or s in skip:
+        if (only and s not in only) or (a.level and lvl != a.level) or (done and not a.force) or s in skip:
             continue
         t0, result = time.time(), "ok"
         print(f"##### {s} ({d}) -> {suite}", flush=True)
