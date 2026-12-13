@@ -139,8 +139,15 @@ crates)
     tar -xJf "$orig" -C "$tmp"
     tree=$tmp/$comp-$upstream
     [ -f "$tree/Cargo.lock" ] || { echo "$comp: no Cargo.lock (not a Rust application): no crates"; exit 0; }
-    "$sgl_cargo" debs --app "$comp" --vendor "$tree/vendor" --lock "$tree/Cargo.lock" --config "$tree/.cargo/config.toml" --out "$tmp/out"
-    SGL_REPREPRO_RELEASE=$codename sgl-reprepro includedeb "$codename-crates" "$tmp"/out/crates/*.deb
+    # what <codename>-crates has already is not made again (a crate of the same name and version is the same crate), only listed for the application
+    SGL_REPREPRO_RELEASE=$codename sgl-reprepro list "$codename-crates" | awk '{print $2}' | sort -u > "$tmp/have"
+    "$sgl_cargo" debs --app "$comp" --vendor "$tree/vendor" --lock "$tree/Cargo.lock" --config "$tree/.cargo/config.toml" --out "$tmp/out" --have "$tmp/have"
+    new=("$tmp"/out/crates/*.deb)
+    if [ -e "${new[0]}" ]; then
+        SGL_REPREPRO_RELEASE=$codename sgl-reprepro includedeb "$codename-crates" "${new[@]}"
+    else
+        echo "$comp: every crate is in $codename-crates already"
+    fi
     mkdir -p "$cratesdir"
     cp "$tmp/out/apps/$comp/build-depends.txt" "$tmp/out/apps/$comp/cargo-config.toml" "$cratesdir/"
     echo "$comp: $(wc -l < "$cratesdir/build-depends.txt") crate packages in $codename-crates, listed in $cratesdir"
