@@ -1,6 +1,9 @@
 # Packages from other people's repositories (vendors). `Recommends:` of sgl-workstation: apt installs them when the
 # repository is enabled and the release has them, and the metapackage is still installable when not.
 
+# --- the development files kept for native builds (packaging/sgl-build-env); not a vendor, but optional on a machine that does not build
+sgl-build-env
+
 # --- vendors
 google-chrome-stable
 microsoft-edge-stable

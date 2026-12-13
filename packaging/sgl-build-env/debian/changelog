@@ -1,0 +1,13 @@
+sgl-build-env (1.0~smallgearlab26.04.2) resolute; urgency=medium
+
+  * Every package of the group names the source sgl-build-env (Source: in the control file), so that the repository (and scripts/own-deps.py) sees one source.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 20:45:00 +0900
+
+sgl-build-env (1.0~smallgearlab26.04.1) resolute; urgency=medium
+
+  * First version: the 184 development packages that were installed by hand on this machine, as metapackages grouped by what needs them (sgl-build-env-cosmic,
+    -obs-studio, -curl, -kitty, -fcitx5, -others, and -unclassified for the ones that no packaging here asks for), and sgl-build-env, which depends on all of them.
+    The point is the reason: a development package that is a dependency of a metapackage says why it is there, and is no longer one of 184 unexplained manual installs.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 20:00:00 +0900

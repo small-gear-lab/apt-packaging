@@ -1,0 +1,25 @@
+# sgl-build-env-obs-studio: the build dependencies of obs-studio (packaging/obs-studio; Qt, GTK, media and GL development files).
+# Development packages that were installed by hand on this machine (2026-12-13), grouped by what needs them. One name per line.
+libasound2-dev
+libatk1.0-dev
+libavcodec-dev
+libavformat-dev
+libavutil-dev
+libdrm-dev
+libfontconfig-dev
+libgl-dev
+libgl1-mesa-dev
+libgtk2.0-dev
+libluajit-5.1-dev
+libpipewire-0.3-dev
+libpulse-dev
+libsimde-dev
+libva-dev
+libwayland-dev
+libx11-dev
+libx11-xcb-dev
+libxcb-xfixes0-dev
+libxinerama-dev
+python3-dev
+qt6-base-dev
+uthash-dev

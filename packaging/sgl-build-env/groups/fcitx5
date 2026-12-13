@@ -1,0 +1,16 @@
+# sgl-build-env-fcitx5: the build dependencies of fcitx5, fcitx5-gtk, fcitx5-qt and fcitx5-configtool.
+# Development packages that were installed by hand on this machine (2026-12-13), grouped by what needs them. One name per line.
+gir1.2-glib-2.0-dev
+libbrotli-dev
+libegl1-mesa-dev
+libfcitx5-qt6-dev
+libfcitx5utils-dev
+libfmt-dev
+libglib2.0-dev
+libgtk-3-dev
+libgtk-4-dev
+libpango1.0-dev
+libsystemd-dev
+libuv1-dev
+libxkbcommon-dev
+qtbase5-dev

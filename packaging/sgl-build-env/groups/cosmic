@@ -1,0 +1,12 @@
+# sgl-build-env-cosmic: the build dependencies of the COSMIC components built here (packaging/cosmic), that are not shared with a bigger group.
+# Development packages that were installed by hand on this machine (2026-12-13), grouped by what needs them. One name per line.
+libclang-dev
+libdav1d-dev
+libdisplay-info-dev
+libgbm-dev
+libgstreamer-plugins-base1.0-dev
+libgstreamer1.0-dev
+libheif-dev
+libinput-dev
+libpixman-1-dev
+libseat-dev

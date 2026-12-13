@@ -1,0 +1,17 @@
+# sgl-build-env-kitty: the build dependencies of kitty (packaging/kitty).
+# Development packages that were installed by hand on this machine (2026-12-13), grouped by what needs them. One name per line.
+libcairo2-dev
+libdbus-1-dev
+libfreetype-dev
+libglvnd-dev
+libharfbuzz-dev
+liblcms2-dev
+libpng-dev
+librsync-dev
+libssl-dev
+libxcursor-dev
+libxi-dev
+libxkbcommon-x11-dev
+libxrandr-dev
+libxxhash-dev
+zlib1g-dev
