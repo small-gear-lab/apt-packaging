@@ -2,11 +2,8 @@
 # our own packages). One line per source package:  <source> [<source> ...]: <needed source> [...]   or   <source>: none
 # `none` is a statement, not a blank: a package with no line here is a mistake the check (scripts/own-deps.py --check)
 # reports. Where a debian/control exists, the check also compares this with its Build-Depends.
-# libclang-dev and clang are the unversioned LLVM names of llvm-defaults (ours, LLVM 24), not Ubuntu's.
-cosmic-player: clang
+# clang and libclang-dev are Ubuntu's (LLVM 21 on 26.04; our llvm-defaults for LLVM 24 was removed on 2026-12-13): nothing of ours is needed.
 cosmic-osd: cosmic-randr
-cosmic-applets cosmic-greeter cosmic-settings-daemon xdg-desktop-portal-cosmic: libclang-dev
-cosmic-files: libclang-dev git
-cosmic-app-library cosmic-bg cosmic-comp cosmic-ext-applet-runcat cosmic-icons cosmic-idle cosmic-launcher cosmic-monitor cosmic-notifications cosmic-osk cosmic-panel cosmic-randr cosmic-screenshot cosmic-session cosmic-settings cosmic-viewer cosmic-workspaces pop-launcher: none
-cosmic-edit cosmic-store cosmic-term: git
+cosmic-applets cosmic-app-library cosmic-bg cosmic-comp cosmic-ext-applet-runcat cosmic-greeter cosmic-icons cosmic-idle cosmic-launcher cosmic-monitor cosmic-notifications cosmic-osk cosmic-panel cosmic-player cosmic-randr cosmic-screenshot cosmic-session cosmic-settings cosmic-settings-daemon cosmic-viewer cosmic-workspaces pop-launcher xdg-desktop-portal-cosmic: none
+cosmic-edit cosmic-files cosmic-store cosmic-term: git
 cosmic-sound-theme: ninja-build

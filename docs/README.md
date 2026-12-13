@@ -16,7 +16,7 @@ To reproduce the setup elsewhere, see `../system/README.md` (the files that live
 | Where | What |
 |---|---|
 | `/etc/apt/sources.list.d/small-gear-lab.sources` | `file:` URI of `repos/small-gear-lab/resolute`, `Suites: resolute resolute-testing`, `Signed-By` = the public key above |
-| `/etc/apt/preferences.d/small-gear-lab` | lowers the ESM pin (510 -> 500) for the kitty packages only, so that they compete on version; sets 700 (= apt.llvm.org) for the LLVM meta packages |
+| `/etc/apt/preferences.d/small-gear-lab` | lowers the ESM pin (510 -> 500) for the kitty packages and rclone only, so that they compete on version |
 | `~/.local/bin/sgl-reprepro` | runs reprepro with the signing passphrase supplied from a password manager |
 | `~/.local/bin/pinentry-secret-tool` | pinentry for rbw: answers the master password from the desktop keyring |
 | `~/.gnupg/gpg-agent.conf` | `allow-preset-passphrase` |
@@ -69,8 +69,7 @@ and `pool/`. The signing key and `pubkeys/small-gear-lab.asc` are shared. This i
 ## Dependencies between our own packages
 
 Some packages can be built only after another one of ours is built, registered and installed: the Rustls stack before curl,
-curl before onedrive and obs-backgroundremoval, the slang compiler before kitty, the LLVM 24 meta packages before six of the
-COSMIC packages. This is written down, not remembered: `packaging/<dir>/own-build-deps` has one line per source package,
+curl before onedrive and obs-backgroundremoval, the slang compiler before kitty. This is written down, not remembered: `packaging/<dir>/own-build-deps` has one line per source package,
 `<source> [<source> ...]: <source it needs> [...]` or `<source>: none`. `none` is a statement: a package with no line is a mistake.
 
 - `scripts/own-deps.py --check` compares the files with what is registered in `repos/small-gear-lab/<release>` (every
@@ -83,8 +82,7 @@ COSMIC packages. This is written down, not remembered: `packaging/<dir>/own-buil
 - `scripts/own-deps.py --order` prints the build order (levels: what is in a level can be built in any order, once the
   levels above it are registered and installed); `--dot` the graph; without arguments, every edge, also the run-time ones
   (the `Depends` of the registered debs).
-- Where a name could be satisfied by Ubuntu's package as well as by ours, the declaration says which is meant: `libclang-dev`
-  and `clang` (COSMIC) are ours (LLVM 24, `llvm-defaults`), the `libcurl-dev` of onedrive and obs-backgroundremoval is the
+- Where a name could be satisfied by Ubuntu's package as well as by ours, the declaration says which is meant: the `libcurl-dev` of onedrive and obs-backgroundremoval is the
   `-dev` package of our curl.
 - For a new release, the build container has to get exactly these packages from our repository of that release, and the
   rest from Ubuntu.
@@ -120,7 +118,7 @@ machine is upgraded to it.
 
 - `resolute` (Suite `stable`): normal. `apt upgrade` takes packages from here.
 - `resolute-testing` (Suite `testing`): `NotAutomatic` + `ButAutomaticUpgrades`, so it is opt-in
-  (`apt install pkg/resolute-testing`). It holds the LLVM meta packages, the patched `neovide`, `storytold-photocraft`, `storytold-vectorcraft`, `storytold-filmcraft`, `storytold-effectcraft` and `pollo-cli` (`sgl-reprepro list resolute-testing`
+  (`apt install pkg/resolute-testing`). It holds the patched `neovide`, `storytold-photocraft`, `storytold-vectorcraft`, `storytold-filmcraft`, `storytold-effectcraft` and `pollo-cli` (`sgl-reprepro list resolute-testing`
   shows the current list).
 
 The names follow Ubuntu's own `resolute-updates` / `resolute-backports` style, because
@@ -230,17 +228,12 @@ packaged entry. Remove it to get the second icon back.
 (`/usr/share/applications/kitty.desktop.bak` from 2024 is a stray backup, owned by no package and
 ignored by launchers.)
 
-## LLVM meta packages (clang, llvm, lld, lldb, ...)
+## LLVM: Ubuntu's, since 2026-12-13
 
-apt.llvm.org's unversioned names (`clang` `clang-format` `libclang-dev` `llvm` `llvm-dev` `llvm-runtime`
-`lld` `lldb`) are its `llvm-defaults` meta package, which still points at 23 while `clang-24` already
-exists. Our replacements of the same names depend on the `-24` packages and carry the same symlinks.
+`clang`, `llvm`, `lld`, `lldb`, `clang-format`, `llvm-dev`, `libclang-dev` are Ubuntu's (21 on 26.04). Until then `packaging/llvm-defaults` (in git history) made the
+unversioned names follow LLVM 24 from apt.llvm.org's development branch. Nothing needed 24 (COSMIC's `clang-sys` and ffmpeg's `clang` take any
+version; checked), it was a wish for the newest, and Ubuntu 26.10 has no apt.llvm.org suite (`llvm-toolchain-stonking` does not exist) and ships LLVM 22.
+Removed: the apt.llvm.org source, the 700 pin, the meta packages in `resolute-testing`, `clang-23` and `clang-24` with their libraries.
+To go back: `git log -- packaging/llvm-defaults`, add `http://apt.llvm.org/resolute/` (`llvm-toolchain-resolute`) as a source, `build.sh 24 1`, include to `resolute-testing`, and the pin of 700 for the eight names.
+Upstream tags: dev has only `llvmorg-<N>-init`; the first `llvmorg-<N>.1.0-rc1` appears when `release/<N>.x` is cut.
 
-- Built by `packaging/llvm-defaults/build.sh [major] [number]`; `links.tsv` is the manifest of symlinks
-  (taken from the official 23 packages, `llvm-sim` removed because 24 no longer has it).
-- Version `1:<major>.0-0~smallgearlab<N>`: above the official `1:23.0-71`, below any official `1:24.0-<rev>`,
-  so the official one takes over once it reaches 24.
-- Registered in **`resolute-testing`** (the content follows apt.llvm.org's development branch, so it is
-  opt-in in spirit). The pin in `/etc/apt/preferences.d/small-gear-lab` (`Pin-Priority: 700`, the same as
-  apt.llvm.org) is what lets them be chosen by `apt upgrade`; the two then compete on version only.
-- Moving to 25 later: `build.sh 25 1`, include to `resolute-testing`.

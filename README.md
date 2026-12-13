@@ -45,8 +45,6 @@ Packages built here:
   royshil/obs-backgroundremoval against the system's OpenCV and ONNX Runtime and the libobs of the OBS Project's
   `obs-studio` (upstream has no `debian/`, and its .deb files depend on Ubuntu's libobs, which excludes that `obs-studio`)
 - `libssl4`: only the OpenSSL 4 runtime libraries, which Ubuntu 26.04 does not have (needed by the mainline kernel headers)
-- `clang`, `llvm`, `lld`, `lldb` and the other unversioned LLVM names: `llvm-defaults` meta packages that follow LLVM 24
-  (apt.llvm.org's still point at 23). In `resolute-testing`
 - `v4l2loopback-dkms` 0.15.4: the DKMS source of the virtual camera module, from the upstream release (Ubuntu has 0.15.3), with
   the two files that load it at boot as `/dev/video10` ("Virtual Camera"; `docs/v4l2loopback-build.md`)
 - `fcitx5` 5.1.25, `fcitx5-qt` 5.1.17, `fcitx5-gtk` 5.1.8 and `fcitx5-configtool` 5.1.18: Debian sid's packaging, built for

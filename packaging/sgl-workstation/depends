@@ -53,15 +53,8 @@ storytold-craft-fonts
 discord
 obsidian
 
-# --- ours: kernel module, compilers, curl
+# --- ours: kernel module, curl
 v4l2loopback-dkms
-clang
-clang-format
-lld
-lldb
-llvm
-llvm-dev
-libclang-dev
 curl-rustls
 libcurl4t64-rustls
 libcurl4-rustls-dev
@@ -80,6 +73,15 @@ awscli
 libimobiledevice-utils
 libplist-utils
 libusbmuxd-tools
+
+# --- Ubuntu: compilers (the unversioned LLVM names were ours, LLVM 24, until 2026-12-13)
+clang
+clang-format
+lld
+lldb
+llvm
+llvm-dev
+libclang-dev
 
 # --- Ubuntu: fonts that were copies in /usr/local
 fonts-noto-cjk
