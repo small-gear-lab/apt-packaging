@@ -1,0 +1,7 @@
+  * software-properties-common no longer depends on packagekit and
+    gir1.2-packagekitglib-1.0. Nothing in that package uses PackageKit
+    (add-apt-repository, the D-Bus backend and the polkit policy do not);
+    the dependency was added when the GTK and Qt front ends, which do use it,
+    were ported to PackageKit. software-properties-gtk and
+    software-properties-qt now carry the dependency themselves.
+
