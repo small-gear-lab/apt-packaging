@@ -1,3 +1,13 @@
+ngtcp2-crypto-rustls (1.16.0-1~smallgearlab4) resolute; urgency=medium
+
+  * Defines ngtcp2_crypto_get_path_challenge_data2_cb when the ngtcp2 it is built
+    against is 1.22.0 or later (every crypto helper of those versions has it,
+    and curl 8.24 links against it). For 1.16.0 the code is the same as before.
+  * build.sh builds from the ngtcp2 source of the archive of the release it
+    runs in (1.24.0 in Ubuntu 26.10), and the version of the package follows it.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Mon, 14 Dec 2026 18:30:00 +0900
+
 ngtcp2-crypto-rustls (1.16.0-1~smallgearlab3) resolute; urgency=medium
 
   * Follows the QUIC API of librustls-quic 0.15.7+quic3 (rustls_quic_connection_

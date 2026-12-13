@@ -34,7 +34,10 @@ set -- ${args[@]+"${args[@]}"}
 nc=()
 [ "$noclean" = 1 ] && nc=(-nc)
 cmd=${1:-}
-version=1.16.0
+# The upstream version of ngtcp2 in this release's archive (apt-get source takes the newest one), 1.16.0 when the
+# archive cannot tell. NGTCP2_VERSION=<x.y.z> forces one.
+version=${NGTCP2_VERSION:-$(apt-cache showsrc ngtcp2 2>/dev/null | awk '/^Version:/ { v = $2; sub(/^[0-9]+:/, "", v); sub(/-.*/, "", v); print v }' | sort -V | tail -n 1)}
+version=${version:-1.16.0}
 dl=$HOME/.cache/ngtcp2-crypto-rustls-dl
 orig=$dl/orig/ngtcp2_$version.orig.tar.xz
 bd=$dl/deb/build
@@ -70,6 +73,8 @@ build)
     mkdir -p "$work/crypto/rustls"
     cp "$here"/src/* "$work/crypto/rustls/"
     rsync -a --delete "$here/debian/" "$work/debian/"
+    # The helper is built from the source of the ngtcp2 of this release: the version of the package follows it.
+    sed -i "1s/^ngtcp2-crypto-rustls ([0-9.]*-/ngtcp2-crypto-rustls ($version-/" "$work/debian/changelog"
     cd "$work"
     if [ -n "${SGL_RUSTLS_QUIC_PREFIX:-}" ]; then
         build_env PKG_CONFIG_PATH="$SGL_RUSTLS_QUIC_PREFIX/usr/lib/x86_64-linux-gnu/pkgconfig" \

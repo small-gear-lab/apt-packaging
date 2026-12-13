@@ -1021,6 +1021,24 @@ int ngtcp2_crypto_get_path_challenge_data_cb(ngtcp2_conn *conn, uint8_t *data,
   return 0;
 }
 
+/* ngtcp2 1.22.0 added this one (ngtcp2_path_challenge_data, and callbacks.get_path_challenge_data2); every crypto
+   helper of 1.22 and later defines it, and curl 8.24 links against it. Not for the older ngtcp2 (1.16.0 in
+   Ubuntu 26.04), which has neither the type nor the declaration. */
+#if NGTCP2_VERSION_NUM >= 0x011600
+int ngtcp2_crypto_get_path_challenge_data2_cb(ngtcp2_conn *conn,
+                                              ngtcp2_path_challenge_data *data,
+                                              void *user_data) {
+  (void)conn;
+  (void)user_data;
+
+  if (RAND_bytes(data->data, NGTCP2_PATH_CHALLENGE_DATALEN) != 1) {
+    return NGTCP2_ERR_CALLBACK_FAILURE;
+  }
+
+  return 0;
+}
+#endif
+
 int ngtcp2_crypto_random(uint8_t *data, size_t datalen) {
   if (RAND_bytes(data, (int)datalen) != 1) {
     return -1;
