@@ -1,3 +1,11 @@
+storytold-effectcraft (0.25.1-1~smallgearlab26.04.2) resolute; urgency=medium
+
+  * Cargo.lock in the versions of the crates that the other storytold applications use (debian/patches/0002-align-with-the-other-applications.patch, made by scripts/align-lock.sh:
+    34 crates moved, none back), so that the compiled crates are shared with them. The patches are in quilt format now (debian/patches, series): build.sh applies them with
+    dpkg-source --before-build, before the licenses and cargo metadata need the lock. The program is built from the same source.
+
+ -- marie-222 <289302950+marie-222@users.noreply.github.com>  Mon, 14 Dec 2026 20:00:00 +0900
+
 storytold-effectcraft (0.25.1-1~smallgearlab26.04.1) resolute; urgency=medium
 
   * Built from the crates of the packages sgl-crate-* (the repository suite resolute-crates) and not from a snapshot of a CARGO_HOME, in the thin / opt-level 3 / unwind profile

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Make lock-patches/0001-one-craft-libs-revision.patch: every dependency of effectcraft on storytold/craft-libs at the same revision.
+# Make debian/patches/0001-one-craft-libs-revision.patch (and the series): every dependency of effectcraft on storytold/craft-libs at the same revision.
 #
 #   make-lock-patch.sh [version]
 #
@@ -44,8 +44,8 @@ sed -i 's/^use craft_audio_markers::wav_markers as shared;/use craft_audio::wav_
 cargo metadata --format-version 1 >/dev/null
 left=$(pins | rg -v "^$newest\$" || true)
 [ -z "$left" ] || { echo "other revisions of craft-libs are left in the Cargo.toml files: $left" >&2; exit 1; }
-mkdir -p "$here/lock-patches"
-patch=$here/lock-patches/0001-one-craft-libs-revision.patch
+mkdir -p "$here/debian/patches"
+patch=$here/debian/patches/0001-one-craft-libs-revision.patch
 {
     echo "Description: every dependency on storytold/craft-libs at one revision (${newest:0:7}), and no alias of an older craft-audio"
     echo " Made by make-lock-patch.sh. The lock had the same craft-libs crate (name and version) from several revisions: cargo vendor refuses that, and it cannot be one crate package."
@@ -54,4 +54,5 @@ patch=$here/lock-patches/0001-one-craft-libs-revision.patch
     echo
     git diff
 } > "$patch"
+(cd "$here/debian/patches" && ls ./*.patch | sed "s|^\./||" | sort > series)
 echo "$(rg -c '^diff --git' "$patch") files: $patch"

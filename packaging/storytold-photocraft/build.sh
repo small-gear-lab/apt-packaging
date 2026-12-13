@@ -34,12 +34,18 @@ origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/${SGL_CODENAME:-$(. /
 orig=$origdir/photocraft-$version.tar.gz
 vend=$origdir/photocraft-$version-vendor.tar.xz
 cratesdir=$(dirname "$origdir")/crates   # the packages sgl-crate-* of this application (made by `crates`)
-# lock-patches/*.patch (scripts/align-lock.sh): the Cargo.lock in the versions of the crates that the other applications use, so that the compiled crates are shared with them.
+# debian/patches/ (quilt format; scripts/align-lock.sh makes the patch that puts the crates in the versions that the other storytold applications use, effectcraft has make-lock-patch.sh too):
+# patches of Cargo.toml, Cargo.lock and a source file that the crates need. build applies them with dpkg-source --before-build (dpkg-buildpackage does not apply them again);
+# fetch and crates, which have no debian/ tree, apply the series with patch.
 apply_lock_patches() {
     local p
-    for p in "$here"/lock-patches/*.patch; do [ -e "$p" ] || continue; patch -d "$1" -p1 --no-backup-if-mismatch -s < "$p"; done
+    [ -f "$here/debian/patches/series" ] || return 0
+    while read -r p; do
+        [ -n "$p" ] || continue
+        patch -d "$1" -p1 --no-backup-if-mismatch -s < "$here/debian/patches/$p"
+    done < "$here/debian/patches/series"
 }
-lock_patches_sum() { cat "$here"/lock-patches/*.patch 2>/dev/null | sha256sum | cut -d' ' -f1 | sed -e '/^e3b0c44298fc1c14/d'; }   # empty for no patch (the sum of nothing)
+lock_patches_sum() { [ -f "$here/debian/patches/series" ] || return 0; cat "$here/debian/patches/series" "$here"/debian/patches/*.patch | sha256sum | cut -d' ' -f1; }   # empty for no patch
 bd=$dl/deb/build
 work=$bd/storytold-photocraft-$version
 repo=https://github.com/storytold/photocraft
@@ -230,7 +236,6 @@ build)
         tar -xzf "$bd/storytold-photocraft_$version.orig.tar.gz" -C "$bd"
         mv "$bd/photocraft-$version" "$work"
         tar -xJf "$vend" -C "$work"
-        apply_lock_patches "$work"
     fi
     # debian/ always comes from here, also in a kept tree.
     rsync -a --delete "$here/debian/" "$work/debian/"
@@ -260,6 +265,8 @@ build)
         done
     fi
     cd "$work"
+    # the patches of debian/patches (the lock in the versions of the other applications), now: the licenses and cargo metadata below need them; dpkg-buildpackage finds them applied
+    dpkg-source --before-build .
     check_prereqs
     drop_unused_patches
     check_toolchain

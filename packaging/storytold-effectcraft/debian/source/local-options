@@ -1,0 +1,2 @@
+# the patches of debian/patches are applied by build.sh early (the lock, the licenses) and stay applied: the work tree is thrown away
+no-unapply-patches

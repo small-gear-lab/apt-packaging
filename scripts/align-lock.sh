@@ -1,5 +1,5 @@
 #!/bin/bash
-# Make lock-patches/0001-align-with-the-other-applications.patch of an application: its Cargo.lock with the crates that it can have in the version that most of the other
+# Make debian/patches/<n>-align-with-the-other-applications.patch (and the series) of an application (<n>: after its other patches, which are applied first): its Cargo.lock with the crates that it can have in the version that most of the other
 # applications use (so that their compiled crates are shared: cargo's hash of a crate includes the versions of every crate below it).
 #
 #   scripts/align-lock.sh <packaging-directory> [<version>]       e.g. packaging/storytold-filmcraft
@@ -26,6 +26,14 @@ trap 'rm -rf "$tmp"' EXIT
 tar -xzf "$orig" -C "$tmp"
 tree=$(echo "$tmp"/*/)
 cd "$tree"
+# the other patches of the application first (effectcraft has one that puts every dependency on craft-libs at one revision): this one goes on top of them
+others=0
+for p in "$dir"/debian/patches/*.patch; do
+    [ -e "$p" ] || continue
+    case "$p" in *-align-with-the-other-applications.patch) continue ;; esac
+    patch -p1 -s --no-backup-if-mismatch < "$p"
+    others=$((others + 1))
+done
 cp Cargo.lock Cargo.lock.orig
 plan() { python3 -I "$here/scripts/align-lock.py" "$codename" Cargo.lock "$(dirname "$origdir")/crates"; }
 # a move can make another possible (a crate that cargo moved with it), and one that failed can be possible after the others: until nothing more changes
@@ -38,8 +46,9 @@ for pass in 1 2 3; do
     [ "$(sha256sum Cargo.lock | cut -c1-16)" != "$before" ] || break
 done
 left=$(plan | sed '/^#/d')
-mkdir -p "$dir/lock-patches"
-patch=$dir/lock-patches/0001-align-with-the-other-applications.patch
+mkdir -p "$dir/debian/patches"
+rm -f "$dir"/debian/patches/*-align-with-the-other-applications.patch
+patch=$dir/debian/patches/$(printf '%04d' $((others + 1)))-align-with-the-other-applications.patch
 {
     echo "Description: the crates of Cargo.lock in the version that the other applications use"
     echo " Made by scripts/align-lock.sh (cargo update --precise, from the versions in the crate lists of the other storytold applications); build.sh applies it to Cargo.lock"
@@ -48,5 +57,6 @@ patch=$dir/lock-patches/0001-align-with-the-other-applications.patch
     echo
     diff -u --label a/Cargo.lock --label b/Cargo.lock Cargo.lock.orig Cargo.lock || true
 } > "$patch"
+(cd "$dir/debian/patches" && ls ./*.patch | sed "s|^\./||" | sort > series)
 echo "$(rg -c '^\+version' "$patch") crates moved; $(echo "$left" | rg -c . || echo 0) left: $patch"
 [ -z "$left" ] || echo "$left" | sed 's/^/  left: /'
