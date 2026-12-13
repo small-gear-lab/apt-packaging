@@ -42,6 +42,12 @@ if [ "$rebuild" = 1 ] || ! docker image inspect "$image" >/dev/null 2>&1; then
     docker build --pull --build-arg RELEASE="$codename" --build-arg UID="$(id -u)" --build-arg GID="$(id -g)" \
         -t "$image" "$here/build-env"
 fi
+# The image with the crates installed (scripts/crates-image.sh), when it was made on this very base image: the crates are not installed again in every container.
+crates_image=$image-crates
+if docker image inspect "$crates_image" >/dev/null 2>&1 \
+    && [ "$(docker image inspect "$crates_image" --format '{{index .Config.Labels "sgl.base"}}')" = "$(docker image inspect "$image" --format '{{.Id}}')" ]; then
+    image=$crates_image
+fi
 
 # our repository of this release as an apt source, if it has been made (an empty one has no InRelease yet)
 repo=$here/repos/small-gear-lab/$codename
