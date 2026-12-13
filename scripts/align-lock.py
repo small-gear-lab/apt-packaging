@@ -4,7 +4,8 @@
   scripts/align-lock.py <codename> <lock-file> <crates-directory-of-this-application>
 
 cargo gives a compiled crate a hash that includes the versions of every crate below it: one crate of another version (libc, unicode-ident, syn) and everything
-above it is compiled again. The versions that the other applications use are in their lists of crate packages (<data>/sgl-packaging/<codename>/*/crates/**/build-depends.txt).
+above it is compiled again. The versions that the other applications of the family use (the directories storytold-*) are in their lists of crate packages (<data>/sgl-packaging/<codename>/storytold-*/crates/build-depends.txt):
+only the family is aligned among itself, and not with the components of COSMIC.
 A crate of this lock with one version is moved to the version that most of the other applications use, when that version is newer than its own, compatible with it (the same
 major version, for 0.x the same minor) and used at all. Nothing is moved back: an older version could lack what the application uses. Prints `name old new` per line, and
 what it leaves alone as a comment (#).
@@ -29,7 +30,7 @@ def compatible(a, b):
 # the registry crates that the other applications use: sgl-crate-<name>-<version> (a git crate has +git...: not a candidate)
 used = defaultdict(Counter)
 apps = 0
-for f in sorted(data.glob("**/crates/**/build-depends.txt")) + sorted(data.glob("**/crates/build-depends.txt")):
+for f in sorted(data.glob("storytold-*/crates/build-depends.txt")):
     if f.parent.resolve() == own_dir: continue
     apps += 1
     for line in f.read_text().replace(",", "\n").splitlines():

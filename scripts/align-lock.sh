@@ -4,7 +4,7 @@
 #
 #   scripts/align-lock.sh <packaging-directory> [<version>]       e.g. packaging/storytold-filmcraft
 #
-# Unpacks the orig, asks scripts/align-lock.py which crates to move (newer, compatible, used by the other applications), moves them with `cargo update --precise`
+# Unpacks the orig, asks scripts/align-lock.py which crates to move (newer, compatible, used by the other applications of the storytold family), moves them with `cargo update --precise`
 # (the network: the only step that needs it) and writes the difference of the two Cargo.lock as the patch. What cargo cannot move (a crate of another repository that
 # asks for ~2.3, or a pinned =x.y.z) is left and listed. Run it again after the other applications have moved; build.sh applies the patch in fetch, crates and build.
 set -euo pipefail
@@ -42,7 +42,7 @@ mkdir -p "$dir/lock-patches"
 patch=$dir/lock-patches/0001-align-with-the-other-applications.patch
 {
     echo "Description: the crates of Cargo.lock in the version that the other applications use"
-    echo " Made by scripts/align-lock.sh (cargo update --precise, from the versions in the crate lists of the other applications); build.sh applies it to Cargo.lock"
+    echo " Made by scripts/align-lock.sh (cargo update --precise, from the versions in the crate lists of the other storytold applications); build.sh applies it to Cargo.lock"
     echo " in fetch, crates and build, so that the compiled crates are shared with them. Not moved (cargo cannot, or no other application uses a newer one): $(echo "$left" | rg -c . || echo 0)."
     echo "Forwarded: not-needed"
     echo

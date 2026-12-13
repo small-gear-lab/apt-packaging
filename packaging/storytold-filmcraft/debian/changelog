@@ -1,7 +1,7 @@
 storytold-filmcraft (0.20.1-1~smallgearlab26.04.2) resolute; urgency=medium
 
-  * Cargo.lock in the versions of the crates that the other applications use (lock-patches/0001-align-with-the-other-applications.patch, made by scripts/align-lock.sh: 84 crates
-    moved, none back), so that the compiled crates are shared with them and with the components of COSMIC. The program is built from the same source.
+  * Cargo.lock in the versions of the crates that the other storytold applications use (lock-patches/0001-align-with-the-other-applications.patch, made by scripts/align-lock.sh:
+    27 crates moved, none back), so that the compiled crates are shared with them. The program is built from the same source.
 
  -- marie-222 <289302950+marie-222@users.noreply.github.com>  Mon, 14 Dec 2026 15:00:00 +0900
 
