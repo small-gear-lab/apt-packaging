@@ -130,7 +130,6 @@ fetch)
     echo "vendored into $orig ($(du -h "$orig" | cut -f1))"
     ;;
 crates)
-    case "$comp" in cosmic-comp) echo "$comp: stays with its vendor/ (no crate packages)"; exit 0 ;; esac
     [ -f "$orig" ] || { echo "run '$0 fetch $comp' first" >&2; exit 1; }
     sgl_cargo=${SGL_CARGO:-$(command -v sgl-cargo || true)}
     [ -x "$sgl_cargo" ] || { echo "sgl-cargo is not installed (cargo install --path ~/work/small-gear-lab/sgl-cargo)" >&2; exit 1; }
@@ -139,9 +138,17 @@ crates)
     tar -xJf "$orig" -C "$tmp"
     tree=$tmp/$comp-$upstream
     [ -f "$tree/Cargo.lock" ] || { echo "$comp: no Cargo.lock (not a Rust application): no crates"; exit 0; }
+    # A patch of a vendored crate (debian/<comp>/vendor-patches/*.patch: cosmic-comp's protocol of cosmic-protocols) is applied to the vendor tree here, and the crate
+    # becomes a package of its own, the variant named in vendor-patches/VARIANT (URL=NAME per line): the crate of the unpatched source stays as it is for the others.
+    variants=()
+    vp=("$here/debian/$comp"/vendor-patches/*.patch)
+    if [ -e "${vp[0]}" ]; then
+        for p in "${vp[@]}"; do patch -d "$tree" -p1 --no-backup-if-mismatch -s < "$p"; done
+        while read -r v; do [ -n "$v" ] && variants+=(--variant-source "$v"); done < "$here/debian/$comp/vendor-patches/VARIANT"
+    fi
     # what <codename>-crates has already is not made again (a crate of the same name and version is the same crate), only listed for the application
     SGL_REPREPRO_RELEASE=$codename sgl-reprepro list "$codename-crates" | awk '{print $2}' | sort -u > "$tmp/have"
-    "$sgl_cargo" debs --app "$comp" --vendor "$tree/vendor" --lock "$tree/Cargo.lock" --config "$tree/.cargo/config.toml" --out "$tmp/out" --have "$tmp/have"
+    "$sgl_cargo" debs --app "$comp" --vendor "$tree/vendor" --lock "$tree/Cargo.lock" --config "$tree/.cargo/config.toml" --out "$tmp/out" --have "$tmp/have" "${variants[@]}"
     new=("$tmp"/out/crates/*.deb)
     if [ -e "${new[0]}" ]; then
         SGL_REPREPRO_RELEASE=$codename sgl-reprepro includedeb "$codename-crates" "${new[@]}"
