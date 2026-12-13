@@ -34,15 +34,16 @@ nc=()
 cmd=${1:-}
 version=${2:-4.1.0}
 ubuntu_rev=1ubuntu1
-dl=$HOME/.cache/openssl4-dl
-orig=$dl/orig/openssl_$version.orig.tar.gz
+dl=${XDG_CACHE_HOME:-$HOME/.cache}/openssl4-dl
+origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/openssl4/orig   # the sources the debs are built from: not a cache
+orig=$origdir/openssl_$version.orig.tar.gz
 bd=$dl/deb/build
 work=$bd/openssl-$version
 
 case "$cmd" in
 fetch)
-    mkdir -p "$dl/orig"
-    cd "$dl/orig"
+    mkdir -p "$origdir"
+    cd "$origdir"
     # pull-lp-source verifies the .dsc and the files against Launchpad's checksums.
     if [ ! -f "$orig" ] || [ ! -f "$orig.asc" ]; then
         if ! pull-lp-source --download-only openssl "$version-$ubuntu_rev"; then

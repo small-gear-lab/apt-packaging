@@ -30,8 +30,8 @@ done
 set -- ${args[@]+"${args[@]}"}
 version=${1:-2.56.1}
 repo=git/git
-dl=$HOME/.cache/git-dl/dl
-root=$HOME/.cache/git-dl/build
+dl=${XDG_CACHE_HOME:-$HOME/.cache}/git-dl/dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/git-dl/build
 work=$root/git-$version
 
 if [ "$(sed -n '1s/^git (1:\([0-9.]*\)-.*/\1/p' "$here/debian/changelog")" != "$version" ]; then

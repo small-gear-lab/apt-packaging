@@ -28,7 +28,7 @@ key_fpr=108F66205EAEB0AAA8DD5E1C85AB96E6FA1BE5FE   # Rust Language (Tag and Rele
 if [ "$(sed -n '1s/^sgl-rust-[0-9.]* (\([0-9.]*\)-.*/\1/p' "$here/debian/changelog")" != "$version" ]; then
     echo "debian/changelog does not start with sgl-rust-$minor ($version-...)" >&2; exit 1
 fi
-root=$HOME/.cache/sgl-rust-dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/sgl-rust-dl
 dl=$root/dl
 work=$root/work
 rm -rf "$work" "$root/out"; mkdir -p "$dl" "$work" "$root/out"

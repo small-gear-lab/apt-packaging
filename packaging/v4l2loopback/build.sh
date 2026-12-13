@@ -32,7 +32,7 @@ sha256=${SHA256:-21a17702648aa6a937b88a93bd71ef9f547815ead28719cafcfcc247396643d
 revision=${REVISION:-1}
 version="${upstream}-1~smallgearlab${revision}"
 
-root=$HOME/.cache/v4l2loopback-dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/v4l2loopback-dl
 rm -rf "$root/work" "$root/out"
 mkdir -p "$root/dl" "$root/work" "$root/out"
 

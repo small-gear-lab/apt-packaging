@@ -16,7 +16,7 @@ done
 here=$(cd "$(dirname "$0")" && pwd)
 version=$(sed -n '1s/^sgl-clamav-scan (\(.*\)) .*/\1/p' "$here/debian/changelog")
 [ -n "$version" ] || { echo "no version in debian/changelog" >&2; exit 1; }
-root=$HOME/.cache/sgl-clamav-scan-dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/sgl-clamav-scan-dl
 rm -rf "$root/work" "$root/out"
 pkg=$root/work/pkg
 doc=$pkg/usr/share/doc/sgl-clamav-scan

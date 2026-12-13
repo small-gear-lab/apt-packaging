@@ -24,8 +24,9 @@ here=$(cd "$(dirname "$0")" && pwd)
 cmd=${1:-}
 commit=9710da1eacb3be272583c3224dcb70f9da6eadbb
 version=0~git20260930.9710da1
-dl=$HOME/.cache/fonts-shippori-mincho-dl
-src=$dl/orig/upstream
+dl=${XDG_CACHE_HOME:-$HOME/.cache}/fonts-shippori-mincho-dl
+origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/fonts-shippori-mincho/orig   # the sources the debs are built from: not a cache
+src=$origdir/upstream
 bd=$dl/deb/build
 work=$bd/fonts-shippori-mincho-$version
 base=https://raw.githubusercontent.com/google/fonts/$commit/ofl/shipporimincho
@@ -66,7 +67,7 @@ build)
     mkdir -p "$bd"
     rm -rf "$work"
     mkdir -p "$work"
-    tar -C "$dl/orig" -czf "$bd/fonts-shippori-mincho_$version.orig.tar.gz" upstream
+    tar -C "$origdir" -czf "$bd/fonts-shippori-mincho_$version.orig.tar.gz" upstream
     cp -a "$src" "$work/upstream"
     rsync -a "$here/debian/" "$work/debian/"
     cd "$work"

@@ -24,7 +24,7 @@ else
     version=$(printf '%s\n' "$url" | sed -n 's|.*/linux/x64/\([0-9][0-9.]*\)/.*|\1|p')
     [ -n "$version" ] || { echo "no version in $url" >&2; exit 1; }
 fi
-root=$HOME/.cache/discord-dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/discord-dl
 mkdir -p "$root/dl" "$root/out"
 file=discord_${version}_amd64.deb
 echo "== $url"

@@ -38,8 +38,9 @@ cmd=${1:-}
 # archive cannot tell. NGTCP2_VERSION=<x.y.z> forces one.
 version=${NGTCP2_VERSION:-$(apt-cache showsrc ngtcp2 2>/dev/null | awk '/^Version:/ { v = $2; sub(/^[0-9]+:/, "", v); sub(/-.*/, "", v); print v }' | sort -V | tail -n 1)}
 version=${version:-1.16.0}
-dl=$HOME/.cache/ngtcp2-crypto-rustls-dl
-orig=$dl/orig/ngtcp2_$version.orig.tar.xz
+dl=${XDG_CACHE_HOME:-$HOME/.cache}/ngtcp2-crypto-rustls-dl
+origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/ngtcp2-crypto-rustls/orig   # the sources the debs are built from: not a cache
+orig=$origdir/ngtcp2_$version.orig.tar.xz
 bd=$dl/deb/build
 work=$bd/ngtcp2-crypto-rustls-$version
 
@@ -53,11 +54,11 @@ build_env() {
 
 case "$cmd" in
 fetch)
-    mkdir -p "$dl/orig"
-    cd "$dl/orig"
+    mkdir -p "$origdir"
+    cd "$origdir"
     apt-get source --download-only ngtcp2 >/dev/null
     [ -f "$orig" ] || { echo "no ngtcp2_$version.orig.tar.xz after apt-get source: another version?" >&2; exit 1; }
-    ls -l "$dl/orig"
+    ls -l "$origdir"
     ;;
 build)
     [ -f "$orig" ] || { echo "run '$0 fetch' first" >&2; exit 1; }

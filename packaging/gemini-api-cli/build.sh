@@ -28,8 +28,8 @@ done
 set -- ${args[@]+"${args[@]}"}
 version=${1:-0.7.0}
 repo=google-gemini/gemini-api-cli
-dl=$HOME/.cache/gemini-api-cli-dl/dl
-root=$HOME/.cache/gemini-api-cli-dl/build
+dl=${XDG_CACHE_HOME:-$HOME/.cache}/gemini-api-cli-dl/dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/gemini-api-cli-dl/build
 work=$root/gemini-api-cli-$version
 
 if [ "$(sed -n '1s/^gemini-api-cli (\([0-9.]*\)-.*/\1/p' "$here/debian/changelog")" != "$version" ]; then

@@ -14,7 +14,7 @@ done
 here=$(cd "$(dirname "$0")" && pwd)
 version=$(sed -n '1s/^sgl-compat-names (\(.*\)) .*/\1/p' "$here/debian/changelog")
 [ -n "$version" ] || { echo "no version in debian/changelog" >&2; exit 1; }
-root=$HOME/.cache/sgl-compat-names-dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/sgl-compat-names-dl
 rm -rf "$root/work" "$root/out"
 pkg=$root/work/pkg
 mkdir -p "$pkg/DEBIAN" "$pkg/usr/bin" "$pkg/usr/share/man/man1" "$pkg/usr/share/bash-completion/completions" "$pkg/usr/share/doc/sgl-compat-names" "$root/out"

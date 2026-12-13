@@ -27,8 +27,8 @@ set -- ${args[@]+"${args[@]}"}
 debver=${1:-1.27.5-1}
 upstream=${debver%-*}
 base=https://deb.debian.org/debian/pool/main/g/golang-1.27
-dl=$HOME/.cache/golang-dl/dl
-root=$HOME/.cache/golang-dl/build
+dl=${XDG_CACHE_HOME:-$HOME/.cache}/golang-dl/dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/golang-dl/build
 . /etc/os-release
 mkdir -p "$dl" "$root"
 

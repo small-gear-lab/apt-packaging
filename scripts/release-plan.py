@@ -18,6 +18,9 @@ here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 repos = os.path.join(here, "repos", "small-gear-lab")
 
 # directories whose steps cannot be read from the header of build.sh; {source} is replaced
+# the cache directory of the user (XDG_CACHE_HOME, ~/.cache by default); the container has its own home, with the default
+CACHE = os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache")
+
 # where, besides .cache, the debs of a directory end up in the home of the container
 DEB_ROOTS = {"mozc": [".local/src/mozc"]}
 
@@ -123,7 +126,7 @@ def main():
         print(f"L{lvl} {s:<28} {d:<24} -> {suite:<18} {'DONE ' if done else ''}{' ; '.join(' '.join(x) or '(plain)' for x in steps)}")
     if not a.run:
         return
-    state = os.path.expanduser(f"~/.cache/sgl-build/{a.to}")
+    state = os.path.join(CACHE, "sgl-build", a.to)
     os.makedirs(state, exist_ok=True)
     stat = open(os.path.join(state, "status.tsv"), "a")
     env = dict(os.environ, SGL_REPREPRO_RELEASE=a.to, PATH=os.path.expanduser("~/.cargo/bin") + ":" + os.environ["PATH"])
@@ -141,7 +144,7 @@ def main():
                 for st in steps:
                     subprocess.run([os.path.join(here, "scripts", "build-in-release.sh"), a.to, d, *st], check=True)
                 built_dirs.add(key)
-            home = os.path.expanduser(f"~/.cache/sgl-build/{a.to}/home")
+            home = os.path.join(CACHE, "sgl-build", a.to, "home")
             # the debs of a build are somewhere in .cache of the container's home; mozc's are in .local/src/mozc (see DEB_ROOTS)
             roots = [os.path.join(home, ".cache")] + [os.path.join(home, r) for r in DEB_ROOTS.get(d, [])]
             debs = [f for r in roots for f in glob.glob(os.path.join(r, "**", "*.deb"), recursive=True)

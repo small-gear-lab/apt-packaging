@@ -27,12 +27,13 @@ set -- ${args[@]+"${args[@]}"}
 here=$(cd "$(dirname "$0")" && pwd)
 version=${1:-1.4.1}
 repo=royshil/obs-backgroundremoval
-root=$HOME/.cache/obs-backgroundremoval-dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/obs-backgroundremoval-dl
+origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/obs-backgroundremoval/orig   # the sources the debs are built from: not a cache
 rm -rf "$root/work" "$root/out"
-mkdir -p "$root/orig" "$root/work" "$root/out"
+mkdir -p "$origdir" "$root/work" "$root/out"
 
 tar_name=obs-backgroundremoval-$version.tar.gz
-orig=$root/orig/obs-backgroundremoval_$version.orig.tar.gz
+orig=$origdir/obs-backgroundremoval_$version.orig.tar.gz
 if [ ! -f "$orig" ]; then
     echo "##### downloading $tar_name"
     curl -fsSL -m 600 -o "$orig" "https://github.com/$repo/archive/refs/tags/$version.tar.gz"

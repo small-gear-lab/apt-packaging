@@ -31,8 +31,8 @@ for a in "$@"; do
 done
 set -- ${args[@]+"${args[@]}"}
 version=${1:-0.13.0}
-dl=$HOME/.cache/nvim-dl/dl
-root=$HOME/.cache/nvim-dl/build
+dl=${XDG_CACHE_HOME:-$HOME/.cache}/nvim-dl/dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/nvim-dl/build
 work=$root/neovim-$version
 curl() { env -u LD_LIBRARY_PATH /usr/bin/curl -fsSL "$@"; }
 

@@ -27,7 +27,7 @@ upstream=${syn_version%-*}
 revision=${REVISION:-1}
 new_version="${syn_version}+smallgearlab${revision}"
 
-root=$HOME/.cache/evdi-dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/evdi-dl
 rm -rf "$root/work" "$root/out"
 mkdir -p "$root/dl" "$root/work" "$root/out"
 

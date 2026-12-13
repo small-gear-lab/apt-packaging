@@ -23,8 +23,8 @@ for a in "$@"; do
 done
 set -- ${args[@]+"${args[@]}"}
 version=${1:-1.9.3}
-dl=$HOME/.cache/ios-webkit-debug-proxy-dl/dl
-root=$HOME/.cache/ios-webkit-debug-proxy-dl/build
+dl=${XDG_CACHE_HOME:-$HOME/.cache}/ios-webkit-debug-proxy-dl/dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/ios-webkit-debug-proxy-dl/build
 work=$root/ios-webkit-debug-proxy-$version
 
 if [ "$(sed -n '1s/^ios-webkit-debug-proxy (\([0-9.]*\)-.*/\1/p' "$here/debian/changelog")" != "$version" ]; then

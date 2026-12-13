@@ -23,7 +23,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 version=${1:-0.17.2}
 number=${2:-2}
 deb_version="${version}-1~smallgearlab${number}"
-work=$HOME/.cache/nvim-dl/neovide/patched-$version
+work=${XDG_CACHE_HOME:-$HOME/.cache}/nvim-dl/neovide/patched-$version
 maintainer='small-gear-lab <289302950+marie-222@users.noreply.github.com>'
 curl() { env -u LD_LIBRARY_PATH /usr/bin/curl -fsSL "$@"; }
 

@@ -26,8 +26,8 @@ done
 set -- ${args[@]+"${args[@]}"}
 version=${1:-1.13.2}
 repo=ninja-build/ninja
-dl=$HOME/.cache/ninja-build-dl/dl
-root=$HOME/.cache/ninja-build-dl/build
+dl=${XDG_CACHE_HOME:-$HOME/.cache}/ninja-build-dl/dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/ninja-build-dl/build
 work=$root/ninja-build-$version
 
 if [ "$(sed -n '1s/^ninja-build (\([0-9.]*\)-.*/\1/p' "$here/debian/changelog")" != "$version" ]; then

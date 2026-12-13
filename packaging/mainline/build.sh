@@ -28,8 +28,8 @@ done
 set -- ${args[@]+"${args[@]}"}
 version=${1:-1.4.15}
 repo=bkw777/mainline
-dl=$HOME/.cache/mainline-dl/dl
-root=$HOME/.cache/mainline-dl/build
+dl=${XDG_CACHE_HOME:-$HOME/.cache}/mainline-dl/dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/mainline-dl/build
 work=$root/mainline-$version
 
 if [ "$(sed -n '1s/^mainline (\([0-9.]*\)-.*/\1/p' "$here/debian/changelog")" != "$version" ]; then

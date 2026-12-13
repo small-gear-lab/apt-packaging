@@ -23,8 +23,8 @@ set -- ${args[@]+"${args[@]}"}
 version=${2:-2:1.27~1}
 upstream=${version#*:}            # 1.27~1: the file names have no epoch
 base=http://archive.ubuntu.com/ubuntu/pool/main/g/golang-defaults
-dl=$HOME/.cache/golang-defaults-dl/dl
-root=$HOME/.cache/golang-defaults-dl/build
+dl=${XDG_CACHE_HOME:-$HOME/.cache}/golang-defaults-dl/dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/golang-defaults-dl/build
 . /etc/os-release
 mkdir -p "$dl" "$root"
 

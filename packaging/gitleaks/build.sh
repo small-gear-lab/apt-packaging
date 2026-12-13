@@ -27,8 +27,8 @@ done
 set -- ${args[@]+"${args[@]}"}
 version=${1:-8.30.1}
 repo=gitleaks/gitleaks
-dl=$HOME/.cache/gitleaks-dl/dl
-root=$HOME/.cache/gitleaks-dl/build
+dl=${XDG_CACHE_HOME:-$HOME/.cache}/gitleaks-dl/dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/gitleaks-dl/build
 work=$root/gitleaks-$version
 
 if [ "$(sed -n '1s/^gitleaks (\([0-9.]*\)-.*/\1/p' "$here/debian/changelog")" != "$version" ]; then

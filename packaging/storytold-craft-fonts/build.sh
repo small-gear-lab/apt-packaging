@@ -20,7 +20,7 @@ done
 set -- ${args[@]+"${args[@]}"}
 here=$(cd "$(dirname "$0")" && pwd)
 version=1
-bd=$HOME/.cache/storytold-craft-fonts-dl/deb/build
+bd=${XDG_CACHE_HOME:-$HOME/.cache}/storytold-craft-fonts-dl/deb/build
 work=$bd/storytold-craft-fonts-$version
 case "${1:-}" in
 build)

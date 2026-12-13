@@ -18,7 +18,7 @@ debrepack() {
     local noclean=0 a
     for a in "$@"; do [ "$a" = --no-clean ] && noclean=1; done
     local here; here=$(cd "$(dirname "${BASH_SOURCE[1]}")" && pwd)
-    local root=$HOME/.cache/$src-dl dl work
+    local root=${XDG_CACHE_HOME:-$HOME/.cache}/$src-dl dl work
     dl=$root/dl; work=$root/build/$src-$up
     if [ "$(sed -n "1s/^$src (\([0-9]\+:\)\{0,1\}\([^ -]*\)-.*/\2/p" "$here/debian/changelog")" != "$up" ]; then
         echo "debian/changelog does not start with $src ($up-...)" >&2; return 1

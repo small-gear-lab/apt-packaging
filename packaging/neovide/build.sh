@@ -25,7 +25,7 @@ version=${1:-0.17.2}
 number=${2:-1}
 deb_version="${version}-1~smallgearlab${number}"
 asset=neovide-linux-x86_64.tar.gz
-work=$HOME/.cache/nvim-dl/neovide/build-$version
+work=${XDG_CACHE_HOME:-$HOME/.cache}/nvim-dl/neovide/build-$version
 maintainer='small-gear-lab <289302950+marie-222@users.noreply.github.com>'
 curl() { env -u LD_LIBRARY_PATH /usr/bin/curl -fsSL "$@"; }
 

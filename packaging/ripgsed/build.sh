@@ -27,8 +27,8 @@ done
 set -- ${args[@]+"${args[@]}"}
 version=${1:-0.2.2}
 repo=small-gear-lab/ripgsed
-dl=$HOME/.cache/ripgsed-dl/dl
-root=$HOME/.cache/ripgsed-dl/build
+dl=${XDG_CACHE_HOME:-$HOME/.cache}/ripgsed-dl/dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/ripgsed-dl/build
 work=$root/ripgsed-$version
 
 if [ "$(sed -n '1s/^ripgsed (\([0-9.]*\)-.*/\1/p' "$here/debian/changelog")" != "$version" ]; then

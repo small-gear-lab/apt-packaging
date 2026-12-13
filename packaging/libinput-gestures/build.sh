@@ -26,8 +26,8 @@ done
 set -- ${args[@]+"${args[@]}"}
 version=${1:-2.81}
 repo=bulletmark/libinput-gestures
-dl=$HOME/.cache/libinput-gestures-dl/dl
-root=$HOME/.cache/libinput-gestures-dl/build
+dl=${XDG_CACHE_HOME:-$HOME/.cache}/libinput-gestures-dl/dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/libinput-gestures-dl/build
 work=$root/libinput-gestures-$version
 
 if [ "$(sed -n '1s/^libinput-gestures (\([0-9.]*\)-.*/\1/p' "$here/debian/changelog")" != "$version" ]; then

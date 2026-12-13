@@ -16,7 +16,7 @@ done
 . "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../../scripts/lib/debian-repack.sh"
 export DEBREPACK_ORIG_EXT=gz
 version=33.0.3
-orig=$HOME/.cache/obs-studio-dl/dl/obs-studio_$version.orig.tar.gz
+orig=${XDG_CACHE_HOME:-$HOME/.cache}/obs-studio-dl/dl/obs-studio_$version.orig.tar.gz
 mkdir -p "$(dirname "$orig")"
 tree=dcbacdf62df4aa84067b4d3f14f8918839ac360b3bf4f9ad3f9c1f0419ee9f51
 [ -f "$orig" ] || "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/assemble-orig.sh" "$version" "$orig" "$tree"

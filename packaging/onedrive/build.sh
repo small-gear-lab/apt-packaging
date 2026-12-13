@@ -30,8 +30,8 @@ for a in "$@"; do
 done
 set -- ${args[@]+"${args[@]}"}
 version=${1:-2.5.12}
-dl=$HOME/.cache/onedrive-dl/dl
-root=$HOME/.cache/onedrive-dl/build
+dl=${XDG_CACHE_HOME:-$HOME/.cache}/onedrive-dl/dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/onedrive-dl/build
 work=$root/onedrive-$version
 
 if [ "$(sed -n '1s/^onedrive (\([0-9.]*\)-.*/\1/p' "$here/debian/changelog")" != "$version" ]; then

@@ -27,7 +27,7 @@ aja_orig_url=https://ppa.launchpadcontent.net/obsproject/obs-studio/ubuntu/pool/
 aja_orig_sha=45de0a4d5742066ecc3101888c1b10f9da92aac49758c82ba455458adf7159cf
 
 repo=obsproject/obs-studio
-root=$HOME/.cache/obs-studio-dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/obs-studio-dl
 dl=$root/dl
 work=$root/assemble/$version
 mkdir -p "$dl" "$root/assemble"

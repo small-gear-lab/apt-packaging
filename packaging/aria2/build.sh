@@ -28,14 +28,15 @@ nc=()
 [ "$noclean" = 1 ] && nc=(-nc)
 cmd=${1:-}
 version=${2:-1.37.0}
-dl=$HOME/.cache/aria2-dl
-orig=$dl/orig/aria2_$version.orig.tar.gz
+dl=${XDG_CACHE_HOME:-$HOME/.cache}/aria2-dl
+origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/aria2/orig   # the sources the debs are built from: not a cache
+orig=$origdir/aria2_$version.orig.tar.gz
 bd=$dl/deb/build
 work=$bd/aria2-$version
 
 case "$cmd" in
 fetch)
-    mkdir -p "$dl/orig"
+    mkdir -p "$origdir"
     # apt-get source reads deb-src from /etc/apt/sources.list.d/ubuntu.sources. Only the orig tarball is kept.
     tmp=$(mktemp -d "$dl/fetch.XXXXXX")
     trap 'rm -rf "$tmp"' EXIT

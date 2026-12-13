@@ -27,8 +27,8 @@ done
 set -- ${args[@]+"${args[@]}"}
 version=${1:-0.27.2}
 repo=tree-sitter/tree-sitter
-dl=$HOME/.cache/tree-sitter-cli-dl/dl
-root=$HOME/.cache/tree-sitter-cli-dl/build
+dl=${XDG_CACHE_HOME:-$HOME/.cache}/tree-sitter-cli-dl/dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/tree-sitter-cli-dl/build
 work=$root/tree-sitter-cli-$version
 
 if [ "$(sed -n '1s/^tree-sitter-cli (\([0-9.]*\)-.*/\1/p' "$here/debian/changelog")" != "$version" ]; then

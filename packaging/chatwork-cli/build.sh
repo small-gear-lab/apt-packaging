@@ -32,8 +32,8 @@ repo=small-gear-lab/chatwork-cli
 upstream=$(sed -n '1s/^chatwork-cli (\(.*\)-[^-]*).*/\1/p' "$here/debian/changelog")
 short=${upstream##*.}
 [ "${commit#"$short"}" != "$commit" ] || { echo "debian/changelog says commit $short, the commit asked for is $commit" >&2; exit 1; }
-dl=$HOME/.cache/chatwork-cli-dl/dl
-root=$HOME/.cache/chatwork-cli-dl/build
+dl=${XDG_CACHE_HOME:-$HOME/.cache}/chatwork-cli-dl/dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/chatwork-cli-dl/build
 work=$root/chatwork-cli-$upstream
 mkdir -p "$dl" "$root"
 

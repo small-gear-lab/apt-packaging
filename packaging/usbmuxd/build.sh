@@ -37,8 +37,8 @@ here=$(cd "$(dirname "$0")" && pwd)
 noclean=0
 for a in "$@"; do [ "$a" = --no-clean ] && noclean=1; done
 version=$base+git$date.${commit:0:7}
-dl=$HOME/.cache/usbmuxd-dl/dl
-root=$HOME/.cache/usbmuxd-dl/build
+dl=${XDG_CACHE_HOME:-$HOME/.cache}/usbmuxd-dl/dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/usbmuxd-dl/build
 work=$root/usbmuxd-$version
 
 if [ "$(sed -n '1s/^usbmuxd (\(.*\)-[^-]*) .*/\1/p' "$here/debian/changelog")" != "$version" ]; then

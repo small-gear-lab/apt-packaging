@@ -34,7 +34,7 @@ here=$(cd "$(dirname "$0")/.." && pwd)
 [ -x "$here/packaging/$package/build.sh" ] \
     || { echo "no packaging/$package/build.sh" >&2; exit 1; }
 image=sgl-build:$codename
-state=$HOME/.cache/sgl-build/$codename
+state=${XDG_CACHE_HOME:-$HOME/.cache}/sgl-build/$codename
 mkdir -p "$state/home/.local/share/apt"   # the mount point, made here so that it belongs to the user (docker would make it root's)
 
 if [ "$rebuild" = 1 ] || ! docker image inspect "$image" >/dev/null 2>&1; then
@@ -104,7 +104,7 @@ src="printf 'Acquire::http::Timeout \"30\";\nAcquire::https::Timeout \"30\";\nAc
 # `~smallgearlab<anything>` becomes `~smallgearlab<VERSION_ID>.1` (or `+smallgearlab...`) and the distribution becomes the
 # codename (docs/README.md, "Version rules"). The files of this tree are not touched. For the release a package was written
 # for (the same distribution) nothing changes.
-prep='w=$HOME/.cache/sgl-work/'"$package"'; rm -rf $w; mkdir -p $w;
+prep='w=${XDG_CACHE_HOME:-$HOME/.cache}/sgl-work/'"$package"'; rm -rf $w; mkdir -p $w;
   tar -C "'"$here"'" --exclude=./repos --exclude=./.git -cf - . | tar -C $w -xf -;
   . /etc/os-release;
   find $w/packaging/'"$package"' -path "*debian*" -name changelog | while read -r c; do

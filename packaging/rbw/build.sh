@@ -27,8 +27,8 @@ done
 set -- ${args[@]+"${args[@]}"}
 version=${1:-1.15.0}
 repo=doy/rbw
-dl=$HOME/.cache/rbw-dl/dl
-root=$HOME/.cache/rbw-dl/build
+dl=${XDG_CACHE_HOME:-$HOME/.cache}/rbw-dl/dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/rbw-dl/build
 work=$root/rbw-$version
 
 if [ "$(sed -n '1s/^rbw (\([0-9.]*\)-.*/\1/p' "$here/debian/changelog")" != "$version" ]; then

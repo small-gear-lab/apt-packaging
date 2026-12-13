@@ -27,8 +27,8 @@ done
 set -- ${args[@]+"${args[@]}"}
 version=${1:-0.1.1}
 repo=isaacphi/mcp-language-server
-dl=$HOME/.cache/mcp-language-server-dl/dl
-root=$HOME/.cache/mcp-language-server-dl/build
+dl=${XDG_CACHE_HOME:-$HOME/.cache}/mcp-language-server-dl/dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/mcp-language-server-dl/build
 work=$root/mcp-language-server-$version
 
 if [ "$(sed -n '1s/^mcp-language-server (\([0-9.]*\)-.*/\1/p' "$here/debian/changelog")" != "$version" ]; then

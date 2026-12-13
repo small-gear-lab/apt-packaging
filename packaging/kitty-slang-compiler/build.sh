@@ -30,7 +30,7 @@ number=${2:-1}
 deb_version="${version}-1~smallgearlab${number}"
 asset="slang-${version}-linux-x86_64-glibc-2.27.tar.gz"
 prefix=usr/lib/kitty-slang-compiler
-work=$HOME/.cache/kitty-dl/slang-build/$version
+work=${XDG_CACHE_HOME:-$HOME/.cache}/kitty-dl/slang-build/$version
 maintainer='small-gear-lab <289302950+marie-222@users.noreply.github.com>'
 
 mkdir -p "$work/dl"

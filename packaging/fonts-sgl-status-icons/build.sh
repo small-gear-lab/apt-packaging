@@ -28,7 +28,7 @@ if [ "${1:-}" = "--regen" ]; then regen=1; shift; fi
 version=${1:-1.0.0}
 revision=${2:-2}
 pkg=fonts-sgl-status-icons
-work=$HOME/.cache/$pkg-build
+work=${XDG_CACHE_HOME:-$HOME/.cache}/$pkg-build
 maintainer='small-gear-lab <289302950+marie-222@users.noreply.github.com>'
 
 if [ "$regen" = 1 ]; then

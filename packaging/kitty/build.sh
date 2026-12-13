@@ -36,7 +36,7 @@ done
 set -- ${args[@]+"${args[@]}"}
 cmd=${1:-}
 version=${2:-0.51.1}
-work=$HOME/.cache/kitty-dl/deb/build/kitty-$version
+work=${XDG_CACHE_HOME:-$HOME/.cache}/kitty-dl/deb/build/kitty-$version
 
 # The Symbols Nerd Font Mono. Ubuntu's source package carried a copy of it inside debian/ (Nerd Fonts v3.2.1,
 # older than what kitty ships); it is not kept in this repository. Instead the font follows kitty: it is taken
@@ -46,9 +46,9 @@ work=$HOME/.cache/kitty-dl/deb/build/kitty-$version
 # nothing about the font is pinned here, and a new kitty version brings its own font. The license documents
 # of the Nerd Fonts release that font comes from are fetched too and shipped next to it (see below); this
 # directory keeps neither the font nor those documents.
-kitty_dl=$HOME/.cache/kitty-dl/v$version
+kitty_dl=${XDG_CACHE_HOME:-$HOME/.cache}/kitty-dl/v$version
 nerd_ttf=SymbolsNerdFontMono-Regular.ttf
-nerd_cache=$HOME/.cache/kitty-dl/nerd-fonts/from-kitty-$version
+nerd_cache=${XDG_CACHE_HOME:-$HOME/.cache}/kitty-dl/nerd-fonts/from-kitty-$version
 kovid_fpr=3CE1780F78DD88DF45194FD706BC317B515ACE7C # Kovid Goyal (New longer key), signer of kitty's archives
 
 nerd_notices=$nerd_cache/notices
@@ -124,7 +124,7 @@ fetch_nerd_font() {
 # the fingerprint is pinned in kovid_fpr).
 verify_kovid() {
     local file=$1 gh out
-    gh=$(mktemp -d "$HOME/.cache/kitty-dl/gnupg.XXXXXX")
+    gh=$(mktemp -d "${XDG_CACHE_HOME:-$HOME/.cache}/kitty-dl/gnupg.XXXXXX")
     chmod 700 "$gh"
     env -u LD_LIBRARY_PATH /usr/bin/curl -fsS https://calibre-ebook.com/signatures/kovid.gpg \
         | GNUPGHOME=$gh gpg --quiet --import
@@ -142,7 +142,7 @@ verify_kovid() {
 # `go mod vendor`: one of them removes the `toolchain` line of go.mod.
 prepare_tree() {
     local tarball=kitty-$version.tar.xz url=https://github.com/kovidgoyal/kitty/releases/download/v$version f rc=0
-    mkdir -p "$kitty_dl" "$HOME/.cache/kitty-dl/deb/build"
+    mkdir -p "$kitty_dl" "${XDG_CACHE_HOME:-$HOME/.cache}/kitty-dl/deb/build"
     for f in "$tarball" "$tarball.sig"; do
         [ -f "$kitty_dl/$f" ] || env -u LD_LIBRARY_PATH /usr/bin/curl -fsSL -o "$kitty_dl/$f" "$url/$f"
     done

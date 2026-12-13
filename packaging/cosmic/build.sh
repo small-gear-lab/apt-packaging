@@ -48,7 +48,8 @@ cmd=${1:-}
 comp=${2:-}
 [ -n "$comp" ] && [ -d "$here/debian/$comp" ] || { echo "usage: $0 fetch|build|diff <component> [--no-clean | --fresh-target]   (see --help)" >&2; exit 2; }
 
-dl=$HOME/.cache/cosmic-dl
+dl=${XDG_CACHE_HOME:-$HOME/.cache}/cosmic-dl
+origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/cosmic/orig   # the sources the debs are built from: not a cache
 out=$dl/out
 cl=$here/debian/$comp/changelog
 full=$(dpkg-parsechangelog -l "$cl" -S Version)          # 1.12.0-1~smallgearlab1
@@ -62,7 +63,7 @@ cosmic-ext-applet-runcat) repo=https://github.com/small-gear-lab/$comp; tag=v$up
 *) repo=https://github.com/pop-os/$comp ;;
 esac
 tarball=$dl/src/$comp-$tag.tar.gz
-orig=$dl/orig/${comp}_$upstream.orig.tar.xz
+orig=$origdir/${comp}_$upstream.orig.tar.xz
 bd=$dl/deb/$comp-$upstream
 work=$bd/$comp-$upstream
 
@@ -79,7 +80,7 @@ build_env() {
 
 case "$cmd" in
 fetch)
-    mkdir -p "$dl/src" "$dl/orig"
+    mkdir -p "$dl/src" "$origdir"
     [ -f "$tarball" ] || env -u LD_LIBRARY_PATH /usr/bin/curl -fsSL -o "$tarball" "$repo/archive/refs/tags/$tag.tar.gz"
     # GitHub's tag tarballs are not signed. Tie it to the tag instead: the tarball records the commit it was
     # made from, which must equal the commit the tag points at on the remote.

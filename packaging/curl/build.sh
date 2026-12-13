@@ -33,8 +33,9 @@ nc=()
 [ "$noclean" = 1 ] && nc=(-nc)
 cmd=${1:-}
 version=${2:-8.24.0}
-dl=$HOME/.cache/curl-dl
-orig=$dl/orig/curl-$version.tar.xz
+dl=${XDG_CACHE_HOME:-$HOME/.cache}/curl-dl
+origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/curl/orig   # the sources the debs are built from: not a cache
+orig=$origdir/curl-$version.tar.xz
 bd=$dl/deb/build
 work=$bd/curl-$version
 
@@ -43,8 +44,8 @@ key_fpr=27EDEAF22F3ABCEB50DB9A125CC908FDB71E12C2
 
 case "$cmd" in
 fetch)
-    mkdir -p "$dl/orig"
-    cd "$dl/orig"
+    mkdir -p "$origdir"
+    cd "$origdir"
     for f in "curl-$version.tar.xz" "curl-$version.tar.xz.asc"; do
         [ -f "$f" ] || env -u LD_LIBRARY_PATH /usr/bin/curl -fsSLO "https://curl.se/download/$f"
     done

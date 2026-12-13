@@ -23,7 +23,7 @@ version=${tag#v}
 asset=obsidian_${version}_amd64.deb
 digest=$(ghapi "repos/$repo/releases/tags/$tag" ".assets[] | select(.name==\"$asset\") | .digest")
 [ -n "$digest" ] || { echo "no asset $asset (with a digest) in $tag" >&2; exit 1; }
-root=$HOME/.cache/obsidian-dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/obsidian-dl
 mkdir -p "$root/dl" "$root/out"
 echo "== $asset"
 ghdl "$repo" "$tag" "$asset" "$root/dl/$asset"

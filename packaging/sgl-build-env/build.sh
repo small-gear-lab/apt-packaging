@@ -15,7 +15,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 version=$(sed -n '1s/^sgl-build-env (\(.*\)) .*/\1/p' "$here/debian/changelog")
 [ -n "$version" ] || { echo "no version in debian/changelog" >&2; exit 1; }
 names() { sed 's/#.*//' "$1" | awk 'NF{print $1}' | LC_ALL=C sort -u | paste -sd, - | sed 's/,/, /g'; }
-root=$HOME/.cache/sgl-build-env-dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/sgl-build-env-dl
 rm -rf "$root/work" "$root/out"
 mkdir -p "$root/out"
 

@@ -32,7 +32,7 @@ deb_version="${version}-1~smallgearlab${number}"
 registry=https://registry.npmjs.org
 pkg=@pollo-ai/cli-linux-x64
 tarball=cli-linux-x64-$version.tgz
-work=$HOME/.cache/kitty-dl/pollo-cli-build/$version
+work=${XDG_CACHE_HOME:-$HOME/.cache}/kitty-dl/pollo-cli-build/$version
 maintainer='small-gear-lab <289302950+marie-222@users.noreply.github.com>'
 
 mkdir -p "$work/dl"

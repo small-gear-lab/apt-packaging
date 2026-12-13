@@ -27,8 +27,8 @@ done
 set -- ${args[@]+"${args[@]}"}
 version=${1:-1.76.1}
 repo=rclone/rclone
-dl=$HOME/.cache/rclone-dl/dl
-root=$HOME/.cache/rclone-dl/build
+dl=${XDG_CACHE_HOME:-$HOME/.cache}/rclone-dl/dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/rclone-dl/build
 work=$root/rclone-$version
 
 if [ "$(sed -n '1s/^rclone (\([0-9.]*\)-.*/\1/p' "$here/debian/changelog")" != "$version" ]; then

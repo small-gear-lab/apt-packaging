@@ -26,8 +26,8 @@ for a in "$@"; do
 done
 set -- ${args[@]+"${args[@]}"}
 version=${1:-0.9.0}
-dl=$HOME/.cache/gyazo-mcp-server-dl/dl
-root=$HOME/.cache/gyazo-mcp-server-dl/build
+dl=${XDG_CACHE_HOME:-$HOME/.cache}/gyazo-mcp-server-dl/dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/gyazo-mcp-server-dl/build
 work=$root/gyazo-mcp-server-$version
 
 if [ "$(sed -n '1s/^gyazo-mcp-server (\([0-9.]*\)-.*/\1/p' "$here/debian/changelog")" != "$version" ]; then

@@ -29,9 +29,10 @@ done
 set -- ${args[@]+"${args[@]}"}
 cmd=${1:-}
 version=${2:-0.25.1}
-dl=$HOME/.cache/effectcraft-dl
-orig=$dl/orig/effectcraft-$version.tar.gz
-vend=$dl/orig/effectcraft-$version-cargo-home.tar.xz
+dl=${XDG_CACHE_HOME:-$HOME/.cache}/effectcraft-dl
+origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/storytold-effectcraft/orig   # the sources the debs are built from: not a cache
+orig=$origdir/effectcraft-$version.tar.gz
+vend=$origdir/effectcraft-$version-cargo-home.tar.xz
 bd=$dl/deb/build
 work=$bd/storytold-effectcraft-$version
 repo=https://github.com/storytold/effectcraft
@@ -137,8 +138,8 @@ check_prereqs() {
 
 case "$cmd" in
 fetch)
-    mkdir -p "$dl/orig"
-    cd "$dl/orig"
+    mkdir -p "$origdir"
+    cd "$origdir"
     [ -f "$orig" ] || env -u LD_LIBRARY_PATH /usr/bin/curl -fsSL -o "$orig" "$repo/archive/refs/tags/v$version.tar.gz"
     # GitHub's tag tarballs are not signed. Tie it to the tag instead: the tarball records the commit it was
     # made from, which must equal the commit the tag points at on the remote.

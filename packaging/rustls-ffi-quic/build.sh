@@ -38,9 +38,10 @@ cmd=${1:-}
 version=0.15.7
 srcversion=$version+quic4
 repo=${RUSTLS_FFI_QUIC_REPO:-$HOME/work/small-gear-lab/rustls-ffi-quic}
-dl=$HOME/.cache/rustls-ffi-quic-dl
-orig=$dl/orig/rustls-ffi-quic_$srcversion.orig.tar.xz
-vend=$dl/orig/rustls-ffi-quic_$srcversion-vendor.tar.xz
+dl=${XDG_CACHE_HOME:-$HOME/.cache}/rustls-ffi-quic-dl
+origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/rustls-ffi-quic/orig   # the sources the debs are built from: not a cache
+orig=$origdir/rustls-ffi-quic_$srcversion.orig.tar.xz
+vend=$origdir/rustls-ffi-quic_$srcversion-vendor.tar.xz
 bd=$dl/deb/build
 work=$bd/rustls-ffi-quic-$srcversion
 
@@ -126,7 +127,7 @@ fetch)
     # the source must be what is in the repository, with the Cargo.lock and the version this script expects
     [ "$(git -C "$repo" show "$commit:librustls/Cargo.toml" | sed -n 's/^version = "\(.*\)"/\1/p' | sed -n '1p')" = "$version" ] \
         || { echo "$commit has another rustls-ffi version than $version" >&2; exit 1; }
-    mkdir -p "$dl/orig"
+    mkdir -p "$origdir"
     # `git archive` of a commit is the same bytes every time (the time of every file is the commit's)
     git -C "$repo" archive --format=tar --prefix="rustls-ffi-quic-$srcversion/" "$commit" | xz -9 > "$orig"
     printf '%s\n%s\n' "$rev" "$commit" > "$here/REV"

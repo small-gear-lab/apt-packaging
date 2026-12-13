@@ -18,7 +18,7 @@ names() { sed 's/#.*//' "$1" | awk 'NF{print $1}' | LC_ALL=C sort -u | paste -sd
 depends=$(names "$here/depends")
 recommends=$(names "$here/recommends")
 
-root=$HOME/.cache/sgl-workstation-dl
+root=${XDG_CACHE_HOME:-$HOME/.cache}/sgl-workstation-dl
 rm -rf "$root/work" "$root/out"
 pkg=$root/work/pkg
 mkdir -p "$pkg/DEBIAN" "$pkg/usr/share/doc/sgl-workstation" "$root/out"

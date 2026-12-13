@@ -28,9 +28,10 @@ done
 set -- ${args[@]+"${args[@]}"}
 cmd=${1:-}
 version=${2:-0.23.1}
-dl=$HOME/.cache/photocraft-dl
-orig=$dl/orig/photocraft-$version.tar.gz
-vend=$dl/orig/photocraft-$version-vendor.tar.xz
+dl=${XDG_CACHE_HOME:-$HOME/.cache}/photocraft-dl
+origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/storytold-photocraft/orig   # the sources the debs are built from: not a cache
+orig=$origdir/photocraft-$version.tar.gz
+vend=$origdir/photocraft-$version-vendor.tar.xz
 bd=$dl/deb/build
 work=$bd/storytold-photocraft-$version
 repo=https://github.com/storytold/photocraft
@@ -134,8 +135,8 @@ check_prereqs() {
 
 case "$cmd" in
 fetch)
-    mkdir -p "$dl/orig"
-    cd "$dl/orig"
+    mkdir -p "$origdir"
+    cd "$origdir"
     [ -f "$orig" ] || env -u LD_LIBRARY_PATH /usr/bin/curl -fsSL -o "$orig" "$repo/archive/refs/tags/v$version.tar.gz"
     # GitHub's tag tarballs are not signed. Tie it to the tag instead: the tarball records the commit it was
     # made from, which must equal the commit the tag points at on the remote.
