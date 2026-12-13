@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What has to be built again for another Ubuntu release, in which order, and with which commands.
 
-  scripts/release-plan.py [--from resolute] [--to stonking] [--run] [--only name,name] [--level N] [--stop-on-error]
+  scripts/release-plan.py [--from resolute] [--to stonking] [--run] [--only name,name] [--skip name,name] [--level N] [--stop-on-error]
 
 Without --run it prints the plan: one line per source of ours that is registered in the repository of --from (the suites <from> and
 <from>-testing), in build order (scripts/own-deps.py --order), with the suite it goes to in --to, the packaging directory and the steps
@@ -72,6 +72,7 @@ def main():
     ap.add_argument("--to", default="stonking")
     ap.add_argument("--run", action="store_true")
     ap.add_argument("--only", default="")
+    ap.add_argument("--skip", default="", help="sources left out (e.g. one whose files are being edited: the container gets a copy of the working tree, uncommitted changes included)")
     ap.add_argument("--level", type=int)
     ap.add_argument("--stop-on-error", action="store_true")
     a = ap.parse_args()
@@ -79,6 +80,7 @@ def main():
     from_main, from_test = packages(a.src, a.src), packages(a.src, a.src + "-testing")
     to_main, to_test = packages(a.to, a.to), packages(a.to, a.to + "-testing")
     only = set(filter(None, a.only.split(",")))
+    skip = set(filter(None, a.skip.split(",")))
     plan = []
     levels = order()
     # the metapackage depends on everything and is needed by nothing to build: last
@@ -91,7 +93,7 @@ def main():
             done = s in to_main or s in to_test
             plan.append((lvl, s, dirs[s], suite, steps_for(dirs[s], s), done))
     for lvl, s, d, suite, steps, done in plan:
-        if (only and s not in only) or (a.level and lvl != a.level):
+        if (only and s not in only) or (a.level and lvl != a.level) or s in skip:
             continue
         print(f"L{lvl} {s:<28} {d:<24} -> {suite:<18} {'DONE ' if done else ''}{' ; '.join(' '.join(x) or '(plain)' for x in steps)}")
     if not a.run:
@@ -102,7 +104,7 @@ def main():
     env = dict(os.environ, SGL_REPREPRO_RELEASE=a.to, PATH=os.path.expanduser("~/.cargo/bin") + ":" + os.environ["PATH"])
     built_dirs = set()
     for lvl, s, d, suite, steps, done in plan:
-        if (only and s not in only) or (a.level and lvl != a.level) or done:
+        if (only and s not in only) or (a.level and lvl != a.level) or done or s in skip:
             continue
         t0, result = time.time(), "ok"
         print(f"##### {s} ({d}) -> {suite}", flush=True)
