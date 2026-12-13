@@ -4,6 +4,7 @@
 #   build.sh fetch [version]             the source tarball of the tag (its embedded commit must be the one the tag points to) into
 #                                        $XDG_DATA_HOME/sgl-packaging/neovide/orig/, and next to it the tarball of what the build needs from the network:
 #                                        the crates (cargo vendor of the patched tree) and the patched copy of winit
+#   build.sh crates [version]            (on the host) make the packages sgl-crate-* of the crates of the vendor tarball, register those that <codename>-crates has not, list them for `build`
 #   build.sh build [version] [number]    unpack, patch, build without the network, make the deb. number is the smallgearlab number:
 #                                        build.sh build 0.17.7 26.04.1  ->  neovide_0.17.7-1~smallgearlab26.04.1_amd64.deb
 #                                        (default: <VERSION_ID of this release>.1)
@@ -31,14 +32,15 @@ PATH=$(sgl_rust_bin):$PATH
 here=$(cd "$(dirname "$0")" && pwd)
 cmd=${1:-}
 version=${2:-0.17.7}
-codename=$(. /etc/os-release && echo "$VERSION_CODENAME")
+codename=${SGL_CODENAME:-$(. /etc/os-release && echo "$VERSION_CODENAME")}
 number=${3:-$(. /etc/os-release && echo "$VERSION_ID").1}
 deb_version="${version}-1~smallgearlab${number}"
 winit_version=0.30.13
 dl=${XDG_CACHE_HOME:-$HOME/.cache}/nvim-dl/neovide
-origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/$(. /etc/os-release && echo "$VERSION_CODENAME")/neovide/orig   # the sources the debs are built from: not a cache
+origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/$codename/neovide/orig   # the sources the debs are built from: not a cache
 orig=$origdir/neovide-$version.tar.gz
 vend=$origdir/neovide-$version-vendor.tar.xz
+cratesdir=$(dirname "$origdir")/crates   # the packages sgl-crate-* of neovide (made by `crates`)
 work=$dl/patched-$version
 maintainer='small-gear-lab <289302950+marie-222@users.noreply.github.com>'
 curl() { env -u LD_LIBRARY_PATH /usr/bin/curl -fsSL "$@"; }
@@ -122,6 +124,28 @@ fetch)
     tar --sort=name --owner=0 --group=0 --numeric-owner --mtime=@1700000000 -cJf "$vend" vendor .cargo Cargo.lock "winit-$winit_version" PATCHES.sha256
     echo "vendored $(find vendor -mindepth 1 -maxdepth 1 -type d | wc -l) crates into $vend ($(du -h "$vend" | cut -f1))"
     ;;
+crates)
+    [ -f "$vend" ] || { echo "run '$0 fetch $version' first" >&2; exit 1; }
+    sgl_cargo=${SGL_CARGO:-$(command -v sgl-cargo || true)}
+    [ -x "$sgl_cargo" ] || { echo "sgl-cargo is not installed (cargo install --path ~/work/small-gear-lab/sgl-cargo)" >&2; exit 1; }
+    mkdir -p "$dl"
+    tmp=$(mktemp -d "$dl/crates.XXXXXX")
+    trap 'rm -rf "$tmp"' EXIT
+    # the vendor tarball has what is needed: the vendor/ of the patched tree, its Cargo.lock and the config (the patched copy of winit is a path dependency of the tree: not a crate package)
+    tar -xJf "$vend" -C "$tmp"
+    # what <codename>-crates has already is not made again (a crate of the same name and version is the same crate), only listed for neovide
+    SGL_REPREPRO_RELEASE=$codename sgl-reprepro list "$codename-crates" | awk '{print $2}' | sort -u > "$tmp/have"
+    "$sgl_cargo" debs --app neovide --vendor "$tmp/vendor" --lock "$tmp/Cargo.lock" --config "$tmp/.cargo/config.toml" --out "$tmp/out" --have "$tmp/have"
+    new=("$tmp"/out/crates/*.deb)
+    if [ -e "${new[0]}" ]; then
+        SGL_REPREPRO_RELEASE=$codename sgl-reprepro includedeb "$codename-crates" "${new[@]}"
+    else
+        echo "neovide: every crate is in $codename-crates already"
+    fi
+    mkdir -p "$cratesdir"
+    cp "$tmp/out/apps/neovide/build-depends.txt" "$tmp/out/apps/neovide/cargo-config.toml" "$cratesdir/"
+    echo "neovide: $(wc -l < "$cratesdir/build-depends.txt") crate packages in $codename-crates, listed in $cratesdir"
+    ;;
 build)
     [ -f "$orig" ] && [ -f "$vend" ] || { echo "run '$0 fetch $version' first" >&2; exit 1; }
     rm -rf "$work"
@@ -133,7 +157,24 @@ build)
     tar -xJf "$vend"
     [ "$(cat PATCHES.sha256)" = "$(patches_id)" ] || { echo "the patches are not the ones of $vend: run '$0 fetch $version' again (after removing that file)" >&2; exit 1; }
     point_winit_at_the_copy "$work/src"
-    echo "== cargo build --release (the crates are in vendor/)"
+    # The crates from packages (SGL_USE_CRATES=1 in the build containers, once `crates` has made the list): no vendor/. The compiled crates stay between builds, in a target
+    # directory of neovide's own (its profile, lto fat, is not the one of the others): the source tree is made again each time, and a build that only changes a patch compiles the patched crates.
+    if [ "${SGL_USE_CRATES:-0}" = 1 ] && [ -f "$cratesdir/cargo-config.toml" ]; then
+        sudo apt-get install -y --no-install-recommends $(sed 's/ (=.*//; s/,//' "$cratesdir/build-depends.txt")
+        rm -rf vendor .cargo
+        mkdir .cargo
+        cp "$cratesdir/cargo-config.toml" .cargo/config.toml
+        mkdir -p "$dl/target"
+        rm -rf target
+        ln -s "$dl/target" target
+        # A build.rs that writes below `target/` of its own crate directory finds /usr/share/cargo, root's: those directories are made writable (in this container only).
+        for rs in $(rg -l --glob build.rs -e 'from\("target' -e '"target/' /usr/share/cargo 2>/dev/null); do
+            sudo install -d -o "$(id -u)" -g "$(id -g)" "$(dirname "$rs")/target"
+        done
+        echo "== cargo build --release (the crates are packages)"
+    else
+        echo "== cargo build --release (the crates are in vendor/)"
+    fi
     cargo build --release --frozen --offline
 
 root=$work/root

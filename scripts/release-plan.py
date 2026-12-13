@@ -29,6 +29,7 @@ STEPS = {
     "storytold-photocraft": [["fetch"], ["@host", "crates"], ["build"]],
     "storytold-vectorcraft": [["fetch"], ["@host", "crates"], ["build"]],
     "storytold-effectcraft": [["fetch"], ["@host", "crates"], ["build"]],
+    "neovide": [["fetch"], ["@host", "crates"], ["build"]],
     "cosmic": [["fetch", "{source}"], ["@host", "crates", "{source}"], ["build", "{source}"]],   # @host: run on the host (build.sh of the directory), not in the container
     "mozc": [["fetch"], ["dict"], ["build"]],   # dict: the UT dictionaries are merged between the two
 }
