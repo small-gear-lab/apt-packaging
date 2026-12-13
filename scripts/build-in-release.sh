@@ -47,8 +47,11 @@ src=""
 # `stable` (what does not depend on a release, docs/README.md) is read next to it, as on the machines
 stablerepo=$here/repos/small-gear-lab/stable
 if [ -f "$repo/dists/$codename/InRelease" ]; then
-    src="printf 'Types: deb\nURIs: file://%s\nSuites: %s %s-testing\nComponents: main\nSigned-By: %s\n' \
-        '$repo' '$codename' '$codename' '$here/pubkeys/small-gear-lab.asc' \
+    # <codename>-testing only once it has packages (an empty suite has no InRelease, and apt would stop on the missing Release file)
+    suites=$codename
+    [ -f "$repo/dists/$codename-testing/InRelease" ] && suites="$codename $codename-testing"
+    src="printf 'Types: deb\nURIs: file://%s\nSuites: %s\nComponents: main\nSigned-By: %s\n' \
+        '$repo' '$suites' '$here/pubkeys/small-gear-lab.asc' \
         | sudo tee /etc/apt/sources.list.d/small-gear-lab.sources >/dev/null;"
 fi
 if [ -f "$stablerepo/dists/stable/InRelease" ]; then
@@ -58,9 +61,13 @@ fi
 
 # the packages of ours that packaging/<package>/own-build-deps says must be installed first: every binary package of each
 # needed source, from the suite <codename> of our repository (Ubuntu's would otherwise satisfy a virtual name such as libcurl-dev)
+# A directory of several sources (cosmic) has one debian/<source>/control each; the source is the argument of build.sh that names such a directory.
+comp=""
+for a in "$@"; do [ -f "$here/packaging/$package/debian/$a/control" ] && comp=$a; done
+source=${comp:-$package}
 own=""
 if [ -f "$repo/dists/$codename/main/binary-amd64/Packages" ] && [ -f "$here/packaging/$package/own-build-deps" ]; then
-    needs=$(sed 's/#.*//' "$here/packaging/$package/own-build-deps" | awk -F: -v p="$package" '
+    needs=$(sed 's/#.*//' "$here/packaging/$package/own-build-deps" | awk -F: -v p="$source" '
         { n = split($1, s, " "); for (i = 1; i <= n; i++) if (s[i] == p) { m = split($2, d, " "); for (j = 1; j <= m; j++) if (d[j] != "none") print d[j] } }')
     if [ -n "$needs" ]; then
         # "<source>/<binary>" names one binary package (a source with flavours that conflict, such as curl); a bare
@@ -82,6 +89,9 @@ fi
 deps=""
 if [ -f "$here/packaging/$package/debian/control" ]; then
     deps="sudo apt-get update && ${own:+sudo apt-get install -y $own &&} sudo apt-get build-dep -y ./ || exit 1;"
+elif [ -n "$comp" ]; then
+    # apt-get build-dep wants a directory with debian/control: a throw-away one with the control file of that source
+    deps="sudo apt-get update && ${own:+sudo apt-get install -y $own &&} d=\$(mktemp -d) && mkdir \$d/debian && cp debian/$comp/control \$d/debian/control && (cd \$d && sudo apt-get build-dep -y ./) || exit 1;"
 fi
 
 # apt in the container gives up on a stalled connection after 30 s and tries again (a run once waited 4 minutes on one)
@@ -112,6 +122,10 @@ PY
   done;
   cd $w/packaging/'"$package"';'
 
+# rustup is in the image (build-env/Dockerfile: /opt/rust). The home of the container is a mount, so ~/.cargo/bin and ~/.rustup are links to it
+# (the registry of crates that cargo downloads stays in ~/.cargo of the per-release home, between builds).
+rust='mkdir -p "$HOME/.cargo"; ln -sfn /opt/rust/cargo/bin "$HOME/.cargo/bin"; ln -sfn /opt/rust/rustup "$HOME/.rustup";'
+
 tty=()
 [ -t 0 ] && tty=(-t)
 log=$state/log-$package-$(date +%Y%m%d-%H%M%S).txt
@@ -119,4 +133,4 @@ echo "##### $package in $image; log: $log"
 docker run --rm "${tty[@]}" --security-opt seccomp=unconfined \
     -u "$(id -u):$(id -g)" -e HOME="$HOME" -e USER=builder -e LOGNAME=builder -e TERM="${TERM:-dumb}" \
     -v "$state/home:$HOME" -v "$here:$HOME/.local/share/apt:ro" \
-    "$image" bash -c "$src $prep $deps exec ./build.sh \"\$@\"" build.sh "$@" 2>&1 | tee "$log"
+    "$image" bash -c "$src $prep $rust $deps exec ./build.sh \"\$@\"" build.sh "$@" 2>&1 | tee "$log"

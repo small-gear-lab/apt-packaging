@@ -114,6 +114,25 @@ machine is upgraded to it.
 - Checked on `resolute`: `v4l2loopback` gives the same file list and `md5sums` as the host's build; `tree-sitter-cli`
   (the tag and digest checks, with no `gh`) gives the same files, except the date inside `changelog.Debian.gz`.
 
+## Building a whole release (scripts/release-plan.py)
+
+`scripts/release-plan.py --to stonking` prints what has to be built again for another release: every source that is registered in the repository of `--from`
+(default `resolute`; its `-testing` suite goes to `<to>-testing`), in the order of `scripts/own-deps.py --order`, with the steps of its `build.sh`
+(`fetch` and `build` where the header of the script names those verbs; `cosmic` builds one component at a time). What is only in `stable` is not built again.
+`--run` runs the steps in the containers (`scripts/build-in-release.sh`), registers the debs without `-dbgsym` (`sgl-reprepro includedeb`) and appends a line per
+source to `~/.cache/sgl-build/<to>/status.tsv`; a failure does not stop the run, a source that is already registered is skipped. `--only a,b` and `--level N` narrow it.
+`sgl-workstation` is last.
+
+- The versions and the distribution of the top entry of every `debian/**/changelog` are rewritten for the release inside the container's copy (`~smallgearlab26.10.1`).
+- **rustup** (cosmic, rustls-ffi, storytold-*) is in the image: `build-env/Dockerfile` installs it with the official installer into `/opt/rust`, once, when the image is
+  made (`--rebuild-image` brings it up to date); `build-in-release.sh` links `~/.cargo/bin` and `~/.rustup` of the container's home to it. The crates cargo downloads stay in
+  `~/.cargo/registry` of the per-release home.
+- A directory of several sources (`cosmic`) has `debian/<source>/control` each: the build dependencies are installed from the one that `build.sh`'s argument names, and
+  `own-build-deps` is read for that source.
+- `<release>-testing` is an apt source of the container only once it has packages (an empty suite has no Release file and apt stops on it).
+- Not yet done for stonking: the level-by-level runs. Tried: `setupmeta`, `rbw`, `usbmuxd`, `ripgsed`, `cosmic-randr` (all built; `gitleaks` was taken out again, it must be
+  built after `golang-defaults`).
+
 ## Suites
 
 - `resolute` (Suite `stable`): normal. `apt upgrade` takes packages from here.

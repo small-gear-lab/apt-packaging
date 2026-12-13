@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""What has to be built again for another Ubuntu release, in which order, and with which commands.
+
+  scripts/release-plan.py [--from resolute] [--to stonking] [--run] [--only name,name] [--level N] [--stop-on-error]
+
+Without --run it prints the plan: one line per source of ours that is registered in the repository of --from (the suites <from> and
+<from>-testing), in build order (scripts/own-deps.py --order), with the suite it goes to in --to, the packaging directory and the steps
+(`build.sh` arguments, one container run each: scripts/build-in-release.sh). Sources that are only in `stable` (the same deb for every
+release) are not listed: nothing is built for them.
+With --run it runs the steps, then registers the debs (without -dbgsym) with `sgl-reprepro includedeb <suite>` and writes a line per
+source to ~/.cache/sgl-build/<to>/status.tsv (source, result, seconds). A source that is already registered in --to is skipped. A failure
+does not stop the run (--stop-on-error does); what failed is in the status file and the log of the container run.
+The steps of a directory come from the first lines of its build.sh (`build.sh fetch` and `build.sh build` verbs); STEPS below overrides.
+"""
+import argparse, glob, os, re, subprocess, sys, time
+
+here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+repos = os.path.join(here, "repos", "small-gear-lab")
+
+# directories whose steps cannot be read from the header of build.sh; {source} is replaced
+STEPS = {
+    "cosmic": [["fetch", "{source}"], ["build", "{source}"]],
+}
+
+def packages(repo, suite):
+    p = os.path.join(repos, repo, "dists", suite, "main", "binary-amd64", "Packages")
+    out = {}
+    if not os.path.exists(p):
+        return out
+    for block in re.split(r"\n\n+", open(p).read()):
+        d = dict(re.findall(r"^([A-Za-z-]+): (.*)$", block, re.M))
+        if "Package" in d:
+            src = d.get("Source", d["Package"]).split(" ")[0]
+            out.setdefault(src, []).append(d["Package"])
+    return out
+
+def declared():
+    """source -> packaging directory, from packaging/<dir>/own-build-deps"""
+    m = {}
+    for f in glob.glob(os.path.join(here, "packaging", "*", "own-build-deps")):
+        d = os.path.basename(os.path.dirname(f))
+        for line in open(f):
+            line = line.split("#")[0]
+            if ":" in line:
+                for s in line.split(":")[0].split():
+                    m[s] = d
+    return m
+
+def order():
+    out = subprocess.run([os.path.join(here, "scripts", "own-deps.py"), "--order"], capture_output=True, text=True, check=True).stdout
+    levels = []
+    for line in out.splitlines():
+        m = re.match(r"(\d+): (.*)", line)
+        if m:
+            levels.append((int(m.group(1)), m.group(2).split()))
+    return levels
+
+def steps_for(d, source):
+    if d in STEPS:
+        return [[a.format(source=source) for a in s] for s in STEPS[d]]
+    head = open(os.path.join(here, "packaging", d, "build.sh")).read().split("set -e", 1)[0]
+    verbs = set(re.findall(r"^#\s+(?:\./)?build\.sh\s+([a-z][a-z-]*)\b", head, re.M))
+    if "fetch" in verbs and "build" in verbs:
+        return [["fetch"], ["build"]]
+    if "build" in verbs and not ({"fetch"} & verbs):
+        return [["build"]]
+    return [[]]
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--from", dest="src", default="resolute")
+    ap.add_argument("--to", default="stonking")
+    ap.add_argument("--run", action="store_true")
+    ap.add_argument("--only", default="")
+    ap.add_argument("--level", type=int)
+    ap.add_argument("--stop-on-error", action="store_true")
+    a = ap.parse_args()
+    dirs = declared()
+    from_main, from_test = packages(a.src, a.src), packages(a.src, a.src + "-testing")
+    to_main, to_test = packages(a.to, a.to), packages(a.to, a.to + "-testing")
+    only = set(filter(None, a.only.split(",")))
+    plan = []
+    levels = order()
+    # the metapackage depends on everything and is needed by nothing to build: last
+    levels = [(l, [s for s in ss if s != "sgl-workstation"]) for l, ss in levels] + [(99, ["sgl-workstation"])]
+    for lvl, srcs in levels:
+        for s in srcs:
+            if s not in from_main and s not in from_test:
+                continue
+            suite = a.to + "-testing" if s in from_test and s not in from_main else a.to
+            done = s in to_main or s in to_test
+            plan.append((lvl, s, dirs[s], suite, steps_for(dirs[s], s), done))
+    for lvl, s, d, suite, steps, done in plan:
+        if (only and s not in only) or (a.level and lvl != a.level):
+            continue
+        print(f"L{lvl} {s:<28} {d:<24} -> {suite:<18} {'DONE ' if done else ''}{' ; '.join(' '.join(x) or '(plain)' for x in steps)}")
+    if not a.run:
+        return
+    state = os.path.expanduser(f"~/.cache/sgl-build/{a.to}")
+    os.makedirs(state, exist_ok=True)
+    stat = open(os.path.join(state, "status.tsv"), "a")
+    env = dict(os.environ, SGL_REPREPRO_RELEASE=a.to, PATH=os.path.expanduser("~/.cargo/bin") + ":" + os.environ["PATH"])
+    built_dirs = set()
+    for lvl, s, d, suite, steps, done in plan:
+        if (only and s not in only) or (a.level and lvl != a.level) or done:
+            continue
+        t0, result = time.time(), "ok"
+        print(f"##### {s} ({d}) -> {suite}", flush=True)
+        key = d if d not in STEPS else (d, s)
+        try:
+            if key in built_dirs and d not in STEPS:
+                pass  # one directory, one build (a directory of several sources builds them all)
+            else:
+                for st in steps:
+                    subprocess.run([os.path.join(here, "scripts", "build-in-release.sh"), a.to, d, *st], check=True)
+                built_dirs.add(key)
+            home = os.path.expanduser(f"~/.cache/sgl-build/{a.to}/home/.cache")
+            debs = [f for f in glob.glob(os.path.join(home, "**", "*.deb"), recursive=True)
+                    if "-dbgsym" not in f and os.path.getmtime(f) >= t0 - 1]
+            if not debs:
+                raise RuntimeError("no deb was produced")
+            subprocess.run(["sgl-reprepro", "includedeb", suite, *debs], check=True, env=env)
+        except Exception as e:
+            result = f"FAILED: {e}"
+            print(result, flush=True)
+            if a.stop_on_error:
+                stat.write(f"{s}\t{result}\t{int(time.time()-t0)}\n"); stat.flush()
+                sys.exit(1)
+        stat.write(f"{s}\t{result}\t{int(time.time()-t0)}\n"); stat.flush()
+
+main()
