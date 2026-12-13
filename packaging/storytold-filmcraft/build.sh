@@ -137,7 +137,9 @@ check_prereqs() {
 
 case "$cmd" in
 fetch)
-    mkdir -p "$origdir"
+    mkdir -p "$origdir" "$dl"
+    # the orig and the vendor tarball of a version are made once (the vendor of a tag does not change): REFETCH=1 makes them again
+    if [ -f "$orig" ] && [ -f "$vend" ] && [ "${REFETCH:-0}" != 1 ]; then echo "$orig and $vend are there (REFETCH=1 makes them again)"; exit 0; fi
     cd "$origdir"
     [ -f "$orig" ] || env -u LD_LIBRARY_PATH /usr/bin/curl -fsSL -o "$orig" "$repo/archive/refs/tags/v$version.tar.gz"
     # GitHub's tag tarballs are not signed. Tie it to the tag instead: the tarball records the commit it was
