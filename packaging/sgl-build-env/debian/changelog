@@ -1,3 +1,11 @@
+sgl-build-env (1.0~smallgearlab26.04.6) resolute; urgency=medium
+
+  * sgl-build-env-unclassified: drop the 18 development packages that `apt-get build-dep mutter` brought (2026-11-30); the patches for mutter are not kept any more.
+  * sgl-build-env-kernel: new group, libelf-dev and libdw-dev (building the Linux kernel).
+  * sgl-build-env-unclassified is gone: nothing in ~/work or in the packaging asks for libgraphene-1.0-dev, libglycin-2-dev, libpoppler-glib-dev, libcppunit-dev, libarchive-dev, gir1.2-freedesktop-dev, libsysprof-capture-4-dev, libxcomposite-dev and libxdamage-dev (leftovers of trial builds of GNOME and GTK programs). libgit2-dev and libsecret-1-dev move to the new group sgl-build-env-projects.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Mon, 14 Dec 2026 17:50:00 +0900
+
 sgl-build-env (1.0~smallgearlab26.04.5) resolute; urgency=medium
 
   * sgl-build-env-toolchain: sgl-rust-1.100 and sgl-rust-src-1.100 (the Rust toolchain that replaces rustup on this host), cargo-c and cmake (cargo-cinstall, for rustls-ffi).

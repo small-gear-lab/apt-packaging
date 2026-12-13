@@ -1,0 +1,4 @@
+# sgl-build-env-projects: development files for the Rust projects under ~/work that link a C library (git2 -> libgit2 for eza, codex and artcraft; the secret-service crates -> libsecret).
+# Not for the packaging here: no Build-Depends of it asks for these. Installed by hand on 2026-07-13 (libgit2-dev) and 2026-06-02 (libsecret-1-dev).
+libgit2-dev
+libsecret-1-dev

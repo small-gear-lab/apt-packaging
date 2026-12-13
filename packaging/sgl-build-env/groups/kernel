@@ -1,0 +1,4 @@
+# sgl-build-env-kernel: the development files for building the Linux kernel (~/kbuild): libelf for objtool, libdw for the BTF and perf side.
+# Installed by hand on 2026-10-27 (apt install libelf-dev dwarves, apt-get install libdw-dev).
+libdw-dev
+libelf-dev
