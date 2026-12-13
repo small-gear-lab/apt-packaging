@@ -77,11 +77,27 @@ do_fetch() {
     fi
 }
 
+# The merge script wants the index of the Japanese Wikipedia dump (31 MB, from dumps.wikimedia.org) in its own directory, and
+# downloads it itself, once and without trying again: when the server answers 429 (too many requests, which it did in a
+# container twice in a row, and not an hour later) the whole merge stops. So the file is fetched here first, trying again.
+prefetch_jawiki_index() {
+    local merge=$1 rss=https://dumps.wikimedia.org/jawiki/latest/jawiki-latest-pages-articles-multistream-index.txt.bz2-rss.xml
+    local ua='sgl-apt-packaging (https://github.com/small-gear-lab/apt-packaging) curl' url file
+    url=$(curl -fsSL --retry 5 --retry-delay 20 --retry-all-errors -A "$ua" "$rss" | python3 -I -c '
+import re, sys, xml.etree.ElementTree as ET
+print(re.search(r"href=\"([^\"]+)\"", ET.fromstring(sys.stdin.read()).find(".//item/description").text).group(1))') || return 0
+    file=$merge/${url##*/}
+    [ -s "$file" ] && return 0
+    # not fatal: the merge script tries by itself when this fails
+    curl -fsSL --retry 8 --retry-delay 30 --retry-all-errors -A "$ua" -o "$file.part" "$url" && mv "$file.part" "$file" || rm -f "$file.part"
+}
+
 do_dict() {
     local merge=$work/merge-ut-dictionaries/src/merge
     local dic=$work/mozc/src/data/dictionary_oss/dictionary00.txt
     git -C "$work/merge-ut-dictionaries" checkout -q -- src/merge/make.sh
     git -C "$work/merge-ut-dictionaries" apply "$here/merge-ut-dictionaries-make.sh.patch"
+    prefetch_jawiki_index "$merge"
     (cd "$merge" && PATH="$work/.venv/bin:$PATH" sh make.sh)
     git -C "$work/mozc" checkout -q -- src/data/dictionary_oss/dictionary00.txt
     cat "$merge/mozcdic-ut.txt" >> "$dic"
