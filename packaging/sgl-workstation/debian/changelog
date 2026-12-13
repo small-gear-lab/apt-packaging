@@ -1,3 +1,10 @@
+sgl-workstation (1.14~smallgearlab26.04.1) resolute; urgency=medium
+
+  * fonts-noto-cjk, fonts-noto-cjk-extra and fonts-horai-umefont join Depends from Ubuntu: the Noto Sans/Serif CJK JP and Ume (670, the same files) fonts were
+    copies in /usr/local/share/fonts.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 15:10:00 +0900
+
 sgl-workstation (1.13~smallgearlab26.04.1) resolute; urgency=medium
 
   * rclone (1.76.1, built from the tag) joins Depends from our own repository: it was a binary that upstream's install script put into /usr/bin.

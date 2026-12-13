@@ -81,6 +81,11 @@ libimobiledevice-utils
 libplist-utils
 libusbmuxd-tools
 
+# --- Ubuntu: fonts that were copies in /usr/local
+fonts-noto-cjk
+fonts-noto-cjk-extra
+fonts-horai-umefont
+
 # --- Ubuntu: dropped silently by the upgrade to 26.04 and put back by hand (MIGRATION.md, section 8)
 wireshark
 vlc
