@@ -32,7 +32,16 @@ rm -rf "$root/work" "$root/out"
 mkdir -p "$root/dl" "$root/work" "$root/out"
 
 echo "##### fetching evdi=$syn_version"
-(cd "$root/dl" && apt-get download "evdi=$syn_version")
+if ! (cd "$root/dl" && apt-get download "evdi=$syn_version" 2>/dev/null); then
+    # no Synaptics repository in apt here (a build container has none, and not its key): the file of the package, pinned by its sha256
+    # (www.synaptics.com/.../Ubuntu/pool/stable/main/amd64/, as `apt-get download --print-uris` names it)
+    pinned_version=1.15.1-197
+    pinned_sha256=0201848d1ad7283d28ca1ba9b81edf8581c07b89c5ad5302b773e615b1d0489a
+    [ "$syn_version" = "$pinned_version" ] || { echo "evdi $syn_version is not in apt here, and only $pinned_version is pinned for a download" >&2; exit 1; }
+    . "$here/../../scripts/lib/download.sh"
+    sgl_download "https://www.synaptics.com/sites/default/files/Ubuntu/pool/stable/main/amd64/evdi-${syn_version}_amd64.deb" "$root/dl/evdi_${syn_version}_amd64.deb"
+    echo "$pinned_sha256  $root/dl/evdi_${syn_version}_amd64.deb" | sha256sum -c - || exit 1
+fi
 deb=$(ls "$root/dl"/evdi_"$syn_version"_amd64.deb)
 
 echo "##### unpacking"

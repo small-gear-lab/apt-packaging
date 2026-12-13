@@ -1,6 +1,6 @@
 #!/bin/bash
 # Build the rustls-ffi-quic debs (rustls-ffi with a C API over rustls::quic, for curl's HTTP/3 over Rustls) from a
-# commit of the rustls-ffi-quic repository, with the local rustup toolchain (not Ubuntu's rustc/cargo).
+# commit of the rustls-ffi-quic repository, with the Rust toolchain of RUST_VERSION (package sgl-rust-<major.minor>, not rustup, not Ubuntu's rustc/cargo).
 #
 #   build.sh fetch [rev]   make the source tarball of a tag or commit (default: the one named in REV, or main of
 #                          the repository), then `cargo vendor` every crate (needs the network for that)
@@ -44,13 +44,13 @@ vend=$dl/orig/rustls-ffi-quic_$srcversion-vendor.tar.xz
 bd=$dl/deb/build
 work=$bd/rustls-ffi-quic-$srcversion
 
-# The local toolchain is rustup's. The build still runs in an empty environment (see curl-build.md for why),
+# The Rust toolchain is the one of RUST_VERSION (package sgl-rust-<major.minor>, scripts/lib/rust.sh), not rustup's. The build still runs in an empty environment (see curl-build.md for why),
 # so this is the one place that names where cargo lives.
-cargo_bin=$HOME/.cargo/bin
+. "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../../scripts/lib/rust.sh"
+cargo_bin=$(sgl_rust_bin) || exit 1
 build_env() {
     env -i HOME="$HOME" LOGNAME="${LOGNAME:-$USER}" USER="${USER:-$LOGNAME}" LANG=C.UTF-8 TERM="${TERM:-dumb}" \
         PATH="$cargo_bin:/usr/sbin:/usr/bin:/sbin:/bin" \
-        RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" \
         PKG_CONFIG_LIBDIR=/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/lib/pkgconfig:/usr/share/pkgconfig \
         "$@"
 }
@@ -85,7 +85,7 @@ for v, n in rows[-3:]:
 print("packages\t%d" % len(seen))
 ' <<<"$meta")
     have=$(build_env rustc --version | sed -E 's/^rustc ([0-9]+\.[0-9]+(\.[0-9]+)?).*/\1/')
-    echo "toolchain: rustc $have ($(build_env rustup show active-toolchain 2>/dev/null | cut -d' ' -f1))"
+    echo "toolchain: rustc $have ($(sgl_rust_id))"
     echo "strictest rust-version among $(sed -n 's/^packages\t//p' <<<"$required") crates:"
     sed -n '/^packages\t/!p' <<<"$required" | sed 's/^/  /'
     local need
@@ -102,8 +102,8 @@ print("packages\t%d" % len(seen))
 check_prereqs() {
     local miss=()
     build_env sh -c 'command -v cargo >/dev/null && command -v rustc >/dev/null' \
-        || miss+=("cargo and rustc (rustup: ~/.cargo/bin)")
-    build_env sh -c 'command -v cargo-cinstall >/dev/null' || miss+=("cargo-c (cargo install cargo-c --locked)")
+        || miss+=("cargo and rustc (apt-get install sgl-rust-$(sgl_rust_version | cut -d. -f1,2))")
+    build_env sh -c 'command -v cargo-cinstall >/dev/null' || miss+=("cargo-c (apt-get install cargo-c)")
     build_env sh -c 'command -v cmake >/dev/null' || miss+=("cmake")
     build_env sh -c 'command -v cc >/dev/null' || miss+=("a C compiler (cc)")
     if [ ${#miss[@]} -gt 0 ]; then

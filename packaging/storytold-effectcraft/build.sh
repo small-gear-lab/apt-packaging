@@ -1,6 +1,6 @@
 #!/bin/bash
 # Build the storytold-effectcraft debs (the EffectCraft image editor and effectcraft-cli, with its MCP server) from the upstream
-# release tag, with the local rustup toolchain (not Ubuntu's rustc/cargo).
+# release tag, with the Rust toolchain of RUST_VERSION (package sgl-rust-<major.minor>, not rustup, not Ubuntu's rustc/cargo).
 #
 #   build.sh fetch [version]   download the tag tarball, check it, then `cargo fetch --locked` every crate into a
 #                              CARGO_HOME that is snapshotted (needs the network; the only step that does).
@@ -38,13 +38,13 @@ repo=https://github.com/storytold/effectcraft
 # The CARGO_HOME of an offline build: unpacked from $vend next to the source, outside debian/ (build.sh rsyncs debian/ with --delete).
 cargo_home=$work/cargo-home
 
-# The local toolchain is rustup's. The build still runs in an empty environment (see curl-build.md for why),
+# The Rust toolchain is the one of RUST_VERSION (package sgl-rust-<major.minor>, scripts/lib/rust.sh), not rustup's. The build still runs in an empty environment (see curl-build.md for why),
 # so this is the one place that names where cargo lives.
-cargo_bin=$HOME/.cargo/bin
+. "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../../scripts/lib/rust.sh"
+cargo_bin=$(sgl_rust_bin) || exit 1
 build_env() {
     env -i HOME="$HOME" LOGNAME="${LOGNAME:-$USER}" USER="${USER:-$LOGNAME}" LANG=C.UTF-8 TERM="${TERM:-dumb}" \
         PATH="$cargo_bin:/usr/sbin:/usr/bin:/sbin:/bin" \
-        RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" \
         PKG_CONFIG_LIBDIR=/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/lib/pkgconfig:/usr/share/pkgconfig \
         "$@"
 }
@@ -108,7 +108,7 @@ for v, n in rows[-3:]:
 print("packages\t%d" % len(seen))
 ' <<<"$meta")
     have=$(build_env rustc --version | sed -E 's/^rustc ([0-9]+\.[0-9]+(\.[0-9]+)?).*/\1/')
-    echo "toolchain: rustc $have ($(build_env rustup show active-toolchain 2>/dev/null | cut -d' ' -f1))"
+    echo "toolchain: rustc $have ($(sgl_rust_id))"
     echo "strictest rust-version among $(sed -n 's/^packages\t//p' <<<"$required") crates:"
     sed -n '/^packages\t/!p' <<<"$required" | sed 's/^/  /'
     local need
@@ -125,7 +125,7 @@ print("packages\t%d" % len(seen))
 check_prereqs() {
     local miss=()
     build_env sh -c 'command -v cargo >/dev/null && command -v rustc >/dev/null' \
-        || miss+=("cargo and rustc (rustup: ~/.cargo/bin)")
+        || miss+=("cargo and rustc (apt-get install sgl-rust-$(sgl_rust_version | cut -d. -f1,2))")
     build_env sh -c 'command -v cc >/dev/null' || miss+=("a C compiler (cc)")
     build_env sh -c 'command -v pkg-config >/dev/null' || miss+=("pkg-config (pkgconf)")
     if [ ${#miss[@]} -gt 0 ]; then
@@ -215,7 +215,7 @@ build)
     # The binaries record the commit they were built from (the tarball knows it) and the date of this changelog entry.
     commit=$(git get-tar-commit-id < <(gzip -dc "$orig"))
     date=$(date -u -d "$(dpkg-parsechangelog -S Date)" +%Y-%m-%d)
-    # -d: Build-Depends cannot see rustup's cargo/rustc, so dpkg's dependency check is skipped.
+    # -d: Build-Depends cannot see the toolchain of sgl-rust (not named in Build-Depends), so dpkg's dependency check is skipped.
     # -nc: no `clean` first. dh_clean deletes *.orig, which includes the Cargo.toml.orig that every vendored crate
     # lists in its checksum file, and cargo then refuses the vendor directory. The tree is fresh anyway.
     build_env \

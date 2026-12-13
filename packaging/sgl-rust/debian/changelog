@@ -1,0 +1,17 @@
+sgl-rust-1.100 (1.100.1-1~smallgearlab2) stable; urgency=medium
+
+  * Both packages name the source sgl-rust-1.100 (Source: in the control file), so that the repository sees one source. sgl-rust-src-1.100 no longer carries the files of
+    lib/rustlib that every component's installer writes (components, rust-installer-version): they are in sgl-rust-1.100, and dpkg refused two packages with one file.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 23:40:00 +0900
+
+sgl-rust-1.100 (1.100.1-1~smallgearlab1) stable; urgency=medium
+
+  * First version: the official Rust toolchain 1.100.1 (rustc, rust-std, cargo, rustfmt, clippy, rust-analyzer; the sources of the standard library in
+    sgl-rust-src-1.100), fixed at one version and installed in /usr/lib/sgl-rust/1.100/. The manifest is checked against the Rust release key and every component
+    against the sha256 of the manifest. It replaces rustup on this machine: a toolchain that is the same in the repository's build containers, on the host and in
+    a cache of compiled crates, and that moves when we move it.
+  * /usr/lib/sgl-rust/1.100/toolchain-id: the whole output of `rustc -vV` (version, commit hash, host, LLVM version) and its sha256, for the key of a cache of compiled
+    crates. The identity of a toolchain is that, not the name of the package: 1.100.1 and 1.100.2 are not compatible.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 23:00:00 +0900

@@ -122,9 +122,16 @@ PY
   done;
   cd $w/packaging/'"$package"';'
 
-# rustup is in the image (build-env/Dockerfile: /opt/rust). The home of the container is a mount, so ~/.cargo/bin and ~/.rustup are links to it
-# (the registry of crates that cargo downloads stays in ~/.cargo of the per-release home, between builds).
-rust='mkdir -p "$HOME/.cargo"; ln -sfn /opt/rust/cargo/bin "$HOME/.cargo/bin"; ln -sfn /opt/rust/rustup "$HOME/.rustup";'
+# The Rust toolchain: a build.sh that uses scripts/lib/rust.sh wants the package sgl-rust-<major.minor> (RUST_VERSION at the top of this repository; packaging/sgl-rust,
+# in `stable`, which is an apt source of the container by now), and, where it runs cargo-cinstall, cargo-c and cmake. No rustup: the toolchain of a build is one version, from a
+# package, the same on the host and in every container.
+rust=""
+if grep -q 'scripts/lib/rust.sh' "$here/packaging/$package/build.sh"; then
+    rv=$(tr -d '[:space:]' < "$here/RUST_VERSION")
+    rpk="sgl-rust-${rv%.*}"
+    grep -q 'cargo-cinstall' "$here/packaging/$package/build.sh" && rpk="$rpk cargo-c cmake"
+    rust="sudo apt-get update -qq && sudo apt-get install -y $rpk || exit 1;"
+fi
 
 tty=()
 [ -t 0 ] && tty=(-t)

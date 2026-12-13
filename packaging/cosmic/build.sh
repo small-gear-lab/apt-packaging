@@ -1,6 +1,6 @@
 #!/bin/bash
 # Build one COSMIC component (cosmic-comp, cosmic-session, ...) as a deb from the tag tarball of its release in the
-# pop-os repository (epoch-<version>), with the local rustup toolchain (not Ubuntu's rustc/cargo).
+# pop-os repository (epoch-<version>), with the Rust toolchain of RUST_VERSION (package sgl-rust-<major.minor>, not rustup, not Ubuntu's rustc/cargo).
 #
 #   build.sh fetch <component>   download https://github.com/pop-os/<component>/archive/refs/tags/epoch-<version>.tar.gz
 #                                (<version> is the upstream version in debian/<component>/changelog), check that the
@@ -66,13 +66,13 @@ orig=$dl/orig/${comp}_$upstream.orig.tar.xz
 bd=$dl/deb/$comp-$upstream
 work=$bd/$comp-$upstream
 
-# The local toolchain is rustup's. The build runs in an empty environment, so this is the one place that names
+# The Rust toolchain is the one of RUST_VERSION (package sgl-rust-<major.minor>, scripts/lib/rust.sh), not rustup's. The build runs in an empty environment, so this is the one place that names
 # where cargo lives.
-cargo_bin=$HOME/.cargo/bin
+. "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../../scripts/lib/rust.sh"
+cargo_bin=$(sgl_rust_bin) || exit 1
 build_env() {
     env -i HOME="$HOME" LOGNAME="${LOGNAME:-$USER}" USER="${USER:-$LOGNAME}" LANG=C.UTF-8 TERM="${TERM:-dumb}" \
         PATH="$cargo_bin:/usr/sbin:/usr/bin:/sbin:/bin" \
-        RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" \
         PKG_CONFIG_LIBDIR=/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/lib/pkgconfig:/usr/share/pkgconfig \
         "$@"
 }
@@ -170,7 +170,7 @@ build)
                 || { echo "could not drop $spec: dropping all of $cache" >&2; rm -rf "$cache"; mkdir -p "$cache"; }
         done
     fi
-    # -d: Build-Depends cannot see rustup's cargo/rustc, so dpkg's dependency check is skipped.
+    # -d: Build-Depends cannot see the toolchain of sgl-rust (not named in Build-Depends), so dpkg's dependency check is skipped.
     # -nc: no `clean` first (dh_clean deletes *.orig, which vendored crates list in their checksum files).
     build_env \
         CARGO_HOME="$work/debian/cargo-home" CARGO_NET_OFFLINE=true \

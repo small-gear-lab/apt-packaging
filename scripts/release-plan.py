@@ -57,7 +57,11 @@ def order():
 
 def steps_for(d, source):
     if d in STEPS:
-        return [[a.format(source=source) for a in s] for s in STEPS[d]]
+        # a directory of several sources: the component is the source, or <source>-epoch where the directory is called so (cosmic-workspaces-epoch)
+        comp = source
+        if not os.path.isdir(os.path.join(here, "packaging", d, "debian", comp)) and os.path.isdir(os.path.join(here, "packaging", d, "debian", comp + "-epoch")):
+            comp = comp + "-epoch"
+        return [[a.format(source=comp) for a in s] for s in STEPS[d]]
     head = open(os.path.join(here, "packaging", d, "build.sh")).read().split("set -e", 1)[0]
     verbs = set(re.findall(r"^#\s+(?:\./)?build\.sh\s+([a-z][a-z-]*)\b", head, re.M))
     if "fetch" in verbs and "build" in verbs:

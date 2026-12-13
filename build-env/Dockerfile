@@ -24,13 +24,8 @@ RUN (userdel -r ubuntu 2>/dev/null || true) \
  && useradd -m -u ${UID} -g ${GID} -s /bin/bash builder \
  && echo 'builder ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/builder \
  && chmod 0440 /etc/sudoers.d/builder
-# rustup, from the official installer, once, when the image is made: the toolchains are in /opt/rust (owned by the build user, so that rustup can
-# add one, e.g. the nightly of a rust-toolchain.toml). The container's home is the host's per-release directory (a mount), so scripts/build-in-release.sh
-# links ~/.cargo/bin and ~/.rustup to /opt/rust; the crates that cargo downloads stay in ~/.cargo/registry of that home, between builds.
-# Only the build.sh scripts of cosmic, rustls-ffi and storytold-* use it (the others build with Ubuntu's rustc and cargo).
-# Making the image again (--rebuild-image) brings the toolchain up to date.
-RUN mkdir -p /opt/rust && chown ${UID}:${GID} /opt/rust
+# No Rust toolchain here. The build.sh scripts that need one (cosmic, rustls-ffi, storytold-*) use the package sgl-rust-<major.minor> of RUST_VERSION, which
+# scripts/build-in-release.sh installs from our `stable` repository when the container starts (packaging/sgl-rust): one version, a package, the same on the host.
+# The crates that cargo downloads stay in ~/.cargo/registry of the per-release home, between builds.
 USER builder
-RUN CARGO_HOME=/opt/rust/cargo RUSTUP_HOME=/opt/rust/rustup sh -c \
-    'curl --proto "=https" --tlsv1.2 -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable --no-modify-path'
 
