@@ -4,6 +4,7 @@
 #
 #   build.sh fetch [version]   download the tag tarball, check it, then `cargo vendor` every crate
 #                              (needs the network; the only step that does)
+#   build.sh crates [version]  (on the host) make the packages sgl-crate-* of the crates of Cargo.lock, register those that <codename>-crates has not, list them for `build`
 #   build.sh build [version] [--no-clean]
 #                              fresh unpack (or, with --no-clean, the work tree of the last build), check that the
 #                              local rustc is new enough, build offline
@@ -29,9 +30,10 @@ set -- ${args[@]+"${args[@]}"}
 cmd=${1:-}
 version=${2:-0.24.1}
 dl=${XDG_CACHE_HOME:-$HOME/.cache}/vectorcraft-dl
-origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/$(. /etc/os-release && echo "$VERSION_CODENAME")/storytold-vectorcraft/orig   # the sources the debs are built from: not a cache
+origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/${SGL_CODENAME:-$(. /etc/os-release && echo "$VERSION_CODENAME")}/storytold-vectorcraft/orig   # the sources the debs are built from: not a cache
 orig=$origdir/vectorcraft-$version.tar.gz
 vend=$origdir/vectorcraft-$version-vendor.tar.xz
+cratesdir=$(dirname "$origdir")/crates   # the packages sgl-crate-* of this application (made by `crates`)
 bd=$dl/deb/build
 work=$bd/storytold-vectorcraft-$version
 repo=https://github.com/storytold/vectorcraft
@@ -171,6 +173,30 @@ fetch)
     tar -cJf "$vend" vendor .cargo
     echo "vendored $(find vendor -mindepth 1 -maxdepth 1 -type d | wc -l) crates into $vend ($(du -h "$vend" | cut -f1))"
     ;;
+crates)
+    [ -f "$orig" ] && [ -f "$vend" ] || { echo "run '$0 fetch $version' first" >&2; exit 1; }
+    codename=${SGL_CODENAME:-$(. /etc/os-release && echo "$VERSION_CODENAME")}
+    sgl_cargo=${SGL_CARGO:-$(command -v sgl-cargo || true)}
+    [ -x "$sgl_cargo" ] || { echo "sgl-cargo is not installed (cargo install --path ~/work/small-gear-lab/sgl-cargo)" >&2; exit 1; }
+    mkdir -p "$dl"
+    tmp=$(mktemp -d "$dl/crates.XXXXXX")
+    trap 'rm -rf "$tmp"' EXIT
+    tar -xzf "$orig" -C "$tmp"
+    tree=$tmp/vectorcraft-$version
+    tar -xJf "$vend" -C "$tree"
+    # what <codename>-crates has already is not made again (a crate of the same name and version is the same crate), only listed for the application
+    SGL_REPREPRO_RELEASE=$codename sgl-reprepro list "$codename-crates" | awk '{print $2}' | sort -u > "$tmp/have"
+    "$sgl_cargo" debs --app storytold-vectorcraft --vendor "$tree/vendor" --lock "$tree/Cargo.lock" --config "$tree/.cargo/config.toml" --out "$tmp/out" --have "$tmp/have"
+    new=("$tmp"/out/crates/*.deb)
+    if [ -e "${new[0]}" ]; then
+        SGL_REPREPRO_RELEASE=$codename sgl-reprepro includedeb "$codename-crates" "${new[@]}"
+    else
+        echo "storytold-vectorcraft: every crate is in $codename-crates already"
+    fi
+    mkdir -p "$cratesdir"
+    cp "$tmp/out/apps/storytold-vectorcraft/build-depends.txt" "$tmp/out/apps/storytold-vectorcraft/cargo-config.toml" "$cratesdir/"
+    echo "storytold-vectorcraft: $(wc -l < "$cratesdir/build-depends.txt") crate packages in $codename-crates, listed in $cratesdir"
+    ;;
 build)
     [ -f "$orig" ] && [ -f "$vend" ] || { echo "run '$0 fetch $version' first" >&2; exit 1; }
     mkdir -p "$bd"
@@ -186,6 +212,25 @@ build)
     fi
     # debian/ always comes from here, also in a kept tree.
     rsync -a --delete "$here/debian/" "$work/debian/"
+    # The crates from packages (SGL_USE_CRATES=1 in the build containers, once `crates` has made the list): no vendor/, and the same path for the crates of every application.
+    # The profile of the components of COSMIC (lto thin, opt-level 3, unwind) with their codegen-units (16, the default of cargo; upstream says 1): the same profile makes the same
+    # compiled crates, which are shared with them (cargo gives a crate another hash for each of them).
+    use_crates=0
+    profile=()
+    crate_dirs=
+    if [ "${SGL_USE_CRATES:-0}" = 1 ] && [ -f "$cratesdir/cargo-config.toml" ] && [ "$noclean" != 1 ]; then
+        use_crates=1
+        sudo apt-get install -y --no-install-recommends $(sed 's/ (=.*//; s/,//' "$cratesdir/build-depends.txt")
+        rm -rf "$work/vendor" "$work/.cargo"
+        mkdir "$work/.cargo"
+        cp "$cratesdir/cargo-config.toml" "$work/.cargo/config.toml"
+        crate_dirs=$(printf '%s:' /usr/share/cargo/sgl-registry /usr/share/cargo/sgl-git/*)
+        profile=(CARGO_PROFILE_RELEASE_LTO=thin CARGO_PROFILE_RELEASE_OPT_LEVEL=3 CARGO_PROFILE_RELEASE_PANIC=unwind CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16)
+        # A build.rs that writes below `target/` of its own crate directory finds /usr/share/cargo, root's: those directories are made writable (in this container only).
+        for rs in $(rg -l --glob build.rs -e 'from\("target' -e '"target/' /usr/share/cargo 2>/dev/null); do
+            sudo install -d -o "$(id -u)" -g "$(id -g)" "$(dirname "$rs")/target"
+        done
+    fi
     cd "$work"
     check_prereqs
     drop_unused_patches
@@ -200,7 +245,7 @@ build)
                 --target x86_64-unknown-linux-gnu --prefix none --format '{p}|{l}'
         done
     } | sort -u > debian/linked-crates.txt
-    python3 -I "$here/gen-crate-licenses.py" "$work" "$here/debian/copyright"
+    SGL_CRATE_DIRS="$crate_dirs" python3 -I "$here/gen-crate-licenses.py" "$work" "$here/debian/copyright"
     # The binaries record the commit they were built from (the tarball knows it) and the date of this changelog entry.
     commit=$(git get-tar-commit-id < <(gzip -dc "$orig"))
     date=$(date -u -d "$(dpkg-parsechangelog -S Date)" +%Y-%m-%d)
@@ -208,6 +253,7 @@ build)
     # -nc: no `clean` first. dh_clean deletes *.orig, which includes the Cargo.toml.orig that every vendored crate
     # lists in its checksum file, and cargo then refuses the vendor directory. The tree is fresh anyway.
     build_env \
+        ${profile[@]+"${profile[@]}"} \
         CARGO_HOME="$work/debian/cargo-home" CARGO_NET_OFFLINE=true \
         VECTORCRAFT_BUILD_SHA="$commit" VECTORCRAFT_BUILD_DATE="$date" \
         DEB_BUILD_OPTIONS="nocheck parallel=$(nproc)" \

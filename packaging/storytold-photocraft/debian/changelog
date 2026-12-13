@@ -1,3 +1,10 @@
+storytold-photocraft (0.23.1-1~smallgearlab26.04.1) resolute; urgency=medium
+
+  * Built from the crates of the packages sgl-crate-* (the repository suite resolute-crates) and not from a vendor/ tree, in the thin / opt-level 3 / unwind profile of the
+    components of COSMIC with codegen-units 16 (upstream: 1), so that the crates compiled for them are used. Nothing else changes.
+
+ -- marie-222 <289302950+marie-222@users.noreply.github.com>  Mon, 14 Dec 2026 12:00:00 +0900
+
 storytold-photocraft (0.23.1-1~smallgearlab1) resolute; urgency=medium
 
   * New upstream release 0.23.1 (from 0.20.1; the releases in between are
