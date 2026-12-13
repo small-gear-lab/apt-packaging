@@ -1,3 +1,17 @@
+sgl-build-env (1.0~smallgearlab26.04.4) resolute; urgency=medium
+
+  * sgl-build-env-unclassified is back with the 31 development packages that were installed between 2026-06 and 2026-12 and that no Build-Depends here names (18 of them on
+    2026-11-30, with the COSMIC builds). The 44 older ones (no install record in the dpkg logs: 24.04 and before) stay dropped: a development package is only needed while building.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 21:15:00 +0900
+
+sgl-build-env (1.0~smallgearlab26.04.3) resolute; urgency=medium
+
+  * sgl-build-env-unclassified is gone (75 development packages that no packaging here asks for, from before this tracking): a development package is only needed
+    while building, and is installed again when it is. The list is in git (packaging/sgl-build-env/groups/unclassified at the commit that added it).
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 21:00:00 +0900
+
 sgl-build-env (1.0~smallgearlab26.04.2) resolute; urgency=medium
 
   * Every package of the group names the source sgl-build-env (Source: in the control file), so that the repository (and scripts/own-deps.py) sees one source.
