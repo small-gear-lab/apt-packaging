@@ -1,3 +1,12 @@
+storytold-effectcraft (0.25.1-1~smallgearlab26.04.1) resolute; urgency=medium
+
+  * Built from the crates of the packages sgl-crate-* (the repository suite resolute-crates) and not from a snapshot of a CARGO_HOME, in the thin / opt-level 3 / unwind profile
+    of the other storytold applications with codegen-units 16 (upstream: 1). The lock had the same craft-libs crate from several revisions, which cannot be a crate package:
+    lock-patches/0001-one-craft-libs-revision.patch (made by make-lock-patch.sh) puts every dependency on craft-libs at its newest revision (33be356) and drops the alias
+    craft-audio-markers of crates/media (the same crate at an older revision: craft_audio::wav_markers). The program is built from the same source otherwise.
+
+ -- marie-222 <289302950+marie-222@users.noreply.github.com>  Mon, 14 Dec 2026 18:00:00 +0900
+
 storytold-effectcraft (0.25.1-1~smallgearlab1) resolute; urgency=medium
 
   * Initial packaging of EffectCraft 0.25.1, an open-source a motion graphics and compositing editor

@@ -2,9 +2,9 @@
 # Build the storytold-effectcraft debs (the EffectCraft image editor and effectcraft-cli, with its MCP server) from the upstream
 # release tag, with the Rust toolchain of RUST_VERSION (package sgl-rust-<major.minor>, not rustup, not Ubuntu's rustc/cargo).
 #
-#   build.sh fetch [version]   download the tag tarball, check it, then `cargo fetch --locked` every crate into a
-#                              CARGO_HOME that is snapshotted (needs the network; the only step that does).
-#                              Not `cargo vendor`: the lock names one craft-libs crate from several git revisions.
+#   build.sh fetch [version]   download the tag tarball, check it, then `cargo vendor` every crate
+#                              (needs the network; the only step that does)
+#   build.sh crates [version]  (on the host) make the packages sgl-crate-* of the crates of Cargo.lock, register those that <codename>-crates has not, list them for `build`
 #   build.sh build [version] [--no-clean]
 #                              fresh unpack (or, with --no-clean, the work tree of the last build), check that the
 #                              local rustc is new enough, build offline
@@ -30,14 +30,19 @@ set -- ${args[@]+"${args[@]}"}
 cmd=${1:-}
 version=${2:-0.25.1}
 dl=${XDG_CACHE_HOME:-$HOME/.cache}/effectcraft-dl
-origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/$(. /etc/os-release && echo "$VERSION_CODENAME")/storytold-effectcraft/orig   # the sources the debs are built from: not a cache
+origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/${SGL_CODENAME:-$(. /etc/os-release && echo "$VERSION_CODENAME")}/storytold-effectcraft/orig   # the sources the debs are built from: not a cache
 orig=$origdir/effectcraft-$version.tar.gz
-vend=$origdir/effectcraft-$version-cargo-home.tar.xz
+vend=$origdir/effectcraft-$version-vendor.tar.xz
+cratesdir=$(dirname "$origdir")/crates   # the packages sgl-crate-* of this application (made by `crates`)
+# lock-patches/*.patch (scripts/align-lock.sh): the Cargo.lock in the versions of the crates that the other applications use, so that the compiled crates are shared with them.
+apply_lock_patches() {
+    local p
+    for p in "$here"/lock-patches/*.patch; do [ -e "$p" ] || continue; patch -d "$1" -p1 --no-backup-if-mismatch -s < "$p"; done
+}
+lock_patches_sum() { cat "$here"/lock-patches/*.patch 2>/dev/null | sha256sum | cut -d' ' -f1 | sed -e '/^e3b0c44298fc1c14/d'; }   # empty for no patch (the sum of nothing)
 bd=$dl/deb/build
 work=$bd/storytold-effectcraft-$version
 repo=https://github.com/storytold/effectcraft
-# The CARGO_HOME of an offline build: unpacked from $vend next to the source, outside debian/ (build.sh rsyncs debian/ with --delete).
-cargo_home=$work/cargo-home
 
 # The Rust toolchain is the one of RUST_VERSION (package sgl-rust-<major.minor>, scripts/lib/rust.sh), not rustup's. The build still runs in an empty environment (see curl-build.md for why),
 # so this is the one place that names where cargo lives.
@@ -84,7 +89,7 @@ PY
 # unpacked tree.
 check_toolchain() {
     local meta required have
-    meta=$(build_env CARGO_HOME="$cargo_home" cargo metadata --format-version 1 --locked --offline --filter-platform x86_64-unknown-linux-gnu)
+    meta=$(build_env cargo metadata --format-version 1 --locked --offline --filter-platform x86_64-unknown-linux-gnu)
     required=$(python3 -I -c '
 import json, sys
 m = json.loads(sys.stdin.read())
@@ -138,7 +143,11 @@ check_prereqs() {
 
 case "$cmd" in
 fetch)
-    mkdir -p "$origdir"
+    mkdir -p "$origdir" "$dl"
+    # the orig and the vendor tarball of a version are made once (the vendor of a tag does not change): REFETCH=1 makes them again
+    if [ -f "$orig" ] && [ -f "$vend" ] && [ "${REFETCH:-0}" != 1 ] && [ "$(tar -xJOf "$vend" .lock-patches-sha256 2>/dev/null || true)" = "$(lock_patches_sum)" ]; then
+        echo "$orig and $vend are there (REFETCH=1 makes them again)"; exit 0
+    fi
     cd "$origdir"
     [ -f "$orig" ] || env -u LD_LIBRARY_PATH /usr/bin/curl -fsSL -o "$orig" "$repo/archive/refs/tags/v$version.tar.gz"
     # GitHub's tag tarballs are not signed. Tie it to the tag instead: the tarball records the commit it was
@@ -159,35 +168,61 @@ fetch)
         echo "$sum  effectcraft-$version.tar.gz" >> "$here/SHA256SUMS"
         echo "recorded sha256 $sum in SHA256SUMS (first use)"
     fi
-    # Fetch every crate of Cargo.lock (registry crates and the git dependencies, all revisions) into a CARGO_HOME of
-    # its own, so that `build` needs no network, and snapshot it. The unused [patch] entries are dropped first, as
-    # `build` does, so that both see the same set of sources.
-    tmp=$(mktemp -d "$dl/fetch.XXXXXX")
+    # Vendor every crate of Cargo.lock so that `build` needs no network. The result is a second tarball.
+    # Git dependencies (the storytold family of egui and winit) are vendored too; cargo vendor writes the
+    # source replacement for them into .cargo/config.toml.
+    tmp=$(mktemp -d "$dl/vendor.XXXXXX")
     trap 'rm -rf "$tmp"' EXIT
     tar -xzf "$orig" -C "$tmp"
     cd "$tmp/effectcraft-$version"
-    drop_unused_patches
-    ch=$tmp/cargo-home
-    build_env CARGO_HOME="$ch" cargo fetch --locked
-    meta=$tmp/metadata.json
-    build_env CARGO_HOME="$ch" CARGO_NET_OFFLINE=true cargo metadata --format-version 1 --locked --offline > "$meta"
-    # The license tree for gen-crate-licenses.py (it reads vendor/<crate>-<version>/).
-    mkdir -p "$tmp/pack"
-    python3 -I "$here/snapshot-licenses.py" "$meta" "$(echo "$ch"/registry/cache/*/)" "$tmp/pack/vendor"
-    # registry/src is rebuilt from registry/cache by cargo; git checkouts from git/db.
-    mkdir -p "$tmp/pack/cargo-home"
-    for d in registry git; do
-        [ -e "$ch/$d" ] && cp -a "$ch/$d" "$tmp/pack/cargo-home/$d"
-    done
-    rm -rf "$tmp/pack/cargo-home/registry/src"
-    tar -C "$tmp/pack" -cf - cargo-home vendor | xz -T0 -3 > "$vend"
-    echo "snapshotted $(find "$tmp/pack/vendor" -mindepth 1 -maxdepth 1 -type d | wc -l) crates into $vend ($(du -h "$vend" | cut -f1))"
+    apply_lock_patches .
+    mkdir -p .cargo
+    # --versioned-dirs: every directory gets its version (vendor/xml-0.8.10/). Without it a crate with a single
+    # version is vendor/xml/, which the zbus-lockstep macros of atspi-common take for their `../xml` directory of
+    # D-Bus XML files and panic on its LICENSE ("File has no extension").
+    build_env cargo vendor --locked --versioned-dirs vendor > .cargo/config.toml
+    lock_patches_sum > .lock-patches-sha256
+    tar -cJf "$vend" vendor .cargo .lock-patches-sha256
+    echo "vendored $(find vendor -mindepth 1 -maxdepth 1 -type d | wc -l) crates into $vend ($(du -h "$vend" | cut -f1))"
+    ;;
+crates)
+    [ -f "$orig" ] && [ -f "$vend" ] || { echo "run '$0 fetch $version' first" >&2; exit 1; }
+    codename=${SGL_CODENAME:-$(. /etc/os-release && echo "$VERSION_CODENAME")}
+    sgl_cargo=${SGL_CARGO:-$(command -v sgl-cargo || true)}
+    [ -x "$sgl_cargo" ] || { echo "sgl-cargo is not installed (cargo install --path ~/work/small-gear-lab/sgl-cargo)" >&2; exit 1; }
+    mkdir -p "$dl"
+    tmp=$(mktemp -d "$dl/crates.XXXXXX")
+    trap 'rm -rf "$tmp"' EXIT
+    tar -xzf "$orig" -C "$tmp"
+    tree=$tmp/effectcraft-$version
+    tar -xJf "$vend" -C "$tree"
+    apply_lock_patches "$tree"
+    # Is the Cargo.lock still in the versions that the other storytold applications use? They move too: say what could be moved (scripts/align-lock.sh makes the patch again).
+    # A warning: the build is right either way, only the compiled crates are not shared. STRICT_ALIGN=1 stops here.
+    left=$(python3 -I "$here/../../scripts/align-lock.py" "$codename" "$tree/Cargo.lock" "$cratesdir" | sed '/^#/d')
+    if [ -n "$left" ]; then
+        echo "storytold-effectcraft: $(echo "$left" | wc -l) crates could be in the version that the other storytold applications use (scripts/align-lock.sh packaging/storytold-effectcraft):" >&2
+        echo "$left" | sed 's/^/  /' >&2
+        [ "${STRICT_ALIGN:-0}" != 1 ] || exit 1
+    fi
+    # what <codename>-crates has already is not made again (a crate of the same name and version is the same crate), only listed for the application
+    SGL_REPREPRO_RELEASE=$codename sgl-reprepro list "$codename-crates" | awk '{print $2}' | sort -u > "$tmp/have"
+    "$sgl_cargo" debs --app storytold-effectcraft --vendor "$tree/vendor" --lock "$tree/Cargo.lock" --config "$tree/.cargo/config.toml" --out "$tmp/out" --have "$tmp/have"
+    new=("$tmp"/out/crates/*.deb)
+    if [ -e "${new[0]}" ]; then
+        SGL_REPREPRO_RELEASE=$codename sgl-reprepro includedeb "$codename-crates" "${new[@]}"
+    else
+        echo "storytold-effectcraft: every crate is in $codename-crates already"
+    fi
+    mkdir -p "$cratesdir"
+    cp "$tmp/out/apps/storytold-effectcraft/build-depends.txt" "$tmp/out/apps/storytold-effectcraft/cargo-config.toml" "$cratesdir/"
+    echo "storytold-effectcraft: $(wc -l < "$cratesdir/build-depends.txt") crate packages in $codename-crates, listed in $cratesdir"
     ;;
 build)
     [ -f "$orig" ] && [ -f "$vend" ] || { echo "run '$0 fetch $version' first" >&2; exit 1; }
     mkdir -p "$bd"
     cp -f "$orig" "$bd/storytold-effectcraft_$version.orig.tar.gz"
-    if [ "$noclean" = 1 ] && [ -d "$work/cargo-home" ]; then
+    if [ "$noclean" = 1 ] && [ -d "$work/vendor" ]; then
         echo "--no-clean: reusing the work tree $work"
     else
         rm -rf "$work" "$bd/effectcraft-$version"
@@ -195,9 +230,35 @@ build)
         tar -xzf "$bd/storytold-effectcraft_$version.orig.tar.gz" -C "$bd"
         mv "$bd/effectcraft-$version" "$work"
         tar -xJf "$vend" -C "$work"
+        apply_lock_patches "$work"
     fi
     # debian/ always comes from here, also in a kept tree.
     rsync -a --delete "$here/debian/" "$work/debian/"
+    # The crates from packages (SGL_USE_CRATES=1 in the build containers, once `crates` has made the list): no vendor/, and the same path for the crates of every application.
+    # The profile of the components of COSMIC (lto thin, opt-level 3, unwind) with their codegen-units (16, the default of cargo; upstream says 1): the same profile makes the same
+    # compiled crates, which are shared with them (cargo gives a crate another hash for each of them).
+    use_crates=0
+    profile=()
+    crate_dirs=
+    if [ "${SGL_USE_CRATES:-0}" = 1 ] && [ -f "$cratesdir/cargo-config.toml" ] && [ "$noclean" != 1 ]; then
+        use_crates=1
+        sudo apt-get install -y --no-install-recommends $(sed 's/ (=.*//; s/,//' "$cratesdir/build-depends.txt")
+        rm -rf "$work/vendor" "$work/.cargo"
+        mkdir "$work/.cargo"
+        cp "$cratesdir/cargo-config.toml" "$work/.cargo/config.toml"
+        crate_dirs=$(printf '%s:' /usr/share/cargo/sgl-registry /usr/share/cargo/sgl-git/*)
+        # One target directory for every application that takes its crates from packages (the one of the components of COSMIC): a crate is compiled once, whoever needs it first.
+        # The work tree is thrown away at every build, and its target/ with it: this is where the compiled crates stay. rules install from target/release/, which is this link.
+        cache=${XDG_CACHE_HOME:-$HOME/.cache}/cosmic-dl/target/shared
+        mkdir -p "$cache"
+        rm -rf "$work/target"
+        ln -s "$cache" "$work/target"
+        profile=(CARGO_PROFILE_RELEASE_LTO=thin CARGO_PROFILE_RELEASE_OPT_LEVEL=3 CARGO_PROFILE_RELEASE_PANIC=unwind CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16)
+        # A build.rs that writes below `target/` of its own crate directory finds /usr/share/cargo, root's: those directories are made writable (in this container only).
+        for rs in $(rg -l --glob build.rs -e 'from\("target' -e '"target/' /usr/share/cargo 2>/dev/null); do
+            sudo install -d -o "$(id -u)" -g "$(id -g)" "$(dirname "$rs")/target"
+        done
+    fi
     cd "$work"
     check_prereqs
     drop_unused_patches
@@ -207,12 +268,12 @@ build)
     # the build for a crate whose license it cannot settle.
     {
         for p in effectcraft effectcraft-cli; do
-            build_env CARGO_HOME="$cargo_home" CARGO_NET_OFFLINE=true \
+            build_env CARGO_HOME="$work/debian/cargo-home" CARGO_NET_OFFLINE=true \
                 cargo tree --locked --offline -p "$p" -e normal \
                 --target x86_64-unknown-linux-gnu --prefix none --format '{p}|{l}'
         done
     } | sort -u > debian/linked-crates.txt
-    python3 -I "$here/gen-crate-licenses.py" "$work" "$here/debian/copyright"
+    SGL_CRATE_DIRS="$crate_dirs" python3 -I "$here/gen-crate-licenses.py" "$work" "$here/debian/copyright"
     # The binaries record the commit they were built from (the tarball knows it) and the date of this changelog entry.
     commit=$(git get-tar-commit-id < <(gzip -dc "$orig"))
     date=$(date -u -d "$(dpkg-parsechangelog -S Date)" +%Y-%m-%d)
@@ -220,7 +281,8 @@ build)
     # -nc: no `clean` first. dh_clean deletes *.orig, which includes the Cargo.toml.orig that every vendored crate
     # lists in its checksum file, and cargo then refuses the vendor directory. The tree is fresh anyway.
     build_env \
-        CARGO_HOME="$cargo_home" CARGO_NET_OFFLINE=true \
+        ${profile[@]+"${profile[@]}"} \
+        CARGO_HOME="$work/debian/cargo-home" CARGO_NET_OFFLINE=true \
         EFFECTCRAFT_BUILD_SHA="$commit" EFFECTCRAFT_BUILD_DATE="$date" \
         DEB_BUILD_OPTIONS="nocheck parallel=$(nproc)" \
         dpkg-buildpackage -us -uc -b -d -nc
