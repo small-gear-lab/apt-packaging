@@ -1,3 +1,9 @@
+sgl-build-env (1.0~smallgearlab26.04.5) resolute; urgency=medium
+
+  * sgl-build-env-toolchain: sgl-rust-1.100 and sgl-rust-src-1.100 (the Rust toolchain that replaces rustup on this host), cargo-c and cmake (cargo-cinstall, for rustls-ffi).
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Mon, 14 Dec 2026 00:10:00 +0900
+
 sgl-build-env (1.0~smallgearlab26.04.4) resolute; urgency=medium
 
   * sgl-build-env-unclassified is back with the 31 development packages that were installed between 2026-06 and 2026-12 and that no Build-Depends here names (18 of them on

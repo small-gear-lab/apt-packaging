@@ -114,6 +114,12 @@ echo "== build"
 deb="$work/out/neovide_${deb_version}_amd64.deb"
 dpkg-deb --root-owner-group --build "$root" "$deb"
 echo "== smoke test"
+# the binary needs the libraries of Depends: a machine that runs it has them, a build container does not
+if ldd "$root/usr/bin/neovide" | grep -q 'not found'; then
+    echo "libraries of Depends are missing here: installing them for the smoke test"
+    sudo apt-get update -qq
+    sudo apt-get install -y libfontconfig1 libwayland-client0 libwayland-egl1 libxkbcommon0 libxkbcommon-x11-0 libx11-6 libx11-xcb1 libxcursor1 libxi6 libxcb1 libegl1 libgl1
+fi
 env -i PATH=/usr/bin:/bin "$root/usr/bin/neovide" --version
 echo "== done"
 echo "$deb"

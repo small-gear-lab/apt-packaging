@@ -1,3 +1,10 @@
+sgl-rust-1.100 (1.100.1-1~smallgearlab3) stable; urgency=medium
+
+  * /usr/bin/cargo, rustc, rustdoc, rustfmt, cargo-fmt, cargo-clippy, clippy-driver and rust-analyzer are alternatives (update-alternatives, priority 1100 for 1.100: a later
+    sgl-rust-1.101 takes over by itself), so that the toolchain is on every PATH without rustup. The files stay in /usr/lib/sgl-rust/1.100/.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 13 Dec 2026 23:55:00 +0900
+
 sgl-rust-1.100 (1.100.1-1~smallgearlab2) stable; urgency=medium
 
   * Both packages name the source sgl-rust-1.100 (Source: in the control file), so that the repository sees one source. sgl-rust-src-1.100 no longer carries the files of

@@ -93,7 +93,7 @@ mk() {   # mk <dir> <package> <arch> <depends> <summary> <text>
     cat > "$dir/DEBIAN/control" <<CONTROL
 Package: $pkg
 Source: sgl-rust-$minor
-Version: $version-1~smallgearlab2
+Version: $version-1~smallgearlab3
 Architecture: $arch
 Maintainer: small-gear-lab <289302950+marie-222@users.noreply.github.com>
 Section: devel
@@ -111,9 +111,31 @@ the Rust project publishes (static.rust-lang.org), unchanged.
 COPY
     find "$dir" -type d -exec chmod 0755 {} +
     find "$dir" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
-    dpkg-deb --root-owner-group -Zxz -z6 -b "$dir" "$root/out/${pkg}_$version-1~smallgearlab2_$arch.deb" >/dev/null
+    dpkg-deb --root-owner-group -Zxz -z6 -b "$dir" "$root/out/${pkg}_$version-1~smallgearlab3_$arch.deb" >/dev/null
     echo "built $pkg"
 }
+# /usr/bin: alternatives, so that `cargo` and `rustc` are on every PATH while the toolchain stays in its own directory. The priority is the version (1.100 -> 1100):
+# a later sgl-rust-1.101 (1101) takes over by itself. `|| true`: where Ubuntu's rustc or cargo owns the name as a plain file, the alternative is simply not made.
+tools="cargo rustc rustdoc rustfmt cargo-fmt cargo-clippy clippy-driver rust-analyzer"
+prio=$(printf '%d' "$(( ${minor%%.*} * 1000 + ${minor##*.} ))")
+mkdir -p "$main/DEBIAN"
+{
+    echo '#!/bin/sh'
+    echo 'set -e'
+    echo 'if [ "$1" = configure ]; then'
+    for t in $tools; do echo "    update-alternatives --install /usr/bin/$t $t $prefix/bin/$t $prio || true"; done
+    echo 'fi'
+    echo 'exit 0'
+} > "$main/DEBIAN/postinst"
+{
+    echo '#!/bin/sh'
+    echo 'set -e'
+    echo 'if [ "$1" = remove ] || [ "$1" = deconfigure ]; then'
+    for t in $tools; do echo "    update-alternatives --remove $t $prefix/bin/$t || true"; done
+    echo 'fi'
+    echo 'exit 0'
+} > "$main/DEBIAN/prerm"
+chmod 0755 "$main/DEBIAN/postinst" "$main/DEBIAN/prerm"
 mk "$main" "sgl-rust-$minor" amd64 "libc6 (>= 2.17), libgcc-s1, gcc | c-compiler" \
    "the Rust toolchain $version (rustc, cargo, rustfmt, clippy, rust-analyzer)" \
    "The official Rust $version, fixed at one version and installed by apt in /usr/lib/sgl-rust/$minor/ (nothing in /usr/bin): rustc, rust-std for $target, cargo, rustfmt, clippy and rust-analyzer. The build scripts of the small-gear-lab repository use it through the file RUST_VERSION."

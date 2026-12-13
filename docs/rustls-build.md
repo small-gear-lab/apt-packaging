@@ -16,7 +16,7 @@ functions of `librustls_quic` are `rustlsq_*`, the headers are in `/usr/include/
 ## Building
 
 The environment is the builder's own business (cargo, cargo-c, cmake, a C compiler; the checks are in `build.sh`): none
-of it is a dependency of the installed packages. The Rust toolchain is rustup's, not Ubuntu's; `build.sh` compares the
+of it is a dependency of the installed packages. The Rust toolchain is that of `sgl-rust` (`docs/sgl-rust.md`), not Ubuntu's; `build.sh` compares the
 highest `rust-version` of the linked crates with the installed `rustc` and stops when it is older.
 
 ```

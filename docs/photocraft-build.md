@@ -14,7 +14,7 @@ shared between the two packages except the licence documents, which are installe
 
 ## Building
 
-Built from the upstream tag with the builder's own rustup toolchain (not Ubuntu's rustc and cargo), offline, from the
+Built from the upstream tag with the Rust toolchain of `RUST_VERSION` (package `sgl-rust-<major.minor>`, `docs/sgl-rust.md`; not Ubuntu's rustc and cargo), offline, from the
 crates that `build.sh fetch` vendored:
 
 ```

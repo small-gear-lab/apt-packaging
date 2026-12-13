@@ -55,6 +55,16 @@ def order():
             levels.append((int(m.group(1)), m.group(2).split()))
     return levels
 
+def skipped_for(d, codename):
+    """the reason why packaging/<d> is not built for this release (its file skip-releases: `<codename>: <reason>`), else None"""
+    f = os.path.join(here, "packaging", d, "skip-releases")
+    if os.path.exists(f):
+        for line in open(f):
+            line = line.strip()
+            if line and not line.startswith("#") and line.split(":", 1)[0].strip() == codename:
+                return line.split(":", 1)[1].strip()
+    return None
+
 def steps_for(d, source):
     if d in STEPS:
         # a directory of several sources: the component is the source, or <source>-epoch where the directory is called so (cosmic-workspaces-epoch)
@@ -95,6 +105,10 @@ def main():
                 continue
             if s not in dirs:
                 print(f"# {s}: registered in {a.src} but declared in no own-build-deps: left out", file=sys.stderr)
+                continue
+            why = skipped_for(dirs[s], a.to)
+            if why:
+                print(f"# {s}: not built for {a.to}: {why}", file=sys.stderr)
                 continue
             suite = a.to + "-testing" if s in from_test and s not in from_main else a.to
             done = s in to_main or s in to_test

@@ -1,0 +1,6 @@
+# sgl-build-env-toolchain: the Rust toolchain and the cargo tools that the native builds on this host use (RUST_VERSION at the top of the repository; scripts/lib/rust.sh).
+# rustup is not used: sgl-rust-<major.minor> is the toolchain of one version (packaging/sgl-rust), cargo-c and cmake are what cargo-cinstall (rustls-ffi) needs.
+cargo-c
+cmake
+sgl-rust-1.100
+sgl-rust-src-1.100
