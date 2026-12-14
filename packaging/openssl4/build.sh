@@ -32,7 +32,7 @@ set -- ${args[@]+"${args[@]}"}
 nc=()
 [ "$noclean" = 1 ] && nc=(-nc)
 cmd=${1:-}
-version=${2:-4.1.0}
+version=${2:-4.0.3}
 ubuntu_rev=1ubuntu1
 dl=${XDG_CACHE_HOME:-$HOME/.cache}/openssl4-dl
 origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/$(. /etc/os-release && echo "$VERSION_CODENAME")/openssl4/orig   # the sources the debs are built from: not a cache
