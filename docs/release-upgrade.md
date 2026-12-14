@@ -28,6 +28,13 @@ repositories hold repacks of software that may not be redistributed.)
 3. On a text console, in `tmux`, with the language set to English (the console has no Japanese font):
    `sudo env LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 LANGUAGE=en_US:en do-release-upgrade --allow-third-party`.
    Keep a root shell and `tail -f /var/log/dist-upgrade/main.log` in a second pane.
+   Before it: every update installed (otherwise it stops at once: `Please install all available updates`), and **the Ubuntu Pro ESM sources switched
+   off** (`Enabled: no` in `ubuntu-esm-apps.sources` and `ubuntu-esm-infra.sources`): there is no ESM for an interim release, and with
+   `--allow-third-party` the upgrader moves them to `<new suite>-security`, which is not checked, so `apt update` fails with 404 and the upgrade stops.
+   The questions, in order: the announcement (`Continue [yN]`: y and Enter), `Foreign Packages Installed ... Do you want to continue the upgrade
+   anyway?` (the packages that are not from Ubuntu: ours and the third-party ones, no count in the text; y), `Calculating the changes`, and
+   **`Do you want to start the upgrade?`** (`Continue [yN]  Details [d]`: `d` opens a pager, `q` closes it). It runs in a GNU screen window; when it has
+   ended, `x` closes the window. Answer `n` there to rehearse with the real upgrader: it restores the sources and the machine is as before.
 4. Afterwards: the `stable` entry and the other sources that the upgrader switched off (`*.sources.distUpgrade`), the `resolute-testing` suite
    (now `stonking-testing`), and the third-party sources whose suite has no new release yet (keep the old suite name: a suite is only a name).
 
