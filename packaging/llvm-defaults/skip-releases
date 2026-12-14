@@ -1,0 +1,3 @@
+# Releases for which this package is not built: one codename per line, then a reason after a colon. scripts/release-plan.py leaves the source out for them.
+stonking: Ubuntu 26.10 has LLVM 22 as its default itself (the unversioned names are Ubuntu's llvm-defaults, 1:22.1.x)
+tenacious: Ubuntu 27.04 has its own LLVM default
