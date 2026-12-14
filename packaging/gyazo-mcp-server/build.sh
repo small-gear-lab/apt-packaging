@@ -2,7 +2,7 @@
 # Build the gyazo-mcp-server deb from the release crate of https://crates.io/crates/gyazo-mcp-server. Suite: resolute.
 #
 # Usage: build.sh [--no-clean] [version]
-#        build.sh                 ->  builds 0.9.0 with the debian/ in this directory
+#        build.sh                 ->  builds 0.9.1 with the debian/ in this directory
 #        build.sh --no-clean      ->  keeps the work tree
 #
 # What it does:
@@ -25,7 +25,7 @@ for a in "$@"; do
     if [ "$a" = --no-clean ]; then noclean=1; else args+=("$a"); fi
 done
 set -- ${args[@]+"${args[@]}"}
-version=${1:-0.9.0}
+version=${1:-0.9.1}
 dl=${XDG_CACHE_HOME:-$HOME/.cache}/gyazo-mcp-server-dl/dl
 root=${XDG_CACHE_HOME:-$HOME/.cache}/gyazo-mcp-server-dl/build
 work=$root/gyazo-mcp-server-$version
@@ -37,7 +37,7 @@ fi
 mkdir -p "$dl" "$root"
 
 tarball=$dl/gyazo-mcp-server-$version.tar.gz
-sha256=dfd989dcf80afd86b8af8e0de4c7c0b12f8c1bb5e23c8b3f1e86285b2d192d7a   # of 0.9.0; change it with the version
+sha256=4db25265a072c4d46cd18e6161f255d4357e7bbc7935ca537e8529c8e221424c   # of 0.9.1; change it with the version
 [ -f "$tarball" ] || env -u LD_LIBRARY_PATH /usr/bin/curl -fsSL -o "$tarball" "https://static.crates.io/crates/gyazo-mcp-server/gyazo-mcp-server-$version.crate"
 echo "$sha256  $tarball" | sha256sum -c - || { rm -f "$tarball"; echo "sha256 of the crate differs from the pinned one" >&2; exit 1; }
 echo "source ok: $version"

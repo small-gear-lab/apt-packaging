@@ -1,3 +1,10 @@
+gyazo-mcp-server (0.9.1-1~smallgearlab26.04.1) resolute; urgency=medium
+
+  * Upstream 0.9.1 (our own project), built from the release crate (pinned by sha256). The generated systemd user unit no longer quotes the path of
+    EnvironmentFile= (systemd 261 rejects the quoted form). After the update run `gyazo-mcp-server service uninstall` and `service install` once.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Tue, 15 Dec 2026 21:30:00 +0900
+
 gyazo-mcp-server (0.9.0-1~smallgearlab26.04.1) resolute; urgency=medium
 
   * Upstream 0.9.0 (our own project), built from the release crate (pinned by sha256) with the Rust of Ubuntu and the crates of Cargo.lock. It replaces the copy of
