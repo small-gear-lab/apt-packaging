@@ -1,6 +1,8 @@
 sgl-apt-serve (0.1.0-1~smallgearlab26.04.1) resolute; urgency=medium
 
-  * Upstream 0.1.0 (our own project, https://github.com/small-gear-lab/apt-serve), built from the tag with the Rust of Ubuntu.
-    The program, and the template unit sgl-apt-serve@.service (instance = the user); nothing is enabled, started or restarted.
+  * Upstream 0.1.0 (our own project, small-gear-lab/apt-serve on GitHub), built
+    from the tag with the Rust of Ubuntu. The program and the template unit
+    sgl-apt-serve@.service (instance = the user). Nothing is enabled, started
+    or restarted by the package.
 
  -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Mon, 14 Dec 2026 17:32:23 +0900
