@@ -142,6 +142,20 @@ def main():
             continue
         t0, result = time.time(), "ok"
         print(f"##### {s} ({d}) -> {suite}", flush=True)
+        # A source that is registered already (--force) gets the next number: ~smallgearlab<VERSION_ID>.<N+1>, so that it is a new version (build-in-release.sh and the build.sh that
+        # make their own number take it from SGL_BUILD_NUMBER). Not registered: nothing is set and the number is <VERSION_ID>.1.
+        step_env = dict(os.environ)
+        if done:
+            top = 0
+            prefix = None
+            for su in (a.to, a.to + "-testing"):
+                r = subprocess.run(["sgl-reprepro", "listfilter", su, f"Package (== {s}) | Source (== {s})"], capture_output=True, text=True, env=env)
+                for m in re.finditer(r"smallgearlab(\d+\.\d+)\.(\d+)\b", r.stdout):
+                    if int(m.group(2)) >= top:
+                        top, prefix = int(m.group(2)), m.group(1)
+            if prefix:
+                step_env["SGL_BUILD_NUMBER"] = f"{prefix}.{top + 1}"
+                print(f"##### {s}: registered as ...smallgearlab{prefix}.{top}, the new one is {prefix}.{top + 1}", flush=True)
         key = d if d not in STEPS else (d, s)
         try:
             if key in built_dirs and d not in STEPS:
@@ -151,7 +165,7 @@ def main():
                     if st and st[0] == "@host":
                         subprocess.run([os.path.join(here, "packaging", d, "build.sh"), *st[1:]], check=True, env=dict(env, SGL_CODENAME=a.to))
                     else:
-                        subprocess.run([os.path.join(here, "scripts", "build-in-release.sh"), a.to, d, *st], check=True)
+                        subprocess.run([os.path.join(here, "scripts", "build-in-release.sh"), a.to, d, *st], check=True, env=step_env)
                 built_dirs.add(key)
             home = os.path.join(CACHE, "sgl-build", a.to, "home")
             # the debs of a build are somewhere in .cache of the container's home; mozc's are in .local/src/mozc (see DEB_ROOTS)

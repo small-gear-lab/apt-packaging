@@ -109,7 +109,7 @@ src="printf 'Acquire::http::Timeout \"30\";\nAcquire::https::Timeout \"30\";\nAc
 
 # The container builds from a writable copy of this repository (without repos/ and .git: 5 MB), in which the top entry of every
 # debian/**/changelog of the package is written for this release: when the distribution there is not the container's codename,
-# `~smallgearlab<anything>` becomes `~smallgearlab<VERSION_ID>.1` (or `+smallgearlab...`) and the distribution becomes the
+# `~smallgearlab<anything>` becomes `~smallgearlab<VERSION_ID>.1` (or `$SGL_BUILD_NUMBER`: release-plan --force sets the next number of a registered source; or `+smallgearlab...`) and the distribution becomes the
 # codename (docs/README.md, "Version rules"). The files of this tree are not touched. For the release a package was written
 # for (the same distribution) nothing changes.
 prep='w=${XDG_CACHE_HOME:-$HOME/.cache}/sgl-work/'"$package"'; rm -rf $w; mkdir -p $w;
@@ -117,13 +117,13 @@ prep='w=${XDG_CACHE_HOME:-$HOME/.cache}/sgl-work/'"$package"'; rm -rf $w; mkdir 
   . /etc/os-release;
   find $w/packaging/'"$package"' -path "*debian*" -name changelog | while read -r c; do
     python3 -I - "$c" "$VERSION_CODENAME" "$VERSION_ID" <<"PY" || exit 1
-import re, sys
+import os, re, sys
 p, codename, vid = sys.argv[1:4]
 lines = open(p).read().split("\n")
 m = re.match(r"^(\S+) \((\S+)\) (\S+); (.*)$", lines[0])
 if m and m.group(3) != codename:
     name, ver, dist, rest = m.groups()
-    new = re.sub(r"smallgearlab[0-9.]*$", "smallgearlab" + vid + ".1", ver) if "smallgearlab" in ver else ver
+    new = re.sub(r"smallgearlab[0-9.]*$", "smallgearlab" + (os.environ.get("SGL_BUILD_NUMBER") or vid + ".1"), ver) if "smallgearlab" in ver else ver
     lines[0] = f"{name} ({new}) {codename}; {rest}"
     open(p, "w").write("\n".join(lines))
     short = p.split("packaging/")[1]
@@ -161,7 +161,7 @@ log=$state/log-$package-$(date +%Y%m%d-%H%M%S).txt
 echo "##### $package in $image; log: $log"
 set +e
 docker run --rm "${tty[@]}" --security-opt seccomp=unconfined \
-    -u "$(id -u):$(id -g)" -e HOME="$HOME" -e SGL_USE_CRATES=1 -e USER=builder -e LOGNAME=builder -e TERM="${TERM:-dumb}" \
+    -u "$(id -u):$(id -g)" -e HOME="$HOME" -e SGL_USE_CRATES=1 ${SGL_BUILD_NUMBER:+-e "SGL_BUILD_NUMBER=$SGL_BUILD_NUMBER"} -e USER=builder -e LOGNAME=builder -e TERM="${TERM:-dumb}" \
     -v "$state/home:$HOME" -v "$here:$HOME/.local/share/apt:ro" \
     -v "$sources:$HOME/.local/share/sgl-packaging/$codename" \
     "$image" bash -c "$src $prep $rust $setup $deps exec ./${SGL_BUILD_SCRIPT:-build.sh} \"\$@\"" build.sh "$@" 2>&1 | tee "$log"
