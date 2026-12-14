@@ -52,7 +52,11 @@ a = ap.parse_args()
 bin_src, bin_dep, virt_src, bin_repo = {}, {}, defaultdict(set), {}
 for repo in (a.release, 'stable'):
   base = os.path.join(here, 'repos', 'small-gear-lab', repo, 'dists')
+  # the -crates suites hold the packages sgl-crate-* of sgl-cargo: they are declared by the list of the crates of each application
+  # (build-depends.txt, made by `build.sh crates`), not by own-build-deps
   for idx in glob.glob(f'{base}/*/main/binary-amd64/Packages'):
+    if os.path.basename(os.path.dirname(os.path.dirname(os.path.dirname(idx)))).endswith('-crates'):
+        continue
     for p in paragraphs(open(idx).read()):
         pkg = p['Package']
         bin_repo[pkg] = repo

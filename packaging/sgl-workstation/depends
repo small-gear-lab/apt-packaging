@@ -71,7 +71,7 @@ libimobiledevice-utils
 libplist-utils
 libusbmuxd-tools
 
-# --- Ubuntu: compilers (the unversioned LLVM names were ours, LLVM 24, until 2026-12-13)
+# --- compilers: the unversioned LLVM names are ours on 26.04 (packaging/llvm-defaults, LLVM 22) and Ubuntu's on 26.10
 clang
 clang-format
 lld
