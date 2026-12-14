@@ -86,6 +86,13 @@ rust_tool_main() {
         local tmp
         tmp=$(mktemp -d "$cache/$name-dl/vendor.XXXXXX")
         tar -xzf "$orig" -C "$tmp" --strip-components=1
+        if ! grep -q '^source = ' "$tmp/Cargo.lock" 2>/dev/null; then
+            # no crate from outside the project: nothing to vendor, and `crates` has nothing to make
+            tar -cJf "$vend" --files-from /dev/null
+            echo "$name: no crates from outside: nothing to vendor"
+            rm -rf "$tmp"
+            return 0
+        fi
         ( cd "$tmp" && mkdir -p .cargo \
             && "${clean_env[@]}" cargo vendor --locked --versioned-dirs vendor > .cargo/config.toml \
             && tar --sort=name --owner=0 --group=0 --numeric-owner --mtime=@1700000000 -cJf "$vend" vendor .cargo \
@@ -100,6 +107,7 @@ rust_tool_main() {
         tmp=$(mktemp -d "$cache/$name-dl/crates.XXXXXX")
         tar -xzf "$orig" -C "$tmp" --strip-components=1
         tar -xJf "$vend" -C "$tmp"
+        if [ ! -d "$tmp/vendor" ]; then echo "$name: no crates from outside: nothing to make"; rm -rf "$tmp"; return 0; fi
         # what <codename>-crates has already is not made again (a crate of the same name and version is the same crate), only listed for the tool
         SGL_REPREPRO_RELEASE=$codename sgl-reprepro list "$codename-crates" | awk '{print $2}' | sort -u > "$tmp/have"
         "$sgl_cargo" debs --app "$name" --vendor "$tmp/vendor" --lock "$tmp/Cargo.lock" --config "$tmp/.cargo/config.toml" --out "$tmp/out" --have "$tmp/have" || { rm -rf "$tmp"; return 1; }

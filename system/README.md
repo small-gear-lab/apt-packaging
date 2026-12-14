@@ -12,7 +12,6 @@ at the destinations below.
 | `gnupg/gpg-agent.conf` | `~/.gnupg/gpg-agent.conf` | `allow-preset-passphrase`, so that gpg-preset-passphrase can seed the cache |
 | `apt/small-gear-lab.sources.in` | `/etc/apt/sources.list.d/small-gear-lab.sources` | the repository as an apt source, over http from `sgl-apt-serve` (`@HOME@` is replaced) |
 | `apt/small-gear-lab-file.sources.in` | the same | the repository as a `file:` source: for a machine without `sgl-apt-serve` (`do-release-upgrade` switches it off) |
-| `systemd/sgl-apt-serve.service.in` | `/etc/systemd/system/sgl-apt-serve.service` | `sgl-apt-serve` on 127.0.0.1:80 as the user (`@HOME@`, `@USER@` are replaced) |
 | `apt/preferences.d/small-gear-lab` | `/etc/apt/preferences.d/small-gear-lab` | lowers Ubuntu ESM's pin for the kitty packages and rclone only, and keeps Synaptics' own evdi from being installed (ours repacks it with a patch) |
 
 ## Installing
@@ -21,12 +20,13 @@ at the destinations below.
 install -m 755 system/bin/sgl-reprepro system/bin/pinentry-secret-tool ~/.local/bin/
 install -m 600 system/sgl-reprepro.conf.example ~/.config/sgl-reprepro.conf   # then edit it
 cat system/gnupg/gpg-agent.conf >> ~/.gnupg/gpg-agent.conf && gpgconf --kill gpg-agent
-# the server (the project sgl-apt-serve: `cargo build --release`), the name that only this machine resolves, the service, the source
-install -m 755 ~/work/small-gear-lab/sgl-apt-serve/target/release/sgl-apt-serve ~/.local/bin/
-echo '127.0.0.1 apt.small-gear-lab.com' | sudo tee -a /etc/hosts
-sed "s|@HOME@|$HOME|g; s|@USER@|$USER|g" system/systemd/sgl-apt-serve.service.in | sudo tee /etc/systemd/system/sgl-apt-serve.service
-sudo systemctl daemon-reload && sudo systemctl enable --now sgl-apt-serve
+# the server is a package of this repository (https://github.com/small-gear-lab/apt-serve): install it from the file: source first, then switch to http
+sed "s|@HOME@|$HOME|g" system/apt/small-gear-lab-file.sources.in | sudo tee /etc/apt/sources.list.d/small-gear-lab.sources
+sudo apt-get update && sudo apt-get install sgl-apt-serve
+echo '127.0.0.1 apt.small-gear-lab.com' | sudo tee -a /etc/hosts      # the name that only this machine resolves
+sudo systemctl enable --now sgl-apt-serve@$USER                       # 127.0.0.1:80, serves ~/.local/share/apt/repos/small-gear-lab
 sed "s|@HOME@|$HOME|g" system/apt/small-gear-lab.sources.in | sudo tee /etc/apt/sources.list.d/small-gear-lab.sources
+sudo apt-get update
 sudo install -m 644 system/apt/preferences.d/small-gear-lab /etc/apt/preferences.d/
 rbw config set pinentry ~/.local/bin/pinentry-secret-tool
 ```

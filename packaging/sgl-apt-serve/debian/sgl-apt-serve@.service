@@ -1,0 +1,33 @@
+# The apt repositories of the user %i (/home/%i/.local/share/apt/repos/small-gear-lab) as one repository on 127.0.0.1:80, so that apt reads them
+# over http: also while `do-release-upgrade` runs, which switches off every `file:` source.
+#   sudo systemctl enable --now sgl-apt-serve@<user>
+# Another place for the repositories: sudo systemctl edit sgl-apt-serve@<user>   (an ExecStart= line, emptied first, with --root DIR)
+[Unit]
+Description=apt repositories of %i on 127.0.0.1 (sgl-apt-serve)
+After=local-fs.target
+
+[Service]
+Type=simple
+User=%i
+ExecStart=/usr/bin/sgl-apt-serve --port 80 --root /home/%i/.local/share/apt/repos/small-gear-lab
+Restart=on-failure
+RestartSec=2
+# port 80 without root
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictAddressFamilies=AF_INET
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

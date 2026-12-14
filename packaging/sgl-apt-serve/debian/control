@@ -1,0 +1,22 @@
+Source: sgl-apt-serve
+Section: net
+Priority: optional
+Maintainer: small-gear-lab <289302950+marie-222@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), cargo, rustc
+Standards-Version: 4.7.0
+Homepage: https://github.com/small-gear-lab/apt-serve
+Rules-Requires-Root: no
+
+Package: sgl-apt-serve
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: serve the apt repositories of one machine as a single repository
+ The repositories of a machine, one for each Ubuntu release and one for what does not depend on a release, served as one over http on
+ 127.0.0.1: /dists/<suite> comes from the repository that has the suite, /pool from the first one that has the file. Nothing else is served.
+ .
+ The URI of the apt source does not name a release, and it is http: that is what lets do-release-upgrade keep the source on while it moves the
+ suites to the next release (it switches off every file: source and does not change a URI).
+ .
+ The package installs the program and the template unit sgl-apt-serve@.service, whose instance is the user whose repositories are served
+ (/home/<user>/.local/share/apt/repos/small-gear-lab). It does not enable or start anything, and it does not restart the service when it is
+ upgraded: the service is what the upgrade of the release downloads its packages from.
