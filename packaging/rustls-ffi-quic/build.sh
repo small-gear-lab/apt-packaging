@@ -40,7 +40,7 @@ version=0.15.7
 srcversion=$version+quic4
 repo=${RUSTLS_FFI_QUIC_REPO:-$HOME/work/small-gear-lab/rustls-ffi-quic}
 dl=${XDG_CACHE_HOME:-$HOME/.cache}/rustls-ffi-quic-dl
-origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/$(. /etc/os-release && echo "$VERSION_CODENAME")/rustls-ffi-quic/orig   # the sources the debs are built from: not a cache
+origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/${SGL_CODENAME:-$(. /etc/os-release && echo "$VERSION_CODENAME")}/rustls-ffi-quic/orig   # the sources the debs are built from: not a cache
 orig=$origdir/rustls-ffi-quic_$srcversion.orig.tar.xz
 vend=$origdir/rustls-ffi-quic_$srcversion-vendor.tar.xz
 cratesdir=$(dirname "$origdir")/crates   # the packages sgl-crate-* of this application (made by `crates`)
@@ -135,6 +135,7 @@ fetch)
     printf '%s\n%s\n' "$rev" "$commit" > "$here/REV"
     echo "source tarball of commit $commit: $orig ($(du -h "$orig" | cut -f1))"
     # Vendor every crate of Cargo.lock so that `build` needs no network. The result is a second tarball.
+    mkdir -p "$dl"
     tmp=$(mktemp -d "$dl/vendor.XXXXXX")
     trap 'rm -rf "$tmp"' EXIT
     tar -xJf "$orig" -C "$tmp"

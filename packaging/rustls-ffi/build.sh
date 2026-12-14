@@ -33,7 +33,7 @@ nc=()
 cmd=${1:-}
 version=${2:-0.15.7}
 dl=${XDG_CACHE_HOME:-$HOME/.cache}/rustls-ffi-dl
-origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/$(. /etc/os-release && echo "$VERSION_CODENAME")/rustls-ffi/orig   # the sources the debs are built from: not a cache
+origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/${SGL_CODENAME:-$(. /etc/os-release && echo "$VERSION_CODENAME")}/rustls-ffi/orig   # the sources the debs are built from: not a cache
 orig=$origdir/rustls-ffi-$version.tar.gz
 vend=$origdir/rustls-ffi-$version-vendor.tar.xz
 cratesdir=$(dirname "$origdir")/crates   # the packages sgl-crate-* of this application (made by `crates`)
@@ -134,6 +134,7 @@ fetch)
         echo "recorded sha256 $sum in SHA256SUMS (first use)"
     fi
     # Vendor every crate of Cargo.lock so that `build` needs no network. The result is a second tarball.
+    mkdir -p "$dl"
     tmp=$(mktemp -d "$dl/vendor.XXXXXX")
     trap 'rm -rf "$tmp"' EXIT
     tar -xzf "$orig" -C "$tmp"
