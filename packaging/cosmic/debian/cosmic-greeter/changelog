@@ -1,3 +1,9 @@
+cosmic-greeter (1.12.0-1~smallgearlab26.04.2) resolute; urgency=medium
+
+  * Depends on dbus-broker | default-dbus-system-bus instead of dbus: Ubuntu 26.10 makes dbus-broker the default D-Bus (dbus and dbus-daemon move to universe). The greeter only needs a system bus.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Mon, 14 Dec 2026 15:55:59 +0900
+
 cosmic-greeter (1.12.0-1~smallgearlab26.04.1) resolute; urgency=medium
 
   * Built in the build container of the release, from the crates of the packages sgl-crate-* (sgl-cargo) and not from a vendor/ directory of the source
