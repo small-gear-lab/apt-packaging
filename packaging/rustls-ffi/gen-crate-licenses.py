@@ -145,7 +145,10 @@ for line in listing.read_text().splitlines():
     linked[(m.group(1), m.group(2))] = (lic.strip(), (m.group(3) or ""))
 
 index = {}
-for d in vendor.iterdir():
+# the crates are in vendor/, or (the crates from packages) in the directories that build.sh names: SGL_CRATE_DIRS, colon separated
+import os
+roots = [vendor] if vendor.is_dir() else [Path(p) for p in os.environ.get("SGL_CRATE_DIRS", "").split(":") if p]
+for d in (c for r in roots for c in r.iterdir()):
     t = d / "Cargo.toml"
     if t.is_file():
         pkg = tomllib.loads(t.read_text())["package"]
