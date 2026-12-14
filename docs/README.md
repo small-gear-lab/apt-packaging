@@ -208,7 +208,7 @@ the login is stale: `rbw purge`, then `rbw login`.
   not upgrade anything that is already installed.
 - `~` sorts below nothing, so `0.51.1-1~smallgearlab26.04.1` is older than a future official `0.51.1-1`; the official
   package takes over by itself.
-- **Exception: a vendor's `.deb` taken as it is** (`discord`, `obsidian`, `docs/vendor-debs.md`) keeps the vendor's version, with no
+- **Exception: a vendor's `.deb` taken as it is** (`discord`, `obsidian`, `cloudflare-warp`, `docs/vendor-debs.md`) keeps the vendor's version, with no
   suffix, because the file is not changed.
 - **When the upstream version is the one Ubuntu has** (`ninja-build 1.13.2`, `aria2 1.37.0+debian-4`), the suffix is `+smallgearlab<release>.<N>`: with `~` it would
   sort below Ubuntu's own package and apt would never take ours.

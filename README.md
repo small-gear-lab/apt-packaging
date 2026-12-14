@@ -58,7 +58,7 @@ Packages built here:
   `docs/mcp-language-server-build.md`)
 - `sgl-workstation`: a metapackage (no files) whose Depends and Recommends are what this machine is set up with, so that the list to
   carry over to a new release is one file (`docs/sgl-workstation.md`)
-- `discord`, `obsidian`: the vendors' `.deb` files, fetched from the vendors by their recipes and registered unchanged (in `stable`,
+- `discord`, `obsidian`, `cloudflare-warp`: the vendors' `.deb` files, fetched from the vendors by their recipes and registered unchanged (in `stable`,
   with the vendor's version; `docs/vendor-debs.md`)
 - `gitleaks` 8.30.1: the secret scanner, built from the tag with Ubuntu's Go (a static binary that prints its version; Ubuntu's does not;
   `docs/gitleaks-build.md`)

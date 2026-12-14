@@ -1,4 +1,4 @@
-# Vendors' .deb files, taken as they are: discord and obsidian
+# Vendors' .deb files, taken as they are: discord, obsidian and cloudflare-warp
 
 Two applications whose vendors publish a `.deb` and no apt repository: Discord and Obsidian. They used to be installed by hand and
 had fallen behind (Discord 1.0.150 against 1.0.174, Obsidian 1.12.7 against 1.15.1, with nothing watching them). Now a recipe in
@@ -9,8 +9,18 @@ repository byte for byte, so that `apt upgrade` and `upstream-watch` follow them
 |---|---|---|
 | `obsidian` | the releases of github.com/obsidianmd/obsidian-releases (`obsidian_<v>_amd64.deb`) | `Package` and `Version` of the deb, and its sha256 against the digest GitHub reports for the asset |
 | `discord` | `discord.com/api/download?platform=linux&format=deb`, which redirects to the versioned file | `Package` and `Version` of the deb; the vendor publishes no digest |
+| `cloudflare-warp` | the apt repository of Cloudflare (`pkg.cloudflareclient.com`, suite `resolute`) | `InRelease` against the key of Cloudflare, the sha256 of `Packages` against `InRelease`, the sha256 and the size of the deb against `Packages` |
 
 Slack was in the plan and was dropped: it is not used.
+
+Cloudflare WARP is the odd one: the vendor does publish an apt repository, but with one suite per release and none for a release
+it has not made yet (`stonking` is a 404; only `resolute` and `noble` exist). The release upgrade left the source at `resolute`, and its
+`InRelease` has an `ETag` and no `Last-Modified`, which is what apt asks for, so apt downloaded it again at every `apt update`.
+The recipe takes the deb from that repository and checks the whole chain the way apt does (signature of `InRelease`, then the hash of
+`Packages`, then the hash of the deb). The source of Cloudflare in `/etc/apt/sources.list.d/` is then switched off (`Enabled: no`), and the deb
+comes from `stable`. Its `Depends` were tried in the containers of `resolute` and on `stonking` (`apt-get -s install`) before the move.
+The key file `/usr/share/keyrings/cloudflare-warp-archive-keyring.gpg` belongs to no package here and stays where it is: the recipe
+needs it (`KEYRING` in the environment names another file).
 
 ## How it works
 
@@ -31,5 +41,5 @@ change under us unnoticed. Nothing is rebuilt or repacked.
 - **`stable`**: the deb is the same file whichever release it is for. Its `Depends` (`libgtk-3-0`, `libasound2`, `libnss3`, ...) are
   names that Ubuntu keeps through the `t64` renaming by `Provides`; whether a future release can satisfy them is known only by
   trying: `apt-get -s install` in the container of that release (`scripts/build-in-release.sh`) before the move.
-- **Not for publication**: these are the vendors' binaries. The repository is read only by this machine (`file:`) and `pool/` is not
-  in git. If the repository is ever put on the network, leave these two out.
+- **Not for publication**: these are the vendors' binaries. The repository is read only by this machine (`file:`, or `http://127.0.0.1` through `sgl-apt-serve`) and `pool/` is not
+  in git. If the repository is ever put on the network, leave these out.
