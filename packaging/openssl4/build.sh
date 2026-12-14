@@ -42,7 +42,7 @@ work=$bd/openssl-$version
 
 case "$cmd" in
 fetch)
-    mkdir -p "$origdir"
+    mkdir -p "$origdir" "$dl"
     cd "$origdir"
     # pull-lp-source verifies the .dsc and the files against Launchpad's checksums.
     if [ ! -f "$orig" ] || [ ! -f "$orig.asc" ]; then
