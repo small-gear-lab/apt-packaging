@@ -24,7 +24,6 @@ pairs=(
     "fonts-shippori-mincho fonts-shippori-mincho-dl"
     "ngtcp2-crypto-rustls ngtcp2-crypto-rustls-dl"
     "obs-backgroundremoval obs-backgroundremoval-dl"
-    "openssl4 openssl4-dl"
     "rustls-ffi-quic rustls-ffi-quic-dl"
     "rustls-ffi rustls-ffi-dl"
     "software-properties software-properties-dl"

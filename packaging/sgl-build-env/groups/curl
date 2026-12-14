@@ -1,4 +1,4 @@
-# sgl-build-env-curl: the build dependencies of the curl chain: curl, ngtcp2-crypto-rustls, rustls-ffi, rustls-ffi-quic, openssl4.
+# sgl-build-env-curl: the build dependencies of the curl chain: curl, ngtcp2-crypto-rustls, rustls-ffi, rustls-ffi-quic.
 # Development packages that were installed by hand on this machine (2026-12-13), grouped by what needs them. One name per line.
 dpkg-dev
 libgsasl-dev

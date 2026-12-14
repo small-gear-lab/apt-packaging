@@ -8,7 +8,7 @@ development packages that those builds need. They had been installed by hand, ov
 |---|---|---|
 | `sgl-build-env-cosmic` | 10 | the COSMIC components (`packaging/cosmic`) |
 | `sgl-build-env-obs-studio` | 23 | `obs-studio` |
-| `sgl-build-env-curl` | 15 | the curl chain (curl, ngtcp2-crypto-rustls, rustls-ffi, rustls-ffi-quic, openssl4) |
+| `sgl-build-env-curl` | 15 | the curl chain (curl, ngtcp2-crypto-rustls, rustls-ffi, rustls-ffi-quic) |
 | `sgl-build-env-kitty` | 15 | `kitty` |
 | `sgl-build-env-fcitx5` | 14 | `fcitx5`, `fcitx5-gtk`, `fcitx5-qt`, `fcitx5-configtool` |
 | `sgl-build-env-others` | 32 | the smaller packages (ffmpeg, mozc, neovim, storytold-*, ...) |

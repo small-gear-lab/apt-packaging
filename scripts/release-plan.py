@@ -37,8 +37,6 @@ STEPS = {
     "rustls-ffi": [["fetch"], ["@host", "crates"], ["build"]],
     "rustls-ffi-quic": [["fetch"], ["@host", "crates"], ["build"]],
     "sgl-apt-serve": [["fetch"], ["@host", "crates"], ["build"]],
-    # the source (pull-lp-source, signature) is fetched on the host: the tarball does not depend on the userland; the compiling is done in the container of the release
-    "openssl4": [["@host", "fetch"], ["build"]],
     "cosmic": [["fetch", "{source}"], ["@host", "crates", "{source}"], ["build", "{source}"]],   # @host: run on the host (build.sh of the directory), not in the container
     "mozc": [["fetch"], ["dict"], ["build"]],   # dict: the UT dictionaries are merged between the two
 }
