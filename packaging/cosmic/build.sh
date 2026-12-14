@@ -143,7 +143,22 @@ crates)
     variants=()
     vp=("$here/debian/$comp"/vendor-patches/*.patch)
     if [ -e "${vp[0]}" ]; then
-        for p in "${vp[@]}"; do patch -d "$tree" -p1 --no-backup-if-mismatch -s < "$p"; done
+        for p in "${vp[@]}"; do
+            patch -d "$tree" -p1 --no-backup-if-mismatch -s < "$p"
+            # the checksum of every file that the patch changed, in the .cargo-checksum.json of its crate (cargo refuses a vendored file that does not match its checksum)
+            python3 -I - "$tree/vendor" "$p" <<'PY'
+import hashlib, json, re, sys
+from pathlib import Path
+vendor, patch = Path(sys.argv[1]), Path(sys.argv[2])
+for crate, rel in re.findall(r"(?m)^\+\+\+ b/vendor/([^/]+)/(.+)$", patch.read_text()):
+    if rel == ".cargo-checksum.json": continue
+    ck = vendor / crate / ".cargo-checksum.json"
+    d = json.loads(ck.read_text())
+    d["files"][rel] = hashlib.sha256((vendor / crate / rel).read_bytes()).hexdigest()
+    ck.write_text(json.dumps(d, separators=(",", ":")))
+    print(f"checksum of vendor/{crate}/{rel} made again")
+PY
+        done
         while read -r v; do [ -n "$v" ] && variants+=(--variant-source "$v"); done < "$here/debian/$comp/vendor-patches/VARIANT"
     fi
     # what <codename>-crates has already is not made again (a crate of the same name and version is the same crate), only listed for the application
