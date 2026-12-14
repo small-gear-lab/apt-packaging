@@ -1,3 +1,9 @@
+cosmic-settings (1.12.0-1~smallgearlab26.04.2) resolute; urgency=medium
+
+  * Only the .desktop files of the settings pages are installed. The deb of 26.04.1 also had those of the other components (cosmic-applets, cosmic-app-library, cosmic-launcher, cosmic-monitor, cosmic-player), which the components share in target/xdgen: dpkg refused to unpack it next to them.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Mon, 14 Dec 2026 15:00:20 +0900
+
 cosmic-settings (1.12.0-1~smallgearlab26.04.1) resolute; urgency=medium
 
   * Built in the build container of the release, from the crates of the packages sgl-crate-* (sgl-cargo) and not from a vendor/ directory of the source

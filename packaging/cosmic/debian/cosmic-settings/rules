@@ -11,6 +11,9 @@ override_dh_auto_build:
 
 override_dh_auto_install:
 	just rootdir=$(CURDIR)/debian/cosmic-settings install
+	# `just install` copies everything in target/xdgen. That directory is in the target that the components of COSMIC share (build.sh), so it holds the
+	# .desktop files that the other components wrote there: only those of the settings pages belong to this package.
+	find debian/cosmic-settings/usr/share/applications -type f -name '*.desktop' ! -name 'com.system76.CosmicSettings*' -delete
 
 override_dh_auto_test:
 
