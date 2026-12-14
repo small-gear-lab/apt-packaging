@@ -1,3 +1,12 @@
+sgl-apt-serve (0.1.0-1~smallgearlab26.04.2) resolute; urgency=medium
+
+  * The service does not take port 80: it listens on 127.0.0.1:8199, and a rule
+    of nftables (redirect.nft, put in at the start of the service and taken out
+    at its stop) sends port 80 of 127.0.0.80 to it. Depends on nftables.
+    No capability is needed any more.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Mon, 14 Dec 2026 17:41:31 +0900
+
 sgl-apt-serve (0.1.0-1~smallgearlab26.04.1) resolute; urgency=medium
 
   * Upstream 0.1.0 (our own project, small-gear-lab/apt-serve on GitHub), built

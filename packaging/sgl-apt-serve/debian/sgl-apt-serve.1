@@ -19,7 +19,7 @@ can be downloaded over http, https or ftp, and it does not change the URI. A \fI
 .SH OPTIONS
 .TP
 \fB\-\-port\fR \fIN\fR
-The port (default 8199). The unit \fIsgl-apt-serve@.service\fR uses 80.
+The port (default 8199), also the one that the unit \fIsgl-apt-serve@.service\fR uses.
 .TP
 \fB\-\-root\fR \fIDIR\fR
 The directory of the repositories (default \fI$XDG_DATA_HOME/apt/repos/small-gear-lab\fR, that is \fI~/.local/share/apt/repos/small-gear-lab\fR).
@@ -31,6 +31,10 @@ Look for pool paths that two repositories have with different content, print the
 .I /usr/lib/systemd/system/sgl-apt-serve@.service
 A template unit: the instance is the user whose repositories are served.
 Not enabled by the package: \fBsystemctl enable \-\-now sgl-apt-serve@\fR\fIuser\fR.
+.TP
+.I /usr/share/sgl-apt-serve/redirect.nft
+The rule of nftables that the unit puts in when it starts and takes out when it stops: port 80 of 127.0.0.80 goes to port 8199,
+so that no port 80 of the machine is taken. \fI/etc/hosts\fR gives 127.0.0.80 to the name of the apt source.
 .SH SEE ALSO
 .BR sources.list (5),
 .BR do-release-upgrade (8),

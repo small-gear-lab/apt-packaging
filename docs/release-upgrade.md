@@ -14,9 +14,9 @@ Read from the code of ubuntu-release-upgrader (`DistUpgrade/DistUpgradeControlle
 - Then `<URI>/dists/<new suite>/Release` must be downloadable. The check (`url_downloadable`) knows only http, https and ftp: **a `file:` source is
   always switched off**, even when the files are there. It moves the suites, not the URI: **the URI must not name the release**.
 
-So the repository is served over http, from a URI that has no release in it: `http://apt.small-gear-lab.com/`, which `sgl-apt-serve` answers on
-127.0.0.1 (`/dists/<suite>` from the repository that has the suite, `/pool/...` from the first one that has the file), and which `/etc/hosts` of the machine
-points at 127.0.0.1. Moving to a real server later changes the `URIs:` line and nothing else. (What goes on such a server is another matter: the
+So the repository is served over http, from a URI that has no release in it: `http://apt.small-gear-lab.com/`, which `sgl-apt-serve` answers (on 127.0.0.1:8199;
+a rule of nftables, put in by its unit, sends port 80 of 127.0.0.80 to it, so that no port 80 of the machine is taken) (`/dists/<suite>` from the repository that has the suite, `/pool/...` from the first one that has the file), and which `/etc/hosts` of the machine
+points at 127.0.0.80. Moving to a real server later changes the `URIs:` line and nothing else. (What goes on such a server is another matter: the
 repositories hold repacks of software that may not be redistributed.)
 
 ## The way

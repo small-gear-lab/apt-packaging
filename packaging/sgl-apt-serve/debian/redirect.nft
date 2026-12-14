@@ -1,0 +1,11 @@
+# Port 80 of 127.0.0.80 (the address that /etc/hosts gives to apt.small-gear-lab.com) is sent to the server (sgl-apt-serve --port 8199), so that no
+# program of the machine has to give up port 80 on 127.0.0.1 or on 0.0.0.0: only what is sent to 127.0.0.80 is touched. The table is put in by
+# sgl-apt-serve@.service when it starts and taken out when it stops; it is not part of the other tables (Docker's, a firewall's).
+table ip sgl_apt_serve
+delete table ip sgl_apt_serve
+table ip sgl_apt_serve {
+	chain output {
+		type nat hook output priority dstnat; policy accept;
+		ip daddr 127.0.0.80 tcp dport 80 redirect to :8199
+	}
+}

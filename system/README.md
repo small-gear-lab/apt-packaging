@@ -23,8 +23,9 @@ cat system/gnupg/gpg-agent.conf >> ~/.gnupg/gpg-agent.conf && gpgconf --kill gpg
 # the server is a package of this repository (https://github.com/small-gear-lab/apt-serve): install it from the file: source first, then switch to http
 sed "s|@HOME@|$HOME|g" system/apt/small-gear-lab-file.sources.in | sudo tee /etc/apt/sources.list.d/small-gear-lab.sources
 sudo apt-get update && sudo apt-get install sgl-apt-serve
-echo '127.0.0.1 apt.small-gear-lab.com' | sudo tee -a /etc/hosts      # the name that only this machine resolves
-sudo systemctl enable --now sgl-apt-serve@$USER                       # 127.0.0.1:80, serves ~/.local/share/apt/repos/small-gear-lab
+echo '127.0.0.80 apt.small-gear-lab.com' | sudo tee -a /etc/hosts     # the name that only this machine resolves
+sudo systemctl enable --now sgl-apt-serve@$USER                       # serves ~/.local/share/apt/repos/small-gear-lab on 127.0.0.1:8199
+                                                                      # and sends port 80 of 127.0.0.80 to it (nftables): port 80 is not taken
 sed "s|@HOME@|$HOME|g" system/apt/small-gear-lab.sources.in | sudo tee /etc/apt/sources.list.d/small-gear-lab.sources
 sudo apt-get update
 sudo install -m 644 system/apt/preferences.d/small-gear-lab /etc/apt/preferences.d/
