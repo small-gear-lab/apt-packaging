@@ -9,13 +9,13 @@
 #                                come from crates.io as Cargo.lock says (--locked)
 #   build.sh [version]           the same as build
 #
-# The default version is 0.27.2: the version in debian/changelog must be <version>-...; bump the ~smallgearlab number there.
+# The default version is 0.27.3: the version in debian/changelog must be <version>-...; bump the ~smallgearlab number there.
 # The Rust is the one of Ubuntu (cargo and rustc from /usr/bin, not the rustup one of the login shell). Common part: scripts/lib/rust-tool.sh.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 name=tree-sitter-cli
 repo=tree-sitter/tree-sitter
 tag_prefix=v
-default_version=0.27.2
+default_version=0.27.3
 . "$here/../../scripts/lib/rust-tool.sh"
 rust_tool_main "$@"

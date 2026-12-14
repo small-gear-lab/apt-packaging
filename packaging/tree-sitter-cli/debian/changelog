@@ -1,3 +1,9 @@
+tree-sitter-cli (0.27.3-1~smallgearlab26.04.1) resolute; urgency=medium
+
+  * Upstream 0.27.3, built the same way as 0.27.2.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Tue, 15 Dec 2026 22:00:00 +0900
+
 tree-sitter-cli (0.27.2-1~smallgearlab26.04.2) resolute; urgency=medium
 
   * The crates come from the packages sgl-crate-* (build.sh fetch, crates, build): the build needs no network. The program is the same.
