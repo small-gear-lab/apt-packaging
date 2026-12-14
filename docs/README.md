@@ -52,7 +52,7 @@ and `pool/`. The signing key and `pubkeys/small-gear-lab.asc` are shared. This i
   reprepro has no `all` there, the `Architecture: all` debs sit in the amd64 index) is read by every machine, next to the
   repository of its release (a second stanza in `small-gear-lab.sources`; the build containers get it too). It holds the packages
   whose deb is the same whichever release builds it and whose `Depends` name only things that exist under that name in every
-  release: `Architecture: all` ones (`v4l2loopback-dkms`, the fonts, scripts) and repacks of an upstream binary of something that has no source to build, or whose build is not realistic
+  release: `Architecture: all` ones (`v4l2loopback-dkms`, the fonts, scripts) and repacks of an upstream binary of something that has no source to build, or whose build is not realistic (`pollo-cli`: a static Go binary; `evdi`: the module is built by DKMS where it is installed)
   (`kitty-slang-compiler`: built in a 26.04 and a 26.10 container, it came out with the same files and the same `Depends`). What is open source and builds with Ubuntu's toolchain is built from its tag instead of repacked (`gitleaks`,
   `tree-sitter-cli`, `gemini-api-cli`, `mcp-language-server`, `chatwork-cli`), and, being compiled, is in the repository of the release. Nothing is built again or copied for a new release, and the version is the plain `~smallgearlab<N>` (no
   release in it). A package is in `stable` or in a release's repository, never in both. What is compiled against the libraries

@@ -1,5 +1,7 @@
 #!/bin/bash
-# Build the evdi package of Synaptics (DisplayLink) with the patches in patches/. Suite: resolute.
+# Build the evdi package of Synaptics (DisplayLink) with the patches in patches/. Suite: stable (the deb is the same for
+# every release: the module is built by DKMS where it is installed). Register it with:
+#   SGL_REPREPRO_RELEASE=stable sgl-reprepro includedeb stable <deb>
 #
 #   build.sh build [--no-clean]   download evdi <synaptics-version> (default below) with apt, check that the version is
 #                                 the one asked for, apply the patches in patches/ to the DKMS source in the package

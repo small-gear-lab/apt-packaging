@@ -40,7 +40,7 @@ Packages built here:
   `packagekit` and `gir1.2-packagekitglib-1.0` are pinned to -1 in `system/apt/preferences.d/small-gear-lab`
 - `evdi` 1.15.1-197 (Synaptics' DisplayLink package, repacked with one patch to the DKMS source): the cursor plane of a
   DisplayLink output is sent as rectangles to cosmic-comp too, and the place of a cursor that goes away is sent
-  (`docs/evdi-cursor.md`).
+  (`docs/evdi-cursor.md`). It is in `stable`: DKMS builds the module where it is installed, so the deb is the same for every release.
 - `obs-backgroundremoval` 1.4.1: the OBS Studio plugin that removes the background of a video source, built from the tag of
   royshil/obs-backgroundremoval against the system's OpenCV and ONNX Runtime and the libobs of the OBS Project's
   `obs-studio` (upstream has no `debian/`, and its .deb files depend on Ubuntu's libobs, which excludes that `obs-studio`)
@@ -81,7 +81,7 @@ Packages built here:
 - `gemini-api-cli` 0.7.0: google-gemini's Gemini API client, built from the tag with the Go of this repository (the module asks for Go 1.26.10;
   Ubuntu has 1.26.8), a static binary that carries its version and build time (`docs/golang-build.md`)
 - `pollo-cli` 0.14.0: repack of the official Pollo AI CLI (`pollo`, from the npm package `@pollo-ai/cli-linux-x64`), checked
-  against the registry's sha512 integrity and its ECDSA signature. Upstream calls it a preview, so it was in `resolute-testing` until it was promoted (2026-12-13)
+  against the registry's sha512 integrity and its ECDSA signature. Upstream calls it a preview, so it was in `resolute-testing` until it was promoted (2026-12-13). It is in `stable` since 2026-12-14: a static binary, the same deb for every release
 - fonts: `fonts-shippori-mincho`, `storytold-craft-fonts` (a metapackage) and `fonts-sgl-status-icons`
 - `storytold-photocraft` and `photocraft-cli`: the PhotoCraft image editor and its CLI, built from the upstream tag
 - `storytold-vectorcraft` and `vectorcraft-cli`: the VectorCraft vector illustration editor and its CLI, built the same

@@ -5,7 +5,9 @@
 #        (--no-clean is accepted for the same interface as the other build.sh and changes nothing)
 #        build.sh 0.14.0 1       ->  pollo-cli_0.14.0-1~smallgearlab1_amd64.deb
 #
-# Suite: resolute-testing. Upstream calls the CLI and its skills a preview ("nothing is frozen"), so it is opt-in.
+# Suite: stable (a statically linked Go binary: the same deb for every release). Upstream calls the CLI and its skills a
+# preview ("nothing is frozen"), so it was in resolute-testing, opt-in, until 2026-12-13. Register it with:
+#   SGL_REPREPRO_RELEASE=stable sgl-reprepro includedeb stable <deb>
 #
 # Why: Ubuntu has no package for the Pollo AI CLI (https://github.com/polloaiofficial/cli). Its install.sh only
 # downloads the per-platform package from the npm registry and moves bin/pollo into /usr/local/bin, so this package
