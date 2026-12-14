@@ -1,7 +1,7 @@
 # Working on this repository
 
-A personal apt repository for one Ubuntu 26.04 (`resolute`, amd64) machine, and the recipes that build its
-packages. `README.md` says what is in it; `docs/README.md` is the way into how it works, with one build note per
+A personal apt repository for one Ubuntu 26.10 (`stonking`, amd64) machine, and the recipes that build its
+packages. The repository of 26.04 (`resolute`) is frozen: nothing is built for it any more (`docs/README.md`, "Frozen releases"). `README.md` says what is in it; `docs/README.md` is the way into how it works, with one build note per
 package family. This file is only the working rules.
 
 ## Layout

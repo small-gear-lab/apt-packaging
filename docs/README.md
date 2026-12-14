@@ -1,6 +1,6 @@
 # small-gear-lab apt repo
 
-Personal apt repository for this machine (Ubuntu 26.04, `resolute`, amd64). It is a record of how this
+Personal apt repository for this machine (Ubuntu 26.10, `stonking`, amd64; 26.04, `resolute`, is frozen, see "Frozen releases"). It is a record of how this
 one machine is set up, not a general-purpose tool: paths and package choices follow from that.
 To reproduce the setup elsewhere, see `../system/README.md` (the files that live outside this tree).
 
@@ -123,6 +123,18 @@ machine is upgraded to it.
 `--run` runs the steps in the containers (`scripts/build-in-release.sh`), registers the debs without `-dbgsym` (`sgl-reprepro includedeb`) and appends a line per
 source to `~/.cache/sgl-build/<to>/status.tsv`; a failure does not stop the run, a source that is already registered is skipped. `--only a,b` and `--level N` narrow it.
 `sgl-workstation` is last.
+
+## Frozen releases
+
+`resolute` (Ubuntu 26.04) is frozen since 2026-12-15, after the machine moved to 26.10 (`stonking`, `docs/release-upgrade.md`):
+
+- Nothing is built or registered for it any more. Its repository (`repos/small-gear-lab/resolute`, about 1.2 GB) stays as it was and is still served by
+  `sgl-apt-serve`, so a machine that stays on 26.04 keeps working with the last versions. Those do not get updates.
+- `stonking` is the release to build for. The recipes are written for `resolute` in their headers (suite, `debian/changelog`): `scripts/build-in-release.sh stonking <package>`
+  runs them for `stonking` (the container rewrites the release in the changelog), from the live tree `~/.local/share/apt`, not from a worktree.
+- The defaults of `scripts/release-plan.py` (`--from resolute`) and `scripts/own-deps.py` (`--release resolute`) are unchanged: `own-deps.py --check` still needs the
+  `resolute` repository, because `packaging/llvm-defaults` is not built for `stonking` (Ubuntu 26.10 has LLVM 22 itself). For the next release, `release-plan.py --from stonking --to <next>`.
+- Recipes that only served 26.04 are removed, as `packaging/openssl4` was (`libssl4` is in the 26.10 archive).
 
 - The versions and the distribution of the top entry of every `debian/**/changelog` are rewritten for the release inside the container's copy (`~smallgearlab26.10.1`).
 - **The Rust toolchain** (cosmic, rustls-ffi, storytold-*) is the package `sgl-rust-<major.minor>` of `RUST_VERSION` (`docs/sgl-rust.md`): `build-in-release.sh` installs it in the container when it starts

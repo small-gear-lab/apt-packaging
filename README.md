@@ -1,7 +1,7 @@
 # small-gear-lab apt
 
-A personal apt repository for one Ubuntu 26.04 (`resolute`, amd64) machine, and the recipes that build
-its packages. It is a record of how that machine is set up, kept so that the setup can be rebuilt; it is
+A personal apt repository for one Ubuntu 26.10 (`stonking`, amd64) machine, and the recipes that build
+its packages. The repository of 26.04 (`resolute`) is frozen (`docs/README.md`, "Frozen releases"). It is a record of how that machine is set up, kept so that the setup can be rebuilt; it is
 not a general-purpose tool.
 
 | Where | What |
