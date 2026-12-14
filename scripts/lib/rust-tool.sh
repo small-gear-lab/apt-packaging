@@ -3,6 +3,7 @@
 #   name             the source package (and the name of the directory below packaging/)
 #   repo             owner/name on GitHub
 #   tag_prefix       what comes before the version in the name of the tag ("v", or nothing)
+#   ref_mode         (optional) "commit" when upstream has no tags: default_version is then a commit, the version is the one of debian/changelog
 #   default_version  the version that is built when none is given
 #   here             the directory of the build.sh
 #
@@ -27,18 +28,31 @@ rust_tool_main() {
     done
     set -- ${args[@]+"${args[@]}"}
     case "${1:-}" in fetch|crates|build) cmd=$1; shift ;; esac
-    local version=${1:-$default_version}
+    # ref_mode=tag (the default): the argument is the version, the tag is <tag_prefix><version>.
+    # ref_mode=commit (upstream has no tags): the argument is the commit; the version is the one in debian/changelog (<upstream>-<revision>)
+    local ref_mode=${ref_mode:-tag}
+    local version=${1:-$default_version} ver url upstream short
+    if [ "$ref_mode" = commit ]; then
+        upstream=$(sed -n "1s/^$name (\(.*\)-[^-]*).*/\1/p" "$here/debian/changelog")
+        short=${upstream##*.}
+        [ "${version#"$short"}" != "$version" ] || { echo "debian/changelog says commit $short, the commit asked for is $version" >&2; return 1; }
+        ver=$upstream
+        url=https://github.com/$repo/archive/$version.tar.gz
+    else
+        ver=$version
+        url=https://github.com/$repo/archive/refs/tags/$tag_prefix$version.tar.gz
+    fi
     local codename=${SGL_CODENAME:-$(. /etc/os-release && echo "$VERSION_CODENAME")}
     local cache=${XDG_CACHE_HOME:-$HOME/.cache}
     local root=$cache/$name-dl/build
-    local work=$root/$name-$version
+    local work=$root/$name-$ver
     local origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/$codename/$name/orig
-    local orig=$origdir/$name-$version.tar.gz
-    local vend=$origdir/$name-$version-vendor.tar.xz
+    local orig=$origdir/$name-$ver.tar.gz
+    local vend=$origdir/$name-$ver-vendor.tar.xz
     local cratesdir
     cratesdir=$(dirname "$origdir")/crates
 
-    if [ "$(sed -n "1s/^$name (\([0-9.]*\)-.*/\1/p" "$here/debian/changelog")" != "$version" ]; then
+    if [ "$ref_mode" = tag ] && [ "$(sed -n "1s/^$name (\([0-9.]*\)-.*/\1/p" "$here/debian/changelog")" != "$version" ]; then
         echo "debian/changelog does not start with $name ($version-...)" >&2
         return 1
     fi
@@ -52,18 +66,22 @@ rust_tool_main() {
         if [ -f "$orig" ] && [ -f "$vend" ] && [ "${REFETCH:-0}" != 1 ]; then
             echo "$orig and $vend are there (REFETCH=1 makes them again)"; return 0
         fi
-        [ -f "$orig" ] || env -u LD_LIBRARY_PATH /usr/bin/curl -fsSL -o "$orig" "https://github.com/$repo/archive/refs/tags/$tag_prefix$version.tar.gz"
+        [ -f "$orig" ] || env -u LD_LIBRARY_PATH /usr/bin/curl -fsSL -o "$orig" "$url"
         # get-tar-commit-id stops reading after the header, so gzip gets SIGPIPE: not an error here.
         local embedded ref tagged
         embedded=$(set +o pipefail; gzip -dc "$orig" | git get-tar-commit-id)
-        ref=$(ghapi "repos/$repo/git/ref/tags/$tag_prefix$version" '.object.type + " " + .object.sha')
-        if [ "${ref%% *}" = tag ]; then
-            tagged=$(ghapi "repos/$repo/git/tags/${ref#* }" .object.sha)
+        if [ "$ref_mode" = commit ]; then
+            tagged=$version
         else
-            tagged=${ref#* }
+            ref=$(ghapi "repos/$repo/git/ref/tags/$tag_prefix$version" '.object.type + " " + .object.sha')
+            if [ "${ref%% *}" = tag ]; then
+                tagged=$(ghapi "repos/$repo/git/tags/${ref#* }" .object.sha)
+            else
+                tagged=${ref#* }
+            fi
         fi
-        [ "$embedded" = "$tagged" ] || { echo "source tarball commit $embedded != tag commit $tagged" >&2; return 1; }
-        echo "source ok: $tag_prefix$version = $tagged"
+        [ "$embedded" = "$tagged" ] || { echo "source tarball commit $embedded != $tagged" >&2; return 1; }
+        echo "source ok: $tagged"
         # every crate of Cargo.lock, so that `crates` has what it needs; --versioned-dirs: every directory gets its version (vendor/xml-0.8.10/)
         local tmp
         tmp=$(mktemp -d "$cache/$name-dl/vendor.XXXXXX")
@@ -101,14 +119,14 @@ rust_tool_main() {
         # a build without `fetch` (the old way: crates from crates.io) takes the tag tarball itself
         if [ ! -f "$orig" ]; then
             mkdir -p "$origdir"
-            env -u LD_LIBRARY_PATH /usr/bin/curl -fsSL -o "$orig" "https://github.com/$repo/archive/refs/tags/$tag_prefix$version.tar.gz"
+            env -u LD_LIBRARY_PATH /usr/bin/curl -fsSL -o "$orig" "$url"
         fi
         if [ "$noclean" = 0 ]; then rm -rf "$work"; fi
         if [ ! -d "$work" ]; then
             mkdir -p "$work"
             tar -xzf "$orig" -C "$work" --strip-components=1
         fi
-        cp -f "$orig" "$root/${name}_$version.orig.tar.gz"
+        cp -f "$orig" "$root/${name}_$ver.orig.tar.gz"
         rm -rf "$work/debian"
         cp -a "$here/debian" "$work/debian"
         local -a offline=()

@@ -1,5 +1,5 @@
 #!/usr/bin/make -f
-# The crates come from crates.io as locked by Cargo.lock: the build needs the network (cargo fetch), like the other
+# The crates come from the packages sgl-crate-* (build.sh sets CARGO_NET_OFFLINE and .cargo/config.toml), or, without them, from crates.io as locked by Cargo.lock (the network), like the other
 # Rust packages of this repository that are not vendored.
 export CARGO_HOME ?= $(HOME)/.cargo
 export CARGO_TERM_COLOR = never
