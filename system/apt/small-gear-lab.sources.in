@@ -1,11 +1,11 @@
 Types: deb
-URIs: file://@HOME@/.local/share/apt/repos/small-gear-lab/resolute
+URIs: http://apt.small-gear-lab.com/
 Suites: resolute resolute-testing
 Components: main
 Signed-By: @HOME@/.local/share/apt/pubkeys/small-gear-lab.asc
 
 Types: deb
-URIs: file://@HOME@/.local/share/apt/repos/small-gear-lab/stable
+URIs: http://apt.small-gear-lab.com/
 Suites: stable
 Components: main
 Signed-By: @HOME@/.local/share/apt/pubkeys/small-gear-lab.asc

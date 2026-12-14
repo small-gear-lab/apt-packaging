@@ -8,7 +8,8 @@
 #
 # Then:
 #   SGL_REPREPRO_RELEASE=<codename> sgl-reprepro includedeb <codename> <debs>     (or run it on that release)
-#   system/apt/small-gear-lab.sources.in with repos/small-gear-lab/resolute -> repos/small-gear-lab/<codename> and Suites: <codename> <codename>-testing
+#   nothing for the machines: sgl-apt-serve serves the new repository at once (/dists/<codename>), and the upgrader moves the suites of
+#   the source; for a new machine, Suites: <codename> <codename>-testing in system/apt/small-gear-lab.sources.in
 # See docs/README.md, "Several Ubuntu releases".
 set -euo pipefail
 for a in "$@"; do

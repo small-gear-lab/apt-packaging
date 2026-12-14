@@ -31,10 +31,11 @@ and `pool/`. The signing key and `pubkeys/small-gear-lab.asc` are shared. This i
   26.04 and another one built on 28.04 would collide in a common pool (same file name, different checksum). Separate
   base dirs make that impossible. (They do not make versions comparable across releases: that is what the release in the
   version suffix is for, see "Version rules".)
-- **A machine reads one repository.** `/etc/apt/sources.list.d/small-gear-lab.sources` names the base dir and the two
-  suites of its own release (`Suites: resolute resolute-testing`). Packages built for another release are never
-  candidates there. On a release upgrade the upgrader switches the source off; switch it to the new release
-  (`URIs: .../repos/small-gear-lab/<codename>`, `Suites: <codename> <codename>-testing`) when the repository of that release exists.
+- **A machine reads the suites of its own release.** `/etc/apt/sources.list.d/small-gear-lab.sources` names `http://apt.small-gear-lab.com/`
+  (`sgl-apt-serve` serves the repositories of every release as one: `/dists/<suite>` from the repository that has the suite, `/pool` from the first
+  that has the file) and the two suites of its own release (`Suites: resolute resolute-testing`). Packages built for another release are never
+  candidates there. The URI does not name a release, so that `do-release-upgrade --allow-third-party` can move the suites to the next release and
+  find `<URI>/dists/<new suite>/Release` (`docs/release-upgrade.md`).
 - **`sgl-reprepro` picks the repository** of `$SGL_REPREPRO_RELEASE`, else of the codename of the machine it runs on
   (`VERSION_CODENAME` in `/etc/os-release`); `repo=` in `~/.config/sgl-reprepro.conf` overrides both with a path.
   The directory above the release is the name of the repository (`small-gear-lab`; `reponame=` in the config file

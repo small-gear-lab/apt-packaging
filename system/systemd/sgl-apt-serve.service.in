@@ -1,0 +1,32 @@
+# The apt repositories of this machine as one repository on 127.0.0.1:80 (sgl-apt-serve), so that apt reads them over http: also while
+# `do-release-upgrade` runs, which switches off every `file:` source. @HOME@ and @USER@ are replaced when it is installed (system/README.md).
+# The name apt.small-gear-lab.com is made to point at 127.0.0.1 in /etc/hosts of this machine.
+[Unit]
+Description=apt repositories of small-gear-lab on 127.0.0.1 (sgl-apt-serve)
+After=local-fs.target
+
+[Service]
+Type=simple
+User=@USER@
+ExecStart=@HOME@/.local/bin/sgl-apt-serve --port 80
+Restart=on-failure
+RestartSec=2
+# port 80 without root
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictAddressFamilies=AF_INET
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target
