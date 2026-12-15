@@ -8,6 +8,8 @@ Prints, for each source package of ours, the other sources of ours it needs to b
 of its binary packages). --order prints a build order (a topological order of the declared build edges), --dot a graph
 for graphviz. --check compares what is declared (packaging/<dir>/own-build-deps, the source of truth for the build order)
 with what is registered and with the Build-Depends of the debian/control files, and exits 1 on any difference.
+A release whose repository has a FROZEN file (repos/small-gear-lab/<release>/FROZEN) is not built for any more: --check does not fail on what is
+missing from it, only on what is registered there and not declared, and on the rest.
 Names that only one side knows are reported at the end, so that a package that is registered but has no debian/control
 (a repack with a build.sh) is visible as such: its Build-Depends cannot be read from here.
 """
@@ -46,6 +48,8 @@ ap.add_argument('--dot', action='store_true')
 ap.add_argument('--order', action='store_true')
 ap.add_argument('--check', action='store_true')
 a = ap.parse_args()
+
+frozen = os.path.exists(os.path.join(here, 'repos', 'small-gear-lab', a.release, 'FROZEN'))
 
 # 1. what is registered: binary package -> source, and its Depends
 # the release's own repository, and `stable`, the one for packages that do not depend on a release
@@ -132,10 +136,12 @@ def check():
     for src in sorted(ours_src - set(declared)):
         problems.append(f'{src}: registered in {a.release} but declared in no packaging/*/own-build-deps')
     for src in sorted(set(declared) - ours_src):
+        if frozen:   # nothing is registered for a frozen release any more: a source that was never built for it is not a problem
+            continue
         problems.append(f'{src}: declared (packaging/{declared_in[src]}) but not registered in {a.release}')
     for src, needs in sorted(declared.items()):
         for n in sorted(needs):
-            if n not in ours_src:
+            if n not in ours_src and not frozen:
                 problems.append(f'{src}: needs {n}, which is not a registered source of ours')
             if n == src:
                 problems.append(f'{src}: needs itself')
@@ -168,6 +174,8 @@ if a.check:
     check()
     for line in problems:
         print('FAIL ' + line)
+    if frozen:
+        print(f'{a.release} is frozen: what is not registered in it is not checked')
     kn = sum(1 for s in declared if s in control_of)
     print(f'{len(declared)} sources declared in {len(set(declared_in.values()))} directories; '
           f'{kn} compared with a debian/control, {len(declared) - kn} declared only')

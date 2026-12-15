@@ -134,6 +134,8 @@ source to `~/.cache/sgl-build/<to>/status.tsv`; a failure does not stop the run,
   runs them for `stonking` (the container rewrites the release in the changelog), from the live tree `~/.local/share/apt`, not from a worktree.
 - The defaults of `scripts/release-plan.py` (`--from resolute`) and `scripts/own-deps.py` (`--release resolute`) are unchanged: `own-deps.py --check` still needs the
   `resolute` repository, because `packaging/llvm-defaults` is not built for `stonking` (Ubuntu 26.10 has LLVM 22 itself). For the next release, `release-plan.py --from stonking --to <next>`.
+- The file `repos/small-gear-lab/resolute/FROZEN` marks the release as frozen. `own-deps.py --check` does not fail on what is missing from a frozen release (a source that is
+  declared in `packaging/*/own-build-deps` but was never built for it, such as one that exists for `stonking` only). Freeze the next release the same way: add that file.
 - Recipes that only served 26.04 are removed, as `packaging/openssl4` was (`libssl4` is in the 26.10 archive).
 
 - The versions and the distribution of the top entry of every `debian/**/changelog` are rewritten for the release inside the container's copy (`~smallgearlab26.10.1`).
