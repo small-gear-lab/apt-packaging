@@ -6,6 +6,9 @@
 #   ref_mode         (optional) "commit" when upstream has no tags: default_version is then a commit, the version is the one of debian/changelog
 #   default_version  the version that is built when none is given
 #   here             the directory of the build.sh
+#   use_sgl_rust     (optional) 1 to build with the fixed toolchain of RUST_VERSION (package sgl-rust-<major.minor>, scripts/lib/rust.sh, which the build.sh sources itself:
+#                    build-in-release.sh installs the package in the container when it finds that name in the build.sh). Without it, the cargo and rustc of Ubuntu (/usr/bin) are used
+#                    and debian/control has them in Build-Depends.
 #
 #   build.sh fetch [version]   download the tag tarball, check it against the tag, then `cargo vendor` every crate (the one step that needs the network)
 #   build.sh crates [version]  (on the host) make the packages sgl-crate-* of the crates of Cargo.lock, register those that <codename>-crates has not, list them for `build`
@@ -58,7 +61,9 @@ rust_tool_main() {
     fi
     mkdir -p "$cache/$name-dl"
     # cargo and rustc of Ubuntu (/usr/bin), not the rustup ones of the login shell
-    local -a clean_env=(env -i HOME="$HOME" LOGNAME="${LOGNAME:-$USER}" USER="${USER:-$LOGNAME}" LANG=C.UTF-8 TERM="${TERM:-dumb}" PATH=/usr/sbin:/usr/bin:/sbin:/bin)
+    local rustbin=""
+    if [ "${use_sgl_rust:-0}" = 1 ]; then rustbin=$(sgl_rust_bin) || return 1; rustbin+=:; fi
+    local -a clean_env=(env -i HOME="$HOME" LOGNAME="${LOGNAME:-$USER}" USER="${USER:-$LOGNAME}" LANG=C.UTF-8 TERM="${TERM:-dumb}" PATH="${rustbin}/usr/sbin:/usr/bin:/sbin:/bin")
 
     case "$cmd" in
     fetch)
@@ -149,6 +154,7 @@ rust_tool_main() {
             echo "== the crates come from crates.io (Cargo.lock, --locked)"
         fi
         cd "$work"
+        echo "toolchain: $("${clean_env[@]}" rustc --version)"
         "${clean_env[@]}" ${offline[@]+"${offline[@]}"} \
             DEB_BUILD_OPTIONS="nocheck parallel=$(nproc)" \
             dpkg-buildpackage -us -uc -b -nc
