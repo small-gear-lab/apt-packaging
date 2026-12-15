@@ -9,7 +9,7 @@
 #                                come from crates.io as Cargo.lock says (--locked)
 #   build.sh [version]           the same as build
 #
-# The default version is 0.3.0: the version in debian/changelog must be <version>-...; bump the ~smallgearlab number there.
+# The default version is 0.3.3: the version in debian/changelog must be <version>-...; bump the ~smallgearlab number there.
 # The Rust is the fixed toolchain of RUST_VERSION (package sgl-rust-<major.minor>, scripts/lib/rust.sh), not Ubuntu's. Common part: scripts/lib/rust-tool.sh.
 # One deb with the six programs of the workspace in /usr/bin (php-include-lsp starts the daemon and the MCP servers that sit next to it).
 set -euo pipefail
@@ -17,7 +17,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 name=php-include-lsp
 repo=small-gear-lab/php-include-lsp
 tag_prefix=v
-default_version=0.3.0
+default_version=0.3.3
 . "$here/../../scripts/lib/rust.sh"
 use_sgl_rust=1
 . "$here/../../scripts/lib/rust-tool.sh"

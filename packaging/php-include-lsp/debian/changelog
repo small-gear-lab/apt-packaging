@@ -1,3 +1,21 @@
+php-include-lsp (0.3.3-1~smallgearlab26.04.1) resolute; urgency=medium
+
+  * Upstream 0.3.3: pages_of lists every page of a template or PHP file, with a cursor that is the path of the last page.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Wed, 16 Dec 2026 14:00:00 +0900
+
+php-include-lsp (0.3.2-1~smallgearlab26.04.1) resolute; urgency=medium
+
+  * Upstream 0.3.2: find_js_tags lists every page of a match (up to 30) and says why a tag has none.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Wed, 16 Dec 2026 13:00:00 +0900
+
+php-include-lsp (0.3.1-1~smallgearlab26.04.1) resolute; urgency=medium
+
+  * Upstream 0.3.1: every match of find_js_tags says which pages the tag belongs to (reach).
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Wed, 16 Dec 2026 12:00:00 +0900
+
 php-include-lsp (0.3.0-1~smallgearlab26.04.1) resolute; urgency=medium
 
   * Upstream 0.3.0: the inline scripts of a template are read for the URLs, hosts, globals and calls in them; find_js_tags (MCP tool and daemon)

@@ -7,7 +7,7 @@ Our own project, so it is built from the tag and kept at the latest release (`up
 
 | Suite | Version | What |
 |---|---|---|
-| `stonking` (priority 500) | `0.3.0-1~smallgearlab26.10.1` | `php-include-lsp`: six programs in `/usr/bin` |
+| `stonking` (priority 500) | `0.3.3-1~smallgearlab26.10.1` | `php-include-lsp`: six programs in `/usr/bin` |
 
 The programs: `php-include-lsp` (the LSP proxy and the entry point: `lsp`, `mcp`, `daemon`, `ensure`, `init`, `lsp-mcp`), `php-include-daemon`, `php-include-mcp`,
 `php-lsp-mcp`, `js-tags-scan` and `js-lsp-proxy`. `php-include-lsp` starts the daemon and the MCP servers from the directory it is in, so they must stay together.
