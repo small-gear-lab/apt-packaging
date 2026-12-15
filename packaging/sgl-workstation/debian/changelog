@@ -1,3 +1,10 @@
+sgl-workstation (1.20~smallgearlab26.04.1) resolute; urgency=medium
+
+  * php-include-lsp (the include-aware language server front-end, the MCP servers and the script tag index; our own project) joins Depends: it was
+    built by hand in ~/.local/opt until now.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Tue, 15 Dec 2026 16:59:38 +0900
+
 sgl-workstation (1.19~smallgearlab26.04.1) resolute; urgency=medium
 
   * sgl-build-env (the development files that this machine keeps for building packages natively, as metapackages by what needs them) joins Recommends.

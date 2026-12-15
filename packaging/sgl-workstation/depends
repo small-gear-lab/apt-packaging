@@ -8,6 +8,7 @@ gitleaks
 rclone
 rbw
 ripgsed
+php-include-lsp
 gyazo-mcp-server
 ios-webkit-debug-proxy
 ninja-build
