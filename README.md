@@ -6,7 +6,7 @@ not a general-purpose tool.
 
 | Where | What |
 |---|---|
-| `docs/` | how the repository works, and one build note per package family (`kitty-build.md`, `curl-build.md`, `rustls-build.md`, `mozc-build.md`, `neovim-build.md`, `neovide-patched.md`, `aria2-build.md`, `photocraft-build.md`, `v4l2loopback-build.md`, `onedrive-build.md`, `chatwork-cli-build.md`, `mcp-language-server-build.md`, `gitleaks-build.md`, `libinput-gestures-build.md`, `golang-build.md`, `ninja-build.md`, `rbw-build.md`, `ripgsed-build.md`, `gyazo-mcp-server-build.md`, `ios-webkit-debug-proxy-build.md`, `rclone-build.md`, `usbmuxd-build.md`, `sgl-compat-names.md`, `sgl-clamav-scan.md`, `mainline-build.md`, `git-build.md`, `ffmpeg-build.md`, `obs-studio-build.md`, `sgl-workstation.md`, `vendor-debs.md`, `fcitx5-build.md`) |
+| `docs/` | how the repository works, and one build note per package family (`kitty-build.md`, `curl-build.md`, `rustls-build.md`, `mozc-build.md`, `neovim-build.md`, `neovide-patched.md`, `aria2-build.md`, `photocraft-build.md`, `v4l2loopback-build.md`, `onedrive-build.md`, `chatwork-cli-build.md`, `mcp-language-server-build.md`, `php-include-lsp-build.md`, `gitleaks-build.md`, `libinput-gestures-build.md`, `golang-build.md`, `ninja-build.md`, `rbw-build.md`, `ripgsed-build.md`, `gyazo-mcp-server-build.md`, `ios-webkit-debug-proxy-build.md`, `rclone-build.md`, `usbmuxd-build.md`, `sgl-compat-names.md`, `sgl-clamav-scan.md`, `mainline-build.md`, `git-build.md`, `ffmpeg-build.md`, `obs-studio-build.md`, `sgl-workstation.md`, `vendor-debs.md`, `fcitx5-build.md`) |
 | `packaging/` | one directory per package: `build.sh` and the `debian/` tree it builds from |
 | `pubkeys/` | the public key that signs the repository |
 | `repos/small-gear-lab/<codename>/conf/` | reprepro's configuration of one Ubuntu release, `resolute` today (the generated `db/`, `dists/` and `pool/` are not kept) |
@@ -53,6 +53,8 @@ Packages built here:
   is a package with the system's libcurl instead of a copy built by hand (`docs/onedrive-build.md`)
 - `chatwork-cli` (snapshot 0.1.0+git): the Chatwork command line client of small-gear-lab/chatwork-cli, built with Ubuntu's Rust and
   the crates of its Cargo.lock; `chatwork` and `cw` (`docs/chatwork-cli-build.md`)
+- `php-include-lsp` 0.2.0: our own include-aware front-end for Intelephense, with the daemon, the MCP servers and the analysis of script tags (`js-tags-scan`, `js-lsp-proxy`), built from the tag
+  with Ubuntu's Rust (six programs in `/usr/bin`; `docs/php-include-lsp-build.md`)
 - `mcp-language-server` 0.1.1: isaacphi's MCP server for language servers, built from the tag with Ubuntu's Go (static binary;
   `docs/mcp-language-server-build.md`)
 - `sgl-workstation`: a metapackage (no files) whose Depends and Recommends are what this machine is set up with, so that the list to

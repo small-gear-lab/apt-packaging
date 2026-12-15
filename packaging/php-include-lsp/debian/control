@@ -1,0 +1,25 @@
+Source: php-include-lsp
+Section: devel
+Priority: optional
+Maintainer: small-gear-lab <289302950+marie-222@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), ca-certificates, pkgconf
+Standards-Version: 4.7.0
+Homepage: https://github.com/small-gear-lab/php-include-lsp
+Rules-Requires-Root: no
+
+Package: php-include-lsp
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: include-aware language server front-end and script tag index for legacy PHP
+ A front-end for Intelephense that understands include and require in
+ repositories that pull files together with include expressions built from
+ constants, with a resident daemon that keeps the reverse include index of the
+ repository, MCP servers for the index (and for an LSP server, for clients
+ without LSP support), and the analysis of the script and link tags of a
+ repository: js-tags-scan lists them (and suggests the settings of the
+ repository), js-lsp-proxy is a language server for the JavaScript of
+ templates in front of tsc --lsp --stdio.
+ .
+ Installs php-include-lsp, php-include-daemon, php-include-mcp, php-lsp-mcp,
+ js-tags-scan and js-lsp-proxy in /usr/bin. Intelephense (npm) and TypeScript 7
+ (tsc) are not part of the package.

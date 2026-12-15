@@ -1,0 +1,23 @@
+#!/usr/bin/make -f
+# The crates come from the packages sgl-crate-* (build.sh sets CARGO_NET_OFFLINE and .cargo/config.toml), or, without them, from crates.io as locked by Cargo.lock (the network).
+export CARGO_HOME ?= $(HOME)/.cargo
+export CARGO_TERM_COLOR = never
+
+programs = php-include-lsp php-include-daemon php-include-mcp php-lsp-mcp js-tags-scan js-lsp-proxy
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+	cargo build --release --locked --workspace
+
+override_dh_auto_test:
+
+override_dh_auto_clean:
+
+override_dh_auto_install:
+	for p in $(programs); do install -D -m 0755 target/release/$$p debian/php-include-lsp/usr/bin/$$p; done
+
+override_dh_dwz:

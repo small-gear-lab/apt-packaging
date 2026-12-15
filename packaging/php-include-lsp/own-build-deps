@@ -1,0 +1,7 @@
+# Which packages of ours must be built, registered and installed BEFORE this one can be built (its build-time dependencies on
+# our own packages). One line per source package:  <source> [<source> ...]: <needed source> [...]   or   <source>: none
+# `none` is a statement, not a blank: a package with no line here is a mistake the check (scripts/own-deps.py --check)
+# reports. Where a debian/control exists, the check also compares this with its Build-Depends.
+# Built with the fixed Rust toolchain (sgl-rust-<major.minor>, from `stable`: not a build dependency of the deb, build-in-release.sh installs it) and the crates of Cargo.lock
+# (tree-sitter and its C sources: the C compiler of the build container).
+php-include-lsp: none

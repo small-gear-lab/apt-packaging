@@ -1,0 +1,25 @@
+php-include-lsp (0.3.0-1~smallgearlab26.04.1) resolute; urgency=medium
+
+  * Upstream 0.3.0: the inline scripts of a template are read for the URLs, hosts, globals and calls in them; find_js_tags (MCP tool and daemon)
+    finds the tags of a host, a global or a path in the whole repository; the setting jsUrlPrefix is for a site that is served below a path.
+  * The daemon no longer marks the script tags as read when the index was still being built at the first question.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Wed, 16 Dec 2026 10:00:00 +0900
+
+php-include-lsp (0.2.0-1~smallgearlab26.04.2) resolute; urgency=medium
+
+  * Built with the fixed Rust toolchain of this repository (sgl-rust-1.100, RUST_VERSION), not Ubuntu's cargo and rustc: they are not in Build-Depends any more.
+  * No Recommends: nodejs. The language servers (Intelephense, TypeScript 7) come from npm, with the node of the user; Ubuntu's nodejs, which the
+    Recommends pulled in with about twenty packages, is not needed. The programs are the same.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Tue, 15 Dec 2026 17:03:53 +0900
+
+php-include-lsp (0.2.0-1~smallgearlab26.04.1) resolute; urgency=medium
+
+  * Upstream 0.2.0 (our own project), built from the tag with the Rust of Ubuntu and the crates of Cargo.lock. It replaces the build by hand in
+    ~/.local/opt/php-include-lsp/target/release, which the Claude Code plugin php-include-lsp pointed to.
+  * The six programs of the workspace are in /usr/bin: php-include-lsp (the LSP proxy and the entry point), php-include-daemon, php-include-mcp,
+    php-lsp-mcp, js-tags-scan and js-lsp-proxy. php-include-lsp starts the daemon and the MCP servers from the directory it is in.
+  * The language servers themselves are not part of it: Intelephense (npm) for php-include-lsp, and TypeScript 7 (`tsc --lsp --stdio`) for js-lsp-proxy.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Tue, 15 Dec 2026 16:58:54 +0900
