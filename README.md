@@ -30,8 +30,8 @@ Packages built here:
 - `neovim` and `neovim-runtime` 0.13.0: Ubuntu's 0.11.6 packaging carried over to the newer upstream release, built
   without the test suite and with the tree-sitter grammars that upstream pins (Ubuntu's `tree-sitter-*-src`
   packages are older than what the 0.12 runtime queries expect)
-- `neovide`: in `stonking` 0.17.2, a repack of the official release binary, checked against the sha256 digest GitHub reports for the asset. In `resolute`
-  it is 0.17.7, built from source with a patch series (see `docs/neovide-patched.md`)
+- `neovide`: 0.17.7, built from source with a patch series, in `stonking` and in `resolute` (see `docs/neovide-patched.md`). The repack of the
+  official release binary, checked against the sha256 digest GitHub reports for the asset, is the fallback (`build-official.sh`)
 - `tree-sitter-cli` 0.27.2: built from the tag with Ubuntu's Rust (the default features: the official binary also has wasm). It has
   Ubuntu's package name with a newer version, because nvim-treesitter needs 0.26.1 or later to build parsers
 - `aria2` 1.37.0 with SOCKS5 proxy support (Ubuntu's packaging plus one patch)

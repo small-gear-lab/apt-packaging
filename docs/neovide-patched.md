@@ -1,17 +1,19 @@
 # neovide: the patched source build
 
-`packaging/neovide/build-patched.sh` builds Neovide from the tagged source with a small patch series and
-packages it as `neovide`. It is registered in **`resolute-testing`** (opt-in, `NotAutomatic` +
-`ButAutomaticUpgrades`), next to the repack of the official binary in `resolute` (`build.sh`).
+`packaging/neovide/build.sh` builds Neovide from the tagged source with a small patch series and packages it as
+`neovide`. It is registered in the stable suite of each release (`stonking`, and `resolute`, which is frozen). The
+repack of the official binary (`build-official.sh`) is the fallback.
 
 ```sh
-packaging/neovide/build-patched.sh 0.17.2 5      # -> neovide_0.17.2-1~smallgearlab5_amd64.deb
-sgl-reprepro includedeb resolute-testing ~/.cache/nvim-dl/neovide/patched-0.17.2/out/neovide_*.deb
-sudo apt install neovide/resolute-testing        # or: sudo dpkg -i the .deb
+packaging/neovide/build.sh fetch 0.17.7                  # the source, and the crates of the patched tree (network)
+packaging/neovide/build.sh build 0.17.7 26.10.4          # -> neovide_0.17.7-1~smallgearlab26.10.4_amd64.deb
+SGL_REPREPRO_RELEASE=stonking sgl-reprepro includedeb stonking ~/.cache/nvim-dl/neovide/patched-0.17.7/out/neovide_*.deb
+sudo apt update && sudo apt install --reinstall neovide   # or: sudo dpkg -i the .deb
 ```
 
-The number after `~smallgearlab` has to go up with every build (the repack in `resolute` is `~smallgearlab1`).
-Once a testing version is installed, `ButAutomaticUpgrades` lets `apt upgrade` follow later testing builds.
+The number after `~smallgearlab` is `<VERSION_ID>.<N>` and has to go up with every build. `fetch` has to be run again
+whenever a patch changes: the vendor tarball carries the hash of the patches it was made for, and `build` stops when
+they differ. A change that only touches a patch (no new crate) still needs it, because the hash is of the patches.
 
 ## What the patches do
 
@@ -42,10 +44,12 @@ to through `[patch.crates-io]`:
 
 ## Notes
 
-- The Rust toolchain is the nightly pinned by the source's `rust-toolchain.toml` (rustup installs it on first use,
-  about 700 MB under `~/.rustup`). Cargo downloads the crates and skia's prebuilt binaries during the build.
-- The build is not `--locked`: pointing winit at a path changes its entry in `Cargo.lock`, and patch 0009 enables more
-  codecs of the `image` crate (new crates come into `Cargo.lock`). The versions of the other crates stay as locked.
+- The Rust toolchain is the one of the repository (`scripts/lib/rust.sh`, stable, no rustup): the source's
+  `rust-toolchain.toml` names a nightly, but nothing of the source uses an unstable feature. The only thing the build
+  still takes from the network is skia's prebuilt binaries.
+- The build is not `--locked` in `fetch`: pointing winit at a path changes its entry in `Cargo.lock`, and patch 0009
+  enables more codecs of the `image` crate (new crates come into `Cargo.lock`). The `Cargo.lock` that results is in the
+  vendor tarball, and `build` uses that one (`--frozen --offline`), so the versions are fixed from then on.
 - Run long builds as a background task with a waiter on the `rc=` line of the log, so the end is noticed.
 - Not sent upstream. A GitHub fork or a pull request needs the owner's permission and a look at Neovide's
   contribution policy first.
