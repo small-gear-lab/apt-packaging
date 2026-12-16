@@ -7,14 +7,16 @@ Description: an absolute pointer of libinput covers the whole layout of the outp
  one from then on. A point that no output covers (outputs of different sizes, or that do not touch) goes to the
  nearest point of the nearest output, so that the pointer is always on an output.
  .
- COSMIC_ABSOLUTE_POINTER_ACTIVE_OUTPUT=1 gives the old behaviour (the active output only).
+ SGL_COSMIC_ABSOLUTE_POINTER_ACTIVE_OUTPUT=1 gives the old behaviour (the active output only).
 Author: marie-222 <289302950+marie-222@users.noreply.github.com>
 Forwarded: no
-Last-Update: 2026-12-11
+Last-Update: 2026-12-15
 
+diff --git a/src/input/mod.rs b/src/input/mod.rs
+index 3bebde6..90f978d 100644
 --- a/src/input/mod.rs
 +++ b/src/input/mod.rs
-@@ -767,6 +767,31 @@
+@@ -767,6 +767,31 @@ impl State {
                  if let Some(seat) = maybe_seat {
                      self.common.idle_notifier_state.notify_activity(&seat);
                      notify_cursor_activity(self, &seat, PointerEventKind::Motion);
@@ -22,9 +24,9 @@ Last-Update: 2026-12-11
 +                    // virtual machine) covers the whole layout of the outputs, as it does with mutter and KWin, and not
 +                    // only the output that has the focus: the position is found in the bounding rectangle of the
 +                    // outputs, and the output that has it is the one the pointer is on.
-+                    // COSMIC_ABSOLUTE_POINTER_ACTIVE_OUTPUT=1 gives the old behaviour (the active output only).
++                    // SGL_COSMIC_ABSOLUTE_POINTER_ACTIVE_OUTPUT=1 gives the old behaviour (the active output only).
 +                    let spanned = if matches!(&backend_id, InputBackendId::Ei(_))
-+                        || crate::utils::env::bool_var("COSMIC_ABSOLUTE_POINTER_ACTIVE_OUTPUT")
++                        || crate::utils::env::bool_var("SGL_COSMIC_ABSOLUTE_POINTER_ACTIVE_OUTPUT")
 +                            .unwrap_or(false)
 +                    {
 +                        None
@@ -46,7 +48,7 @@ Last-Update: 2026-12-11
                      let (output, position) = if matches!(&backend_id, InputBackendId::Ei(_)) {
                          // EI absolute coordinates are in the compositor's *global*
                          // logical space: each advertised region carries its output's
-@@ -792,6 +817,8 @@
+@@ -792,6 +817,8 @@ impl State {
                              .cloned()
                              .unwrap_or_else(|| seat.active_output());
                          (output, position)
@@ -55,7 +57,7 @@ Last-Update: 2026-12-11
                      } else {
                          let output = seat.active_output();
                          let output_geometry = output.geometry();
-@@ -3315,3 +3342,57 @@
+@@ -3315,3 +3342,57 @@ pub fn update_output_image_copy_cursor_position(
          }
      }
  }
