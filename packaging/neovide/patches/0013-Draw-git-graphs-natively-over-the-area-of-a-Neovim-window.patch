@@ -1,0 +1,331 @@
+From 9e290711f73b79cca796e8ed38e14a022d9f97e0 Mon Sep 17 00:00:00 2001
+From: small-gear-lab <289302950+marie-222@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 14:00:36 +0900
+Subject: [PATCH 13/13] Draw git graphs natively over the area of a Neovim window
+
+neovide.graph_set(window, options) gives the lines (in cells and rows, with the
+color of each) and the commit circles of a git graph, and neovide.graph_clear
+removes them. They are drawn with Skia into the pixel region of the window's
+grid, above the text and below the floating windows, like the images. The
+graph follows the first row of the buffer that the window shows (`top`), so
+slanted lines and circles of any size are possible without a font.
+---
+ src/bridge/handler.rs         |  19 ++++
+ src/bridge/mod.rs             |   2 +
+ src/renderer/graph_overlay.rs | 171 ++++++++++++++++++++++++++++++++++
+ src/renderer/mod.rs           |   5 +
+ src/window/events.rs          |   6 ++
+ src/window/wrapper/mod.rs     |  15 +++
+ 6 files changed, 218 insertions(+)
+ create mode 100644 src/renderer/graph_overlay.rs
+
+diff --git a/src/bridge/handler.rs b/src/bridge/handler.rs
+index 3ab6c3c..db8bb4c 100644
+--- a/src/bridge/handler.rs
++++ b/src/bridge/handler.rs
+@@ -402,6 +402,25 @@ impl Handler for NeovimHandler {
+                     self.send_window_command(WindowCommand::ImageSet { window, spec });
+                 }
+             }
++            "neovide.graph_set" => {
++                let window = arguments.first().and_then(|v| v.as_u64());
++                let spec = arguments.get(1).and_then(crate::renderer::graph_overlay::GraphSpec::from_value);
++                if let (Some(window), Some(spec)) = (window, spec) {
++                    self.send_window_command(WindowCommand::GraphSet { window, spec });
++                }
++            }
++            "neovide.graph_top" => {
++                let window = arguments.first().and_then(|v| v.as_u64());
++                let top = arguments.get(1).and_then(|v| v.as_f64().or_else(|| v.as_i64().map(|i| i as f64)));
++                if let (Some(window), Some(top)) = (window, top) {
++                    self.send_window_command(WindowCommand::GraphTop { window, top: top as f32 });
++                }
++            }
++            "neovide.graph_clear" => {
++                if let Some(window) = arguments.first().and_then(|v| v.as_u64()) {
++                    self.send_window_command(WindowCommand::GraphClear(window));
++                }
++            }
+             "neovide.image_clear" => {
+                 if let Some(window) = arguments.first().and_then(|v| v.as_u64()) {
+                     self.send_window_command(WindowCommand::ImageClear(window));
+diff --git a/src/bridge/mod.rs b/src/bridge/mod.rs
+index bf258d3..168d7dd 100644
+--- a/src/bridge/mod.rs
++++ b/src/bridge/mod.rs
+@@ -273,6 +273,8 @@ async fn create_neovim_session(
+     setup_neovide_specific_state(&session.neovim, remote, &api_information, &settings).await?;
+     // Let the editor tell its window apart from the others (neovide.focus_route takes this id)
+     let _ = session.neovim.set_var("neovide_route_id", Value::from(route_id.get())).await;
++    // The editor can tell that neovide.graph_set exists (see renderer::graph_overlay)
++    let _ = session.neovim.set_var("neovide_graph_overlay", Value::from(true)).await;
+     if api_information.version.has_version(0, 12, 0, Some(1264)) {
+         let mut window_settings = settings.get::<WindowSettings>();
+         window_settings.has_mouse_grid_detection = true;
+diff --git a/src/renderer/graph_overlay.rs b/src/renderer/graph_overlay.rs
+new file mode 100644
+index 0000000..5afe65d
+--- /dev/null
++++ b/src/renderer/graph_overlay.rs
+@@ -0,0 +1,171 @@
++//! Git graphs drawn over the area of a Neovim window.
++//!
++//! An editor describes the graph with the `neovide.graph_set` notification (the Neovim window handle and a
++//! map of options) and removes it with `neovide.graph_clear`. The lines and the commit circles are drawn
++//! with Skia, straight into the pixel region of the window's grid, above the text of the window and below the
++//! floating windows. The text of the window has to leave the room of the graph empty (spaces).
++//!
++//! The positions are in cells: `x` is counted in cell widths from the left edge of the window, `y` in rows
++//! from the first row of the buffer (a row's middle is `row + 0.5`; the rows are the buffer's, so scrolling
++//! is followed with `top`). Neovide's own scroll animation is not applied to the graph: turn it off in a
++//! window that shows one (`neovide_scroll_animation_length = 0`).
++//!
++//! `neovide.graph_top` (the window handle and the new `top`) follows the scrolling without sending the graph again.
++//!
++//! Options:
++//! - `top`: the first row of the buffer that the window shows (counted from 0, default 0)
++//! - `colors`: the colors (0xRRGGBB); the lines and circles name one of them by its index (from 0)
++//! - `lines`: `[x0, y0, x1, y1, color]` for every segment
++//! - `dots`: `[x, y, kind, color]` for every commit: kind 0 is a filled circle, 1 is a ring
++//! - `width`: the width of the lines, in pixels (default: follows the height of the row)
++//! - `radius`: the radius of the circles, in rows (default 0.21)
++//! - `background`: the color inside a ring (0xRRGGBB, default black)
++
++use std::collections::HashMap;
++
++use nvim_rs::Value;
++use skia_safe::Canvas;
++use skia_safe::Color;
++use skia_safe::Paint;
++use skia_safe::PaintCap;
++use skia_safe::PaintStyle;
++use skia_safe::Point;
++
++use crate::units::PixelRect;
++use crate::units::to_skia_rect;
++
++#[derive(Clone, Debug, PartialEq)]
++pub struct GraphSpec {
++    pub top: f32,
++    pub colors: Vec<Color>,
++    /// x0, y0, x1, y1, color index
++    pub lines: Vec<[f32; 5]>,
++    /// x, y, kind, color index
++    pub dots: Vec<[f32; 4]>,
++    pub width: Option<f32>,
++    pub radius: f32,
++    pub background: Color,
++}
++
++fn number(v: &Value) -> Option<f32> { v.as_f64().or_else(|| v.as_i64().map(|i| i as f64)).map(|f| f as f32) }
++
++fn color(v: &Value) -> Option<Color> {
++    let rgb = v.as_u64()? as u32;
++    Some(Color::from_rgb((rgb >> 16) as u8, (rgb >> 8) as u8, rgb as u8))
++}
++
++fn numbers<const N: usize>(v: &Value) -> Option<[f32; N]> {
++    let Value::Array(items) = v else {
++        return None;
++    };
++    let mut out = [0.0; N];
++    if items.len() < N {
++        return None;
++    }
++    for (slot, item) in out.iter_mut().zip(items) {
++        *slot = number(item)?;
++    }
++    Some(out)
++}
++
++impl GraphSpec {
++    /// Parse the options map of `neovide.graph_set`.
++    pub fn from_value(value: &Value) -> Option<Self> {
++        let Value::Map(entries) = value else {
++            return None;
++        };
++        let mut spec = GraphSpec {
++            top: 0.0,
++            colors: Vec::new(),
++            lines: Vec::new(),
++            dots: Vec::new(),
++            width: None,
++            radius: 0.21,
++            background: Color::BLACK,
++        };
++        for (key, value) in entries {
++            match (key.as_str()?, value) {
++                ("top", v) => spec.top = number(v)?,
++                ("colors", Value::Array(items)) => spec.colors = items.iter().filter_map(color).collect(),
++                ("lines", Value::Array(items)) => spec.lines = items.iter().filter_map(numbers::<5>).collect(),
++                ("dots", Value::Array(items)) => spec.dots = items.iter().filter_map(numbers::<4>).collect(),
++                ("width", v) => spec.width = Some(number(v)?.clamp(0.5, 16.0)),
++                ("radius", v) => spec.radius = number(v)?.clamp(0.05, 0.5),
++                ("background", v) => spec.background = color(v)?,
++                _ => {}
++            }
++        }
++        (!spec.colors.is_empty()).then_some(spec)
++    }
++}
++
++#[derive(Default)]
++pub struct GraphOverlays {
++    specs: HashMap<u64, GraphSpec>,
++}
++
++impl GraphOverlays {
++    pub fn set(&mut self, window: u64, spec: GraphSpec) { self.specs.insert(window, spec); }
++
++    pub fn clear(&mut self, window: u64) { self.specs.remove(&window); }
++
++    /// Follow the scrolling of the window without sending the graph again
++    pub fn set_top(&mut self, window: u64, top: f32) {
++        if let Some(spec) = self.specs.get_mut(&window) {
++            spec.top = top;
++        }
++    }
++
++    /// Draw the graph of the window, if there is one. `region` is the pixel region of the window's grid;
++    /// `cell_width` and `cell_height` are the size of a cell in pixels.
++    pub fn draw(&self, canvas: &Canvas, window: u64, region: PixelRect<f32>, cell_width: f32, cell_height: f32) {
++        let Some(spec) = self.specs.get(&window) else {
++            return;
++        };
++        let rows = (region.max.y - region.min.y) / cell_height;
++        let (first, last) = (spec.top - 1.0, spec.top + rows + 1.0);
++        let at = |x: f32, y: f32| Point::new(region.min.x + x * cell_width, region.min.y + (y - spec.top) * cell_height);
++        let color_of = |i: f32| spec.colors.get(i as usize).copied().unwrap_or(spec.colors[0]);
++
++        canvas.save();
++        canvas.clip_rect(to_skia_rect(&region), None, Some(false));
++
++        let stroke = spec.width.unwrap_or_else(|| (cell_height * 0.085).max(1.5));
++        let mut line = Paint::default();
++        line.set_anti_alias(true);
++        line.set_style(PaintStyle::Stroke);
++        line.set_stroke_width(stroke);
++        line.set_stroke_cap(PaintCap::Round);
++        for [x0, y0, x1, y1, c] in &spec.lines {
++            if y0.max(*y1) < first || y0.min(*y1) > last {
++                continue;
++            }
++            line.set_color(color_of(*c));
++            canvas.draw_line(at(*x0, *y0), at(*x1, *y1), &line);
++        }
++
++        let radius = spec.radius * cell_height;
++        let mut fill = Paint::default();
++        fill.set_anti_alias(true);
++        for [x, y, kind, c] in &spec.dots {
++            if *y < first || *y > last {
++                continue;
++            }
++            let center = at(*x, *y);
++            if *kind < 0.5 {
++                fill.set_style(PaintStyle::Fill);
++                fill.set_color(color_of(*c));
++                canvas.draw_circle(center, radius, &fill);
++            } else {
++                fill.set_style(PaintStyle::Fill);
++                fill.set_color(spec.background);
++                canvas.draw_circle(center, radius, &fill);
++                fill.set_style(PaintStyle::Stroke);
++                fill.set_stroke_width(stroke);
++                fill.set_color(color_of(*c));
++                canvas.draw_circle(center, radius - stroke * 0.5, &fill);
++            }
++        }
++        canvas.restore();
++    }
++}
+diff --git a/src/renderer/mod.rs b/src/renderer/mod.rs
+index 4e4a406..1798dd7 100644
+--- a/src/renderer/mod.rs
++++ b/src/renderer/mod.rs
+@@ -6,6 +6,7 @@ pub mod grid_renderer;
+ pub mod opengl;
+ pub mod profiler;
+ pub mod progress_bar;
++pub mod graph_overlay;
+ pub mod image_overlay;
+ mod rendered_layer;
+ pub mod rendered_window;
+@@ -208,6 +209,7 @@ pub struct Renderer {
+     pub window_regions: Vec<WindowDrawDetails>,
+     /// Images shown over the area of Neovim windows (by the handle of the Neovim window)
+     pub image_overlays: image_overlay::ImageOverlays,
++    pub graph_overlays: graph_overlay::GraphOverlays,
+     /// committed with this route grids, including before its OS window exists.
+     #[cfg(target_os = "macos")]
+     pub scrollbar_snapshot: Option<ScrollbarSnapshot>,
+@@ -259,6 +261,7 @@ impl Renderer {
+         Renderer {
+             rendered_windows,
+             image_overlays: image_overlay::ImageOverlays::default(),
++            graph_overlays: graph_overlay::GraphOverlays::default(),
+             #[cfg(target_os = "macos")]
+             scrollbar_snapshot: None,
+             cursor_renderer,
+@@ -389,6 +392,7 @@ impl Renderer {
+ 
+         let max_root_x = max_window_max_x(&root_windows, grid_scale);
+         let image_overlays = &self.image_overlays;
++        let graph_overlays = &self.graph_overlays;
+         let root_window_regions = root_windows
+             .into_iter()
+             .map(|window| {
+@@ -410,6 +414,7 @@ impl Renderer {
+                 // An image of this Neovim window goes over the text of the window, below floating windows
+                 if let Some(handle) = nvim_window {
+                     image_overlays.draw(root_canvas, handle, region);
++                    graph_overlays.draw(root_canvas, handle, region, grid_scale.width(), grid_scale.height());
+                 }
+                 details
+             })
+diff --git a/src/window/events.rs b/src/window/events.rs
+index db22124..a9171b9 100644
+--- a/src/window/events.rs
++++ b/src/window/events.rs
+@@ -73,6 +73,12 @@ pub enum WindowCommand {
+     ImageSet { window: u64, spec: crate::renderer::image_overlay::ImageSpec },
+     /// Remove the image of the Neovim window with this handle
+     ImageClear(u64),
++    /// Draw a git graph over the Neovim window with this handle (see renderer::graph_overlay)
++    GraphSet { window: u64, spec: crate::renderer::graph_overlay::GraphSpec },
++    /// Remove the graph of the Neovim window with this handle
++    GraphClear(u64),
++    /// The first row of the buffer that the Neovim window with this handle shows (counted from 0)
++    GraphTop { window: u64, top: f32 },
+     /// Focus the next (1) or previous (-1) window, in the order the windows were created.
+     CycleWindow(i32),
+     /// Focus the window whose route has this id (the value of g:neovide_route_id in its Neovim).
+diff --git a/src/window/wrapper/mod.rs b/src/window/wrapper/mod.rs
+index bdb928c..c6d7337 100644
+--- a/src/window/wrapper/mod.rs
++++ b/src/window/wrapper/mod.rs
+@@ -497,6 +497,21 @@ impl WinitWindowWrapper {
+                     route.window.renderer.borrow_mut().image_overlays.set(window, spec);
+                 }
+             }
++            WindowCommand::GraphSet { window, spec } => {
++                if let Some(route) = self.routes.get(&target_window_id) {
++                    route.window.renderer.borrow_mut().graph_overlays.set(window, spec);
++                }
++            }
++            WindowCommand::GraphTop { window, top } => {
++                if let Some(route) = self.routes.get(&target_window_id) {
++                    route.window.renderer.borrow_mut().graph_overlays.set_top(window, top);
++                }
++            }
++            WindowCommand::GraphClear(window) => {
++                if let Some(route) = self.routes.get(&target_window_id) {
++                    route.window.renderer.borrow_mut().graph_overlays.clear(window);
++                }
++            }
+             WindowCommand::ImageClear(window) => {
+                 if let Some(route) = self.routes.get(&target_window_id) {
+                     route.window.renderer.borrow_mut().image_overlays.clear(window);
+-- 
+2.56.1
+
