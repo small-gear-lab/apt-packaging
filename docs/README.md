@@ -251,6 +251,8 @@ See also, one build note per package family: `kitty-build.md`, `curl-build.md`, 
 `mozc-build.md`, `neovim-build.md`, `neovide-patched.md`, `photocraft-build.md`, `onedrive-build.md` (the OneDrive client on Ubuntu's packaging), `chatwork-cli-build.md` (Chatwork CLI, a Rust build), `mcp-language-server-build.md` (a Go build), `gitleaks-build.md` (the secret scanner, a Go build), `libinput-gestures-build.md` (touchpad gestures, scripts), `golang-build.md` (the Go toolchain, from Debian's source), `ninja-build.md` (ninja, with `+` in the version), `rbw-build.md` (the Bitwarden client, kept at the latest), `ripgsed-build.md` (sed and grep, through update-alternatives), `gyazo-mcp-server-build.md`, `ios-webkit-debug-proxy-build.md`, `rclone-build.md`, `usbmuxd-build.md` (a pinned snapshot of master), `sgl-compat-names.md` (the names `bat` and `fd`), `sgl-build-env.md` (the development files kept for native builds), `sgl-rust.md` (the Rust toolchain at one version), `sgl-clamav-scan.md` (the ClamAV scans and timers), `git-build.md`, `mainline-build.md`, `ffmpeg-build.md`, `obs-studio-build.md`, `sgl-workstation.md` (the metapackage of what the machine needs), `vendor-debs.md` (discord and obsidian, the vendors' files as they are), `fcitx5-build.md` (the fcitx5 packages on Debian's packaging, without GTK2 and KDE), `v4l2loopback-build.md` (DKMS source of the virtual camera module, with its two config files), `aria2-build.md` (aria2 with
 SOCKS5; its version uses `+smallgearlab<N>`, not `~`).
 
+The patches of `cosmic-comp` and their switches (at run time and at build time) are in `cosmic-comp-patches.md`.
+
 ## Desktop entries (kitty)
 
 Two launcher entries are named "kitty": the packaged `/usr/share/applications/kitty.desktop` and the
