@@ -24,6 +24,12 @@
 #   build.sh diff <component>    what debian/<component>/ here changes in the debian/ that upstream ships in the
 #                                same tarball (needs only the tarball that `fetch` downloaded: works offline)
 #
+# SGL_COSMIC_FLAGS="-fno-span-windows"   (environment of `build`) switches a feature of a patch off for this build, in the way of a compiler flag: `-fno-<feature>` leaves the
+#                                patch of that feature out (it is dropped from the series of the work tree; the files in this directory stay), `-f<feature>` is the default (on).
+#                                A patch names its feature in its header, `X-Sgl-Feature: <feature>`; an unknown feature is an error. Several flags are separated by spaces.
+#                                cosmic-comp has: span-windows (a floating window that reaches into another output is drawn there as well; patches/0005).
+#                                The version of the deb is the same either way (debian/changelog says what the patches are).
+#
 # debian/<component>/ in this directory is the source of truth (it started as upstream's debian/, which is for
 # Pop!_OS, and is changed for Ubuntu 26.04); the work tree is thrown away on every build.
 # The version is the COSMIC Epoch release (epoch-1.12.0 -> 1.12.0-1~smallgearlab<N>), not the crate's own version.
@@ -197,6 +203,25 @@ build)
         tar -xJf "$orig" -C "$bd"
     fi
     rsync -a --delete "$here/debian/$comp/" "$work/debian/"
+    # SGL_COSMIC_FLAGS: -fno-<feature> leaves out the patch whose header says `X-Sgl-Feature: <feature>` (see the top of this file)
+    for flag in ${SGL_COSMIC_FLAGS:-}; do
+        case "$flag" in
+        -fno-*|-f*) ;;
+        *) echo "SGL_COSMIC_FLAGS: $flag is not -f<feature> or -fno-<feature>" >&2; exit 1 ;;
+        esac
+        feature=${flag#-f}; feature=${feature#no-}
+        patch=$(rg -l -- "^X-Sgl-Feature: $feature\$" "$work/debian/patches"/*.patch 2>/dev/null || true)
+        if [ -z "$patch" ]; then
+            echo "SGL_COSMIC_FLAGS: no patch of debian/$comp has the feature $feature" >&2
+            exit 1
+        fi
+        case "$flag" in
+        -fno-*)
+            echo "SGL_COSMIC_FLAGS: $flag leaves out $(basename "$patch")"
+            sed -i -- "\|^$(basename "$patch")\$|d" "$work/debian/patches/series"
+            ;;
+        esac
+    done
     # The crates from packages (SGL_USE_CRATES=1 in the build containers, once `crates` has made the list): no vendor/, and the same path for the crates of every component
     use_crates=0
     if [ "${SGL_USE_CRATES:-0}" = 1 ] && [ -f "$cratesdir/cargo-config.toml" ] && [ "$noclean" != 1 ]; then

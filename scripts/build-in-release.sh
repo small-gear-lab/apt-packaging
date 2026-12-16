@@ -161,7 +161,7 @@ log=$state/log-$package-$(date +%Y%m%d-%H%M%S).txt
 echo "##### $package in $image; log: $log"
 set +e
 docker run --rm "${tty[@]}" --security-opt seccomp=unconfined \
-    -u "$(id -u):$(id -g)" -e HOME="$HOME" -e SGL_USE_CRATES=1 ${SGL_BUILD_NUMBER:+-e "SGL_BUILD_NUMBER=$SGL_BUILD_NUMBER"} -e USER=builder -e LOGNAME=builder -e TERM="${TERM:-dumb}" \
+    -u "$(id -u):$(id -g)" -e HOME="$HOME" -e SGL_USE_CRATES=1 ${SGL_BUILD_NUMBER:+-e "SGL_BUILD_NUMBER=$SGL_BUILD_NUMBER"} ${SGL_COSMIC_FLAGS:+-e "SGL_COSMIC_FLAGS=$SGL_COSMIC_FLAGS"} -e USER=builder -e LOGNAME=builder -e TERM="${TERM:-dumb}" \
     -v "$state/home:$HOME" -v "$here:$HOME/.local/share/apt:ro" \
     -v "$sources:$HOME/.local/share/sgl-packaging/$codename" \
     "$image" bash -c "$src $prep $rust $setup $deps exec ./${SGL_BUILD_SCRIPT:-build.sh} \"\$@\"" build.sh "$@" 2>&1 | tee "$log"
