@@ -1,0 +1,1249 @@
+Description: opt-in (SGL_COSMIC_SPAN_WINDOWS=1): a floating window that reaches into another output is drawn there as well, and not cut off at its own output
+ This is off unless SGL_COSMIC_SPAN_WINDOWS=1 is in the environment of the compositor: without it nothing changes.
+ .
+ Every output drew only the windows of its own workspace and cut them off at its own edge, so the part of a window that
+ stuck out into the next output was not drawn at all. The window still belongs to the output of its workspace (focus, input,
+ placement, the workspace it is on): nothing of that changes. Only the drawing does: an output draws the floating windows of the
+ active workspaces of the other outputs too, moved to where they are on this output and cut off at the edge of this output,
+ in front of the windows of its own workspace.
+ .
+ The part that sticks out takes pointer input like the rest of the window (click, focus, drag of the header or of the border to move or resize it): the lookup of
+ what is under the pointer asks the floating layers of the other outputs too (Shell::span_surface_under / span_element_under, in the same order as the drawing). A resize with the
+ pointer is no longer stopped at the edge of the output (without the feature the pointer cannot leave the output of the window while it resizes it).
+ .
+ Not drawn: between outputs of different scales, in the workspace overview, while either output is zoomed or has the overview of the workspaces open, while the session is locked (the outputs it reaches into are not rendered then either; one function, Shell::span_possible, decides for the drawing, the reach and the render node), while either workspace
+ has a fullscreen window, in the capture of a workspace (the capture of an output shows what the output shows), and in the workspace that slides away in a switch of
+ workspaces. The focus border of the window and the arrows of a resize with the keyboard go on across the edge; its popups are drawn on the other output as well, where they reach into it, in the stage of the popups (in front of the windows). Only the windows that reach into the output (with 64 pixels more around them, for the border and the shadow) are made into render elements, in their stacking order (the popups of every window of every other output, also when no window reaches in: a popup can be outside of the rectangle of its window; the commit of a popup (or of a subsurface of one) and its destruction render every output that can show it, since a popup can reach into an output that its window does not; only for the floating windows of a shown workspace); a window that is being animated (minimized, restored, shaken, tiled) counts with the rectangle that holds both ends of its animation, and the render node of an output counts it as well.
+ .
+ A commit of such a window schedules the render of the outputs it reaches into. Once per turn of the event loop (and only when the feature is on) the record of which outputs each
+ floating window reaches into, and which output it belongs to, is made anew and compared with the last one: the outputs whose picture of a window changed (it moved, was resized,
+ dropped, hidden, went fullscreen or was destroyed) are rendered, and so is the output of the window itself.
+ .
+ A window that is drawn on two outputs has one primary scanout output: the output of its own workspace whenever that one shows it (so the frame callbacks, the presentation
+ feedback and the dmabuf feedback follow that output and do not jump between two outputs of different refresh rates); an output that only shows a part of it takes over only
+ when it has no primary output. The frame callbacks, presentation feedback and dmabuf feedback are told for every floating window of another output whose popups may reach in (the primary output of the surface decides who gets them); the candidate window of an input method is wiped by rendering every output when it is dismissed or moved.
+ The output of a DisplayLink adapter (evdi) is on a GPU of its own: the render node of an output counts the windows that reach into it, so that an iGPU window drawn on an empty
+ evdi workspace is rendered by the iGPU and copied.
+ .
+ When an output that had the primary output of a window stops showing it (another window covers it: the change from having one to having none, surface by surface),
+ `update_primary_output` returns the other outputs it reaches into and its own output, and the KMS code renders them, so that one of them takes over as primary output.
+ .
+ Known limits: a popup that only reaches into an output is not in the record of reached outputs (it is followed by its commit and its destruction), a subsurface outside the window rectangle of a window that is not clipped is not counted as reaching; windows that belong to two outputs and overlap each other across the same edge are stacked the other way round on the two outputs (each output shows the windows of the other one in front of its own); a switch of workspaces of the output that shows the windows (a fullscreen window of the workspace that slides away is covered for a moment); the workspace overview of the source output only, a switch of workspaces of the source output, the shake animation across an edge are not followed; the edge between two outputs of a fractional scale may lose a column of pixels; the shadow and
+ the subsurfaces outside the geometry of a window that does not reach an output are drawn there while another window does; an output that is switched off with DPMS (the output
+ power protocol) still counts as the owner that keeps the primary output of the window; the surface enter/leave events of a window are those of its own output only; a popup that changes is drawn on the other output at the next render caused by anything else (its commit does not schedule it); the presentation feedback of a neighbour is taken for
+ the primary output of the last frame (not tested against this frame); an X11 window gets the throttled callbacks of its own output as well; the cost of the lookups is quadratic in the
+ number of windows (only with the feature on).
+Author: marie-222 <289302950+marie-222@users.noreply.github.com>
+Forwarded: no
+X-Sgl-Feature: span-windows
+Last-Update: 2026-12-15
+
+diff --git a/src/backend/kms/surface/mod.rs b/src/backend/kms/surface/mod.rs
+index cbc8938..22d6820 100644
+--- a/src/backend/kms/surface/mod.rs
++++ b/src/backend/kms/surface/mod.rs
+@@ -289,7 +289,12 @@ impl Surface {
+                     if output_clone.mirroring().is_some() {
+                         return;
+                     }
+-                    state.common.update_primary_output(&output_clone, &states);
++                    for other in state
++                        .common
++                        .update_primary_output(&output_clone, &states)
++                    {
++                        state.backend.schedule_render(&other);
++                    }
+                     let kms = state.backend.kms();
+                     let surface = &mut kms
+                         .drm_devices
+@@ -1506,7 +1511,8 @@ fn render_node_for_output(
+         .get_fullscreen_surfaces()
+         .map(|f| f.surface.clone())
+         .collect();
+-    let nodes = if !fullscreens.is_empty() {
++    let has_fullscreen = !fullscreens.is_empty();
++    let mut nodes = if has_fullscreen {
+         fullscreens
+     } else {
+         workspace
+@@ -1517,6 +1523,42 @@ fn render_node_for_output(
+     .into_iter()
+     .flat_map(|w| w.wl_surface().and_then(|s| source_node_for_surface(&s)))
+     .collect::<Vec<_>>();
++    // the floating windows of other outputs that reach into this output are drawn here as well (SGL_COSMIC_SPAN_WINDOWS): on a GPU that is not the one
++    // of the output (an evdi output with an empty workspace) they have to be drawn by the GPU that has them
++    if !has_fullscreen && crate::shell::span_windows() {
++        let mine = output.geometry();
++        for other in shell.outputs().filter(|other| *other != output) {
++            if let Some(other_workspace) = shell.active_space(other) {
++                nodes.extend(
++                    other_workspace
++                        .mapped()
++                        .filter(|mapped| shell.outputs_reached_by(mapped).contains(output))
++                        .cloned()
++                        // a window that is being minimized is drawn from its animation (it is not in `mapped()` any more)
++                        .chain({
++                            let theirs = other.geometry();
++                            if !shell.span_possible(other, output) {
++                                Vec::new()
++                            } else {
++                            let area = smithay::utils::Rectangle::<i32, smithay::utils::Logical>::new(
++                                (mine.loc.x - theirs.loc.x, mine.loc.y - theirs.loc.y).into(),
++                                (mine.size.w, mine.size.h).into(),
++                            );
++                            other_workspace
++                                .floating_layer
++                                .animating_touching(crate::utils::geometry::RectExt::as_local(area))
++                            }
++                        })
++                        .flat_map(|mapped| {
++                            mapped
++                                .active_window()
++                                .wl_surface()
++                                .and_then(|s| source_node_for_surface(&s))
++                        }),
++                );
++            }
++        }
++    }
+ 
+     if nodes.contains(target_node) || nodes.is_empty() {
+         *target_node
+diff --git a/src/backend/render/mod.rs b/src/backend/render/mod.rs
+index 9ad6158..289f211 100644
+--- a/src/backend/render/mod.rs
++++ b/src/backend/render/mod.rs
+@@ -703,6 +703,7 @@ where
+         cursor_mode,
+         element_filter,
+         scanout_node,
++        true,
+     )?;
+ 
+     #[cfg(feature = "debug")]
+@@ -727,6 +728,9 @@ pub fn workspace_elements<R>(
+     cursor_mode: CursorMode,
+     element_filter: ElementFilter,
+     scanout_node: Option<DrmNode>,
++    // draw the part of the floating windows of other outputs that reaches into this output (SGL_COSMIC_SPAN_WINDOWS): for what is shown on the output, not for
++    // the capture of a workspace, which has the windows of that workspace only
++    span_outputs: bool,
+ ) -> Result<Vec<CosmicElement<R>>, RenderError<R::Error>>
+ where
+     R: AsGlowRenderer,
+@@ -981,7 +985,7 @@ where
+                     OverviewMode::None => 1.0,
+                 };
+ 
+-                layout.render_popups(renderer, alpha, scanout_node, &mut |elem| {
++                layout.render_popups(renderer, alpha, scanout_node, None, &mut |elem| {
+                     if let Some(elem) = crop_to_output(elem.into()) {
+                         elements.push(elem.into())
+                     }
+@@ -1023,6 +1027,7 @@ where
+                     alpha,
+                     theme.cosmic(),
+                     scanout_node,
++                    None,
+                     &mut |elem| {
+                         if let Some(elem) = crop_to_output(elem.into()) {
+                             elements.push(elem.into())
+@@ -1050,8 +1055,84 @@ where
+                         }
+                     },
+                 );
++                // the popups of the windows of other outputs that reach into this output (SGL_COSMIC_SPAN_WINDOWS), in front of the windows, like the popups of this workspace
++                for neighbour in span_neighbours(
++                    &shell,
++                    output,
++                    workspace,
++                    last_active_seat,
++                    zoom_level,
++                    scale,
++                    output_size,
++                    matches!(overview.0, OverviewMode::None),
++                    zoom_scale,
++                    span_outputs,
++                ) {
++                    // (not only the windows that reach into the output: a popup can be outside of the rectangle of its window)
++                    neighbour.workspace.floating_layer.render_popups(
++                        renderer,
++                        1.0,
++                        scanout_node,
++                        None,
++                        &mut |elem| {
++                            if let Some(elem) =
++                                span_element(elem, scale, neighbour.crop, neighbour.shift)
++                            {
++                                elements.push(elem);
++                            }
++                        },
++                    );
++                }
+             }
+             Stage::Workspace { workspace, offset } => {
++                // The part of a floating window that sticks out of the output of its workspace: drawn here, in front of the windows of this
++                // workspace. The window still belongs to its own output (focus, input and everything else stay as they are).
++                for neighbour in span_neighbours(
++                    &shell,
++                    output,
++                    workspace,
++                    last_active_seat,
++                    zoom_level,
++                    scale,
++                    output_size,
++                    matches!(overview.0, OverviewMode::None),
++                    zoom_scale,
++                    span_outputs,
++                ) {
++                    // the border of the window that has the focus goes on across the edge
++                    let has_focus = !move_active && neighbour.workspace.output == focused_output;
++                    let stack = neighbour.workspace.focus_stack.get(last_active_seat);
++                    let focused_window = has_focus
++                        .then(|| {
++                            stack.last().and_then(|target| match target {
++                                FocusTarget::Window(mapped) => Some(mapped),
++                                _ => None,
++                            })
++                        })
++                        .flatten();
++                    neighbour.workspace.floating_layer.render(
++                        renderer,
++                        focused_window,
++                        // the arrows and the hint of a resize with the keyboard go on across the edge as well
++                        if focused_window.is_some() {
++                            resize_indicator.clone()
++                        } else {
++                            None
++                        },
++                        if focused_window.is_some() { active_hint } else { 0 },
++                        1.0,
++                        theme.cosmic(),
++                        scanout_node,
++                        Some(neighbour.area.as_local()),
++                        &mut |elem| {
++                            if let Some(elem) =
++                                span_element(elem, scale, neighbour.crop, neighbour.shift)
++                            {
++                                elements.push(elem);
++                            }
++                        },
++                    );
++                }
+                 workspace.render(
+                     renderer,
+                     last_active_seat,
+@@ -1082,6 +1163,103 @@ where
+     Ok(elements)
+ }
+ 
++/// The other outputs whose floating windows are drawn on `output` as well (SGL_COSMIC_SPAN_WINDOWS): `workspace` is the one that is shown on `output`.
++struct SpanNeighbour<'a> {
++    workspace: &'a crate::shell::Workspace,
++    /// this output, in the coordinates of the other one
++    area: Rectangle<i32, Logical>,
++    crop: Rectangle<i32, Physical>,
++    shift: Point<i32, Physical>,
++}
++
++#[allow(clippy::too_many_arguments)]
++fn span_neighbours<'a>(
++    shell: &'a crate::shell::Shell,
++    output: &Output,
++    workspace: &crate::shell::Workspace,
++    seat: &Seat<State>,
++    zoom_level: Option<&ZoomState>,
++    scale: f64,
++    output_size: Size<i32, Physical>,
++    plain_overview: bool,
++    zoom_scale: f64,
++    span_outputs: bool,
++) -> Vec<SpanNeighbour<'a>> {
++    // Only with the workspace that is shown (not the one that slides away in a switch, and not a capture of a workspace), not in front of or behind a fullscreen window
++    let shown = shell
++        .workspaces
++        .active(output)
++        .is_some_and(|(_, active)| active.handle == workspace.handle);
++    if !(span_outputs
++        && crate::shell::span_windows()
++        && shown
++        && plain_overview
++        && zoom_scale == 1.0
++        && workspace.get_fullscreen(seat).is_none())
++    {
++        return Vec::new();
++    }
++    let mine = output.geometry();
++    let mut neighbours = Vec::new();
++    for other in shell.outputs().filter(|other| *other != output) {
++        if other.current_scale().fractional_scale() != scale {
++            continue;
++        }
++        let Some(other_workspace) = shell.active_space(other) else {
++            continue;
++        };
++        if other_workspace.get_fullscreen(seat).is_some()
++            || zoom_level.is_some_and(|zoom| zoom.animating_level(other) != 1.0)
++        {
++            continue;
++        }
++        let theirs = other.geometry();
++        let area = Rectangle::<i32, Logical>::new(
++            (mine.loc.x - theirs.loc.x, mine.loc.y - theirs.loc.y).into(),
++            (mine.size.w, mine.size.h).into(),
++        );
++        // (the windows are cut down to those that reach into this output where they are made into elements; the popups of the layer can reach in when no window does)
++        neighbours.push(SpanNeighbour {
++            workspace: other_workspace,
++            area,
++            crop: Rectangle::<i32, Physical>::new(
++                area.loc.to_physical_precise_round(scale),
++                output_size,
++            ),
++            shift: Point::<i32, Logical>::from((theirs.loc.x - mine.loc.x, theirs.loc.y - mine.loc.y))
++                .to_physical_precise_round(scale),
++        });
++    }
++    neighbours
++}
++
++/// An element of a window of another output, cut off at this output and moved to where it is on this output.
++fn span_element<R>(
++    elem: CosmicMappedRenderElement<R>,
++    scale: f64,
++    crop: Rectangle<i32, Physical>,
++    shift: Point<i32, Physical>,
++) -> Option<CosmicElement<R>>
++where
++    R: AsGlowRenderer,
++    R::TextureId: Send + Clone + 'static,
++    CosmicMappedRenderElement<R>: RenderElement<R>,
++    WorkspaceRenderElement<R>: RenderElement<R>,
++{
++    let elem = RescaleRenderElement::from_element(
++        WorkspaceRenderElement::from(elem),
++        Point::default(),
++        1.0,
++    );
++    CropRenderElement::from_element(elem, scale, crop).map(|elem| {
++        CosmicElement::Workspace(RelocateRenderElement::from_element(
++            elem,
++            shift,
++            Relocate::Relative,
++        ))
++    })
++}
++
+ fn session_lock_elements<R>(
+     renderer: &mut R,
+     output: &Output,
+@@ -1593,6 +1771,7 @@ where
+         cursor_mode,
+         element_filter,
+         None,
++        false,
+     )?);
+ 
+     let res = damage_tracker.render_output(
+diff --git a/src/backend/winit.rs b/src/backend/winit.rs
+index 8f3d14c..680d7b3 100644
+--- a/src/backend/winit.rs
++++ b/src/backend/winit.rs
+@@ -73,7 +73,7 @@ impl WinitState {
+                     .submit(damage.map(|x| x.as_slice()))
+                     .with_context(|| "Failed to submit buffer for display")?;
+                 state.send_frames(&self.output, None);
+-                state.update_primary_output(&self.output, &states);
++                let _ = state.update_primary_output(&self.output, &states);
+                 state.send_dmabuf_feedback(&self.output, &states, |_| None);
+                 if damage.is_some() {
+                     let mut output_presentation_feedback = state
+diff --git a/src/backend/x11.rs b/src/backend/x11.rs
+index ed92e84..98eb9e8 100644
+--- a/src/backend/x11.rs
++++ b/src/backend/x11.rs
+@@ -240,7 +240,7 @@ impl Surface {
+                     .submit()
+                     .with_context(|| "Failed to submit buffer for display")?;
+                 state.send_frames(&self.output, None);
+-                state.update_primary_output(&self.output, &states);
++                let _ = state.update_primary_output(&self.output, &states);
+                 state.send_dmabuf_feedback(&self.output, &states, |_| None);
+                 if damage.is_some() {
+                     let mut output_presentation_feedback = state
+diff --git a/src/input/mod.rs b/src/input/mod.rs
+index 6aeb421..9b15623 100644
+--- a/src/input/mod.rs
++++ b/src/input/mod.rs
+@@ -506,6 +506,8 @@ impl State {
+                             .get::<ResizeGrabMarker>()
+                             .is_some_and(|marker| marker.get())
+                             && output != current_output
++                            // (a window that sticks out into the next output is resized across the edge)
++                            && !crate::shell::span_windows()
+                         {
+                             ptr.frame(self);
+                             return;
+@@ -2968,8 +2970,20 @@ impl State {
+                         {
+                             return ControlFlow::Break(Ok(Some(element)));
+                         }
++                        // the part of a window of another output that sticks out into this one (SGL_COSMIC_SPAN_WINDOWS)
++                        if let Some(element) =
++                            shell.span_element_under(global_pos, output, workspace, true, seat)
++                        {
++                            return ControlFlow::Break(Ok(Some(element)));
++                        }
+                     }
+                     Stage::Workspace { workspace, offset } => {
++                        // in front of the windows of this workspace, like they are drawn
++                        if let Some(element) =
++                            shell.span_element_under(global_pos, output, workspace, false, seat)
++                        {
++                            return ControlFlow::Break(Ok(Some(element)));
++                        }
+                         let location = global_pos + offset.as_global().to_f64();
+                         let output = workspace.output();
+                         let output_geo = output.geometry().to_local(output);
+@@ -3128,8 +3142,28 @@ impl State {
+                         {
+                             return ControlFlow::Break(Ok(Some(under)));
+                         }
++                        // the part of a window of another output that sticks out into this one (SGL_COSMIC_SPAN_WINDOWS)
++                        if let Some(under) = shell.span_surface_under(
++                            global_pos - offset.to_f64().as_global(),
++                            output,
++                            workspace,
++                            true,
++                            seat,
++                        ) {
++                            return ControlFlow::Break(Ok(Some(under)));
++                        }
+                     }
+                     Stage::Workspace { workspace, offset } => {
++                        // in front of the windows of this workspace, like they are drawn
++                        if let Some(under) = shell.span_surface_under(
++                            global_pos,
++                            output,
++                            workspace,
++                            false,
++                            seat,
++                        ) {
++                            return ControlFlow::Break(Ok(Some(under)));
++                        }
+                         let global_pos = global_pos + offset.to_f64().as_global();
+                         if let Some(under) =
+                             workspace.toplevel_surface_under(global_pos, overview.clone(), seat)
+diff --git a/src/lib.rs b/src/lib.rs
+index f88cf75..d576d2d 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -216,6 +216,14 @@ pub fn run(hooks: crate::hooks::Hooks) -> Result<(), Box<dyn Error>> {
+ 
+         refresh(state);
+ 
++        // floating windows that reach into other outputs: the outputs whose picture of them changed
++        if crate::shell::span_windows() {
++            let reach_changed = state.common.shell.write().update_reached_outputs();
++            for output in &reach_changed {
++                state.backend.schedule_render(output);
++            }
++        }
++
+         {
+             let shell = state.common.shell.read();
+             if shell.animations_going() {
+diff --git a/src/shell/layout/floating/mod.rs b/src/shell/layout/floating/mod.rs
+index da54445..b0dd5ff 100644
+--- a/src/shell/layout/floating/mod.rs
++++ b/src/shell/layout/floating/mod.rs
+@@ -1504,12 +1504,71 @@ impl FloatingLayout {
+         }
+         self.refresh(); //fixup any out of bounds elements
+     }
++    /// Whether a window of this layer reaches into `region` (in the coordinates of the output the layer belongs to).
++    pub fn touches(&self, region: Rectangle<i32, Local>) -> bool {
++        self.space
++            .elements()
++            .chain(self.animations.keys())
++            .any(|elem| self.element_touches(elem, region))
++    }
++
++    /// Whether this window reaches into `region`: where it is, and where its animation takes it (a window that is being minimized is not in the space any more; the
++    /// rectangle of an animation is between its two ends, so the rectangle that holds both is tested).
++    fn element_touches(&self, elem: &CosmicMapped, region: Rectangle<i32, Local>) -> bool {
++        // the border and the shadow of a window are a little outside of it
++        let grow = |rect: Rectangle<i32, Local>| {
++            Rectangle::<i32, Local>::new(
++                (rect.loc.x - crate::shell::SPAN_MARGIN, rect.loc.y - crate::shell::SPAN_MARGIN).into(),
++                (
++                    rect.size.w + 2 * crate::shell::SPAN_MARGIN,
++                    rect.size.h + 2 * crate::shell::SPAN_MARGIN,
++                )
++                    .into(),
++            )
++        };
++        let current = self
++            .space
++            .element_geometry(elem)
++            .map(|geometry| geometry.as_local());
++        if current.is_some_and(|geometry| grow(geometry).overlaps(region)) {
++            return true;
++        }
++        self.animations.get(elem).is_some_and(|anim| {
++            let from = *anim.previous_geometry();
++            let bounds = match anim {
++                Animation::Minimize {
++                    target_geometry, ..
++                }
++                | Animation::Unminimize {
++                    target_geometry, ..
++                } => from.merge(*target_geometry),
++                Animation::Tiled { .. } => current.map_or(from, |current| from.merge(current)),
++                // a shake moves the window a few pixels to the side
++                Animation::Shake { .. } => Rectangle::new(
++                    (from.loc.x - 16, from.loc.y).into(),
++                    (from.size.w + 32, from.size.h).into(),
++                ),
++            };
++            grow(bounds).overlaps(region)
++        })
++    }
++
++    /// The windows that are being animated and reach into `region` (they are not in `mapped()` of the workspace while they are being minimized).
++    pub fn animating_touching(&self, region: Rectangle<i32, Local>) -> Vec<CosmicMapped> {
++        self.animations
++            .keys()
++            .filter(|elem| self.element_touches(elem, region))
++            .cloned()
++            .collect()
++    }
++
+     #[profiling::function]
+     pub fn render_popups<R>(
+         &self,
+         renderer: &mut R,
+         alpha: f32,
+         scanout_node: Option<DrmNode>,
++        only_touching: Option<Rectangle<i32, Local>>,
+         push: &mut dyn FnMut(CosmicMappedRenderElement<R>),
+     ) where
+         R: AsGlowRenderer,
+@@ -1528,6 +1587,10 @@ impl FloatingLayout {
+             .map(|(elem, _)| elem)
+             .chain(self.space.elements().rev())
+         {
++            // the windows that do not reach into the region are not made into render elements (that would import their buffers)
++            if only_touching.is_some_and(|region| !self.element_touches(elem, region)) {
++                continue;
++            }
+             let (geometry, alpha) = self
+                 .animations
+                 .get(elem)
+@@ -1558,6 +1621,7 @@ impl FloatingLayout {
+         alpha: f32,
+         theme: &cosmic::theme::CosmicTheme,
+         scanout_node: Option<DrmNode>,
++        only_touching: Option<Rectangle<i32, Local>>,
+         push: &mut dyn FnMut(CosmicMappedRenderElement<R>),
+     ) where
+         R: AsGlowRenderer,
+@@ -1581,6 +1645,10 @@ impl FloatingLayout {
+             .map(|(elem, _)| elem)
+             .chain(self.space.elements().rev())
+         {
++            // the windows that do not reach into the region are not made into render elements (that would import their buffers)
++            if only_touching.is_some_and(|region| !self.element_touches(elem, region)) {
++                continue;
++            }
+             let (mut geometry, alpha) = self
+                 .animations
+                 .get(elem)
+diff --git a/src/shell/mod.rs b/src/shell/mod.rs
+index be53df4..c87f622 100644
+--- a/src/shell/mod.rs
++++ b/src/shell/mod.rs
+@@ -281,6 +281,30 @@ pub struct PendingLayer {
+     pub output: Output,
+ }
+ 
++/// How much more than its window a floating window is taken to cover (its border and its shadow: the shadow reaches about 47 pixels), in logical pixels.
++pub const SPAN_MARGIN: i32 = 64;
++
++/// What is known of a floating window that reaches into other outputs (`Shell::update_reached_outputs`): when any of it changes, the outputs that show it are rendered.
++#[derive(Debug, Clone, PartialEq)]
++pub struct ReachRecord {
++    /// the output of its own workspace
++    pub owner: Output,
++    /// the other outputs it reaches into
++    pub reached: Vec<Output>,
++    pub geometry: Rectangle<i32, Logical>,
++    /// the surface that is shown (a stack shows one of its tabs) and the number of tabs
++    pub shown: Option<WlSurface>,
++    pub tabs: usize,
++    /// its place in the stacking order of its layer (0 = in front)
++    pub order: usize,
++}
++
++/// Drawing a floating window on the outputs it reaches into is opt-in: SGL_COSMIC_SPAN_WINDOWS=1 in the environment of the compositor.
++pub fn span_windows() -> bool {
++    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *ON.get_or_init(|| std::env::var("SGL_COSMIC_SPAN_WINDOWS").is_ok_and(|value| value == "1"))
++}
++
+ #[derive(Debug)]
+ pub struct Shell {
+     pub workspaces: Workspaces,
+@@ -288,6 +312,8 @@ pub struct Shell {
+     // Can't make this into a HashSet. See https://github.com/pop-os/cosmic-comp/pull/1902
+     pub pending_windows: Vec<PendingWindow>,
+     pub pending_layers: Vec<PendingLayer>,
++    /// The outputs the floating windows reach into, as of the last turn of the event loop (`update_reached_outputs`): to redraw the outputs that a window left.
++    pub reached_outputs: HashMap<CosmicMapped, ReachRecord>,
+     pub pending_activations: HashMap<ActivationKey, ActivationContext>,
+     pub override_redirect_windows: Vec<X11Surface>,
+     pub session_lock: Option<SessionLock>,
+@@ -1740,6 +1766,7 @@ impl Shell {
+ 
+             pending_windows: Vec::new(),
+             pending_layers: Vec::new(),
++            reached_outputs: HashMap::new(),
+             pending_activations: HashMap::new(),
+             override_redirect_windows: Vec::new(),
+             session_lock: None,
+@@ -2360,6 +2387,233 @@ impl Shell {
+         })
+     }
+ 
++    /// The outputs, other than the one of its workspace, that a floating window of the active workspace sticks out into.
++    pub fn outputs_reached_by(&self, mapped: &CosmicMapped) -> Vec<Output> {
++        match self.space_for(mapped) {
++            Some(workspace) => self.outputs_reached_by_in(workspace, mapped),
++            None => Vec::new(),
++        }
++    }
++
++    /// `outputs_reached_by` for a window whose workspace is known. The conditions are those of the drawing (`workspace_elements`): the workspace is the one shown,
++    /// no fullscreen window on either side, the scale is the same.
++    fn outputs_reached_by_in(&self, workspace: &Workspace, mapped: &CosmicMapped) -> Vec<Output> {
++        if !span_windows() {
++            return Vec::new();
++        }
++        // only the workspace that is shown on its output, with no fullscreen window
++        if self
++            .workspaces
++            .active(&workspace.output)
++            .is_none_or(|(_, active)| active.handle != workspace.handle)
++            || workspace.get_fullscreen(self.seats.last_active()).is_some()
++        {
++            return Vec::new();
++        }
++        let Some(geometry) = workspace.floating_layer.space.element_geometry(mapped) else {
++            return Vec::new();
++        };
++        // the window with the border and the shadow that it has (a little more than the window itself)
++        let origin = workspace.output.geometry().loc;
++        let area = Rectangle::<i32, Global>::new(
++            (
++                origin.x + geometry.loc.x - SPAN_MARGIN,
++                origin.y + geometry.loc.y - SPAN_MARGIN,
++            )
++                .into(),
++            (
++                geometry.size.w + 2 * SPAN_MARGIN,
++                geometry.size.h + 2 * SPAN_MARGIN,
++            )
++                .into(),
++        );
++        self.outputs()
++            .filter(|output| {
++                self.span_possible(&workspace.output, output) && output.geometry().overlaps(area)
++            })
++            .cloned()
++            .collect()
++    }
++
++    /// The outputs that can show a popup of the window of `toplevel`: a popup can reach into an output that its window does not (SGL_COSMIC_SPAN_WINDOWS).
++    pub fn outputs_for_popups_of(&self, toplevel: &WlSurface) -> Vec<Output> {
++        if !span_windows() {
++            return Vec::new();
++        }
++        let Some(mapped) = self.element_for_surface(toplevel) else {
++            return Vec::new();
++        };
++        // only the floating windows of the workspace that is shown are drawn on other outputs
++        let Some(workspace) = self.space_for(mapped).filter(|workspace| {
++            workspace.floating_layer.space.element_geometry(mapped).is_some()
++                && self
++                    .workspaces
++                    .active(&workspace.output)
++                    .is_some_and(|(_, active)| active.handle == workspace.handle)
++        }) else {
++            return Vec::new();
++        };
++        self.outputs()
++            .filter(|output| self.span_possible(&workspace.output, output))
++            .cloned()
++            .collect()
++    }
++
++    /// Whether the floating windows of `source` are drawn on `dest` at all (the conditions of `workspace_elements`, which are the same for every window): not while the
++    /// session is locked, the overview of the workspaces (or the one of a move) is open or an output is zoomed, not between outputs of different scales, not in front of
++    /// or behind a fullscreen window.
++    pub fn span_possible(&self, source: &Output, dest: &Output) -> bool {
++        if !span_windows() || source == dest {
++            return false;
++        }
++        let seat = self.seats.last_active();
++        let zoomed = |output: &Output| {
++            self.zoom_state
++                .as_ref()
++                .is_some_and(|zoom| zoom.animating_level(output) != 1.0)
++        };
++        let overview = |output: &Output| crate::utils::quirks::workspace_overview_is_open(output);
++        self.session_lock.is_none()
++            && matches!(self.overview_mode().0, OverviewMode::None)
++            && !overview(source)
++            && !overview(dest)
++            && !zoomed(source)
++            && !zoomed(dest)
++            && source.current_scale().fractional_scale() == dest.current_scale().fractional_scale()
++            && self
++                .active_space(source)
++                .is_none_or(|active| active.get_fullscreen(seat).is_none())
++            && self
++                .active_space(dest)
++                .is_none_or(|active| active.get_fullscreen(seat).is_none())
++    }
++
++    /// The floating windows of other outputs that stick out into `output` (SGL_COSMIC_SPAN_WINDOWS), in the order they are drawn in front of the windows of
++    /// `workspace` (the one that is shown on `output`): the other outputs whose windows can be under the pointer, with their workspace.
++    fn span_sources<'a>(
++        &'a self,
++        output: &'a Output,
++        workspace: &Workspace,
++    ) -> impl Iterator<Item = (&'a Output, &'a Workspace)> {
++        let shown = span_windows()
++            && self
++                .workspaces
++                .active(output)
++                .is_some_and(|(_, active)| active.handle == workspace.handle);
++        self.outputs()
++            .filter(move |other| shown && self.span_possible(other, output))
++            .filter_map(|other| self.active_space(other).map(|space| (other, space)))
++    }
++
++    /// The part of a floating window of another output that sticks out into `output` takes pointer input like the rest of the window
++    /// (the drawing is in `workspace_elements`).
++    pub fn span_surface_under(
++        &self,
++        global_pos: Point<f64, Global>,
++        output: &Output,
++        workspace: &Workspace,
++        popups: bool,
++        seat: &Seat<State>,
++    ) -> Option<(PointerFocusTarget, Point<f64, Global>)> {
++        self.span_sources(output, workspace)
++            .find_map(|(other, space)| {
++                let location = global_pos.to_local(other);
++                if popups {
++                    space.floating_layer.popup_surface_under(location, seat)
++                } else {
++                    space.floating_layer.toplevel_surface_under(location, seat)
++                }
++                .map(|(target, point)| (target, point.to_global(other)))
++            })
++    }
++
++    /// Like `span_surface_under`, for the keyboard focus.
++    pub fn span_element_under(
++        &self,
++        global_pos: Point<f64, Global>,
++        output: &Output,
++        workspace: &Workspace,
++        popups: bool,
++        seat: &Seat<State>,
++    ) -> Option<KeyboardFocusTarget> {
++        self.span_sources(output, workspace)
++            .find_map(|(other, space)| {
++                let location = global_pos.to_local(other);
++                if popups {
++                    space.floating_layer.popup_element_under(location, seat)
++                } else {
++                    space.floating_layer.toplevel_element_under(location, seat)
++                }
++            })
++    }
++
++    /// Rebuilds the record of which outputs the floating windows reach into (once per turn of the event loop) and returns the outputs that have to be
++    /// rendered because it changed: a window that moves, resizes, is dropped, hidden, or gone leaves its picture on the outputs it reached before.
++    /// The record is made anew every time, so it holds no window that is not mapped any more.
++    pub fn update_reached_outputs(&mut self) -> Vec<Output> {
++        if !span_windows() {
++            return Vec::new();
++        }
++        let mut now = HashMap::<CosmicMapped, ReachRecord>::new();
++        for output in self.outputs() {
++            let Some(workspace) = self.active_space(output) else {
++                continue;
++            };
++            for (order, mapped) in workspace.floating_layer.space.elements().rev().enumerate() {
++                let reached = self.outputs_reached_by_in(workspace, mapped);
++                if !reached.is_empty()
++                    && let Some(geometry) = workspace.floating_layer.space.element_geometry(mapped)
++                {
++                    now.insert(
++                        mapped.clone(),
++                        ReachRecord {
++                            owner: output.clone(),
++                            reached,
++                            geometry,
++                            shown: mapped
++                                .active_window()
++                                .wl_surface()
++                                .map(|surface| surface.into_owned()),
++                            tabs: mapped.windows().count(),
++                            order,
++                        },
++                    );
++                }
++            }
++        }
++
++        // the outputs whose picture of a window changed: those it reaches now, those it reached before, and its own (its primary output may have to change back)
++        let mut redraw = Vec::<Output>::new();
++        let mut add = |outputs: &[Output]| {
++            for output in outputs {
++                if !redraw.contains(output) {
++                    redraw.push(output.clone());
++                }
++            }
++        };
++        for (mapped, record) in &now {
++            match self.reached_outputs.get(mapped) {
++                // nothing changed (a commit renders the outputs it reaches into by itself)
++                Some(before) if before == record => {}
++                before => {
++                    add(&record.reached);
++                    if let Some(before) = before {
++                        add(&before.reached);
++                    }
++                    add(std::slice::from_ref(&record.owner));
++                }
++            }
++        }
++        for (mapped, before) in &self.reached_outputs {
++            if !now.contains_key(mapped) {
++                add(&before.reached);
++                add(std::slice::from_ref(&before.owner));
++            }
++        }
++        self.reached_outputs = now;
++        redraw
++    }
++
+     pub fn space_for_mut(&mut self, mapped: &CosmicMapped) -> Option<&mut Workspace> {
+         self.workspaces.spaces_mut().find(|workspace| {
+             workspace.mapped().any(|m| m == mapped)
+@@ -5321,6 +5575,33 @@ impl Shell {
+             });
+         }
+ 
++        // floating windows of other outputs that reach into this output (drawn here too: this output may be their primary one)
++        if span_windows() {
++            for other in self.outputs().filter(|other| *other != output) {
++                if let Some(other_active) = self.active_space(other)
++                    && self.span_possible(other, output)
++                {
++                    other_active
++                        .floating_layer
++                        .space
++                        .elements()
++                        .for_each(|mapped| {
++                            mapped.active_window().take_presentation_feedback(
++                                &mut output_presentation_feedback,
++                                surface_primary_scanout_output,
++                                |surface, _| {
++                                    surface_presentation_feedback_flags_from_states(
++                                        surface,
++                                        None,
++                                        render_element_states,
++                                    )
++                                },
++                            );
++                        });
++                }
++            }
++        }
++
+         self.override_redirect_windows.iter().for_each(|or| {
+             if let Some(wl_surface) = or.wl_surface() {
+                 take_presentation_feedback_surface_tree(
+diff --git a/src/shell/workspace.rs b/src/shell/workspace.rs
+index 5c03f3f..0f696f1 100644
+--- a/src/shell/workspace.rs
++++ b/src/shell/workspace.rs
+@@ -1788,6 +1788,7 @@ impl Workspace {
+                 alpha,
+                 theme,
+                 scanout_node,
++                None,
+                 &mut |elem| push(elem.into()),
+             );
+ 
+@@ -1962,7 +1963,7 @@ impl Workspace {
+             };
+ 
+             self.floating_layer
+-                .render_popups(renderer, alpha, scanout_node, &mut |elem| push(elem.into()));
++                .render_popups(renderer, alpha, scanout_node, None, &mut |elem| push(elem.into()));
+ 
+             //tiling surfaces
+             self.tiling_layer.render_popups(
+diff --git a/src/state.rs b/src/state.rs
+index b5054f0..70d1871 100644
+--- a/src/state.rs
++++ b/src/state.rs
+@@ -971,6 +971,30 @@ impl State {
+     }
+ }
+ 
++/// With SGL_COSMIC_SPAN_WINDOWS a window that is drawn on two outputs has one primary output: the output of its own workspace, whenever that one shows it.
++/// The output being processed is `next_output`.
++fn owner_primary_scanout_output_compare<'a>(
++    _current_output: &'a Output,
++    _current_state: &RenderElementState,
++    next_output: &'a Output,
++    _next_state: &RenderElementState,
++) -> &'a Output {
++    next_output
++}
++
++/// ... and an output that only shows the part of a window of another output takes over only when there is no primary output (or its head is off).
++fn neighbour_primary_scanout_output_compare<'a>(
++    current_output: &'a Output,
++    _current_state: &RenderElementState,
++    next_output: &'a Output,
++    _next_state: &RenderElementState,
++) -> &'a Output {
++    if !crate::wayland::protocols::output_configuration::head_is_enabled(current_output) {
++        return next_output;
++    }
++    current_output
++}
++
+ fn primary_scanout_output_compare<'a>(
+     current_output: &'a Output,
+     current_state: &RenderElementState,
+@@ -990,9 +1014,12 @@ impl Common {
+         &self,
+         output: &Output,
+         render_element_states: &RenderElementStates,
+-    ) {
++    ) -> Vec<Output> {
+         // NOTE: Keep in sync with surface iteration in `render_input_order_internal`
+ 
++        // outputs that have to be rendered again: the owner of a window that is drawn on two outputs does not show it any more, so that the other output
++        // can take over as its primary output (SGL_COSMIC_SPAN_WINDOWS)
++        let mut rerender = Vec::<Output>::new();
+         let shell = self.shell.read();
+         let processor = |namespace: Option<usize>| {
+             move |surface: &WlSurface, states: &SurfaceData| {
+@@ -1016,6 +1043,44 @@ impl Common {
+             }
+         };
+ 
++        let lost = std::cell::Cell::new(false);
++        let spanning = |is_owner: bool| {
++            let lost = &lost;
++            move |surface: &WlSurface, states: &SurfaceData| {
++                let had_primary = surface_primary_scanout_output(surface, states).is_some();
++                let primary_scanout_output = if is_owner {
++                    update_surface_primary_scanout_output(
++                        surface,
++                        output,
++                        states,
++                        None,
++                        render_element_states,
++                        owner_primary_scanout_output_compare,
++                    )
++                } else {
++                    update_surface_primary_scanout_output(
++                        surface,
++                        output,
++                        states,
++                        None,
++                        render_element_states,
++                        neighbour_primary_scanout_output_compare,
++                    )
++                };
++                if let Some(output) = primary_scanout_output {
++                    with_fractional_scale(states, |fraction_scale| {
++                        fraction_scale
++                            .set_preferred_scale(output.current_scale().fractional_scale().max(1.0));
++                    });
++                }
++                // this output showed the surface and does not any more: the other outputs that show it, and its owner, may have to take over (only this change: a surface that
++                // has no primary output all the time, as the tab of a stack that is not shown, must not render the other outputs again and again)
++                if had_primary && surface_primary_scanout_output(surface, states).is_none() {
++                    lost.set(true);
++                }
++            }
++        };
++
+         // lock surface
+         if let Some(session_lock) = shell.session_lock.as_ref()
+             && let Some(lock_surface) = session_lock.surfaces.get(output)
+@@ -1040,8 +1105,15 @@ impl Common {
+                 && let Some(grab_state) = move_grab.lock().unwrap().as_ref()
+             {
+                 for (window, _) in grab_state.element().windows() {
+-                    window.with_surfaces(processor(None));
++                    if crate::shell::span_windows() {
++                        // the window that is moved is drawn on the output of the seat: it is the owner (a primary output that a neighbour took before is taken back)
++                        window.with_surfaces(spanning(true));
++                    } else {
++                        window.with_surfaces(processor(None));
++                    }
+                 }
++                // (the flag of a surface that lost its primary output is for the windows of the spaces below, not for this one)
++                lost.set(false);
+             }
+ 
+             if let Some(icon) = get_dnd_icon(seat) {
+@@ -1050,22 +1122,45 @@ impl Common {
+         }
+ 
+         // sticky window
+-        for set in shell.workspaces.sets.values() {
++        for (set_output, set) in shell.workspaces.sets.iter() {
+             set.sticky_layer.mapped().for_each(|mapped| {
+                 for (window, _) in mapped.windows() {
+-                    window.with_surfaces(processor(None));
++                    if crate::shell::span_windows() {
++                        // a window that was drawn on two outputs and became sticky: its output is the owner (the other one may still be its primary output)
++                        window.with_surfaces(spanning(set_output == output));
++                    } else {
++                        window.with_surfaces(processor(None));
++                    }
+                 }
+             });
++            lost.set(false);
+         }
+ 
++        // the primary output of the windows that are drawn on two outputs (see `owner_primary_scanout_output_compare`)
+         // normal windows
+         for space in shell.workspaces.spaces() {
+             if let Some(fs) = space.get_fullscreen(shell.seats.last_active()) {
+                 fs.surface.with_surfaces(processor(None));
+             }
++            let is_owner = space.output == *output;
+             space.mapped().for_each(|mapped| {
+                 for (window, _) in mapped.windows() {
+-                    window.with_surfaces(processor(None));
++                    if crate::shell::span_windows() {
++                        window.with_surfaces(spanning(is_owner));
++                    } else {
++                        window.with_surfaces(processor(None));
++                    }
++                }
++                if lost.replace(false) {
++                    for other in shell
++                        .outputs_reached_by(mapped)
++                        .into_iter()
++                        .chain(std::iter::once(space.output.clone()))
++                    {
++                        if other != *output && !rerender.contains(&other) {
++                            rerender.push(other);
++                        }
++                    }
+                 }
+             });
+             space.minimized_windows.iter().for_each(|m| {
+@@ -1090,6 +1185,8 @@ impl Common {
+                 layer_surface.with_surfaces(processor(Some(namespace)));
+             }
+         }
++
++        rerender
+     }
+ 
+     #[profiling::function]
+@@ -1262,6 +1359,40 @@ impl Common {
+             });
+         }
+ 
++        // floating windows of other outputs that reach into this output (drawn here too, so this output may be their primary one: the feedback of
++        // a window that is shown by a GPU other than the one of its own output, as the output of a DisplayLink adapter (evdi) is, has to come from here)
++        if crate::shell::span_windows() {
++            for other in shell.outputs().filter(|other| *other != output) {
++                if let Some(other_active) = shell.active_space(other)
++                    && shell.span_possible(other, output)
++                {
++                    // (every floating window: the popup of a window that does not reach into this output can; the primary output of a surface decides who is told)
++                    other_active
++                        .floating_layer
++                        .space
++                        .elements()
++                        .for_each(|mapped| {
++                            for (window, _) in mapped.windows() {
++                                if let Some(feedback) = window
++                                    .wl_surface()
++                                    .and_then(|wl_surface| {
++                                        advertised_node_for_surface(&wl_surface, &self.display_handle)
++                                    })
++                                    .and_then(&mut dmabuf_feedback)
++                                {
++                                    window.send_dmabuf_feedback(
++                                        output,
++                                        &feedback,
++                                        render_element_states,
++                                        surface_primary_scanout_output,
++                                    );
++                                }
++                            }
++                        });
++                }
++            }
++        }
++
+         shell.override_redirect_windows.iter().for_each(|or| {
+             if let Some(wl_surface) = or.wl_surface()
+                 && let Some(feedback) =
+@@ -1440,6 +1571,27 @@ impl Common {
+                 }
+             });
+ 
++            // floating windows of other outputs that reach into this output (drawn here too, so this output may be their primary one)
++            for other in shell
++                .outputs()
++                .filter(|other| crate::shell::span_windows() && *other != output)
++            {
++                if let Some(other_active) = shell.active_space(other)
++                    && shell.span_possible(other, output)
++                {
++                    other_active
++                        .floating_layer
++                        .space
++                        .elements()
++                        .for_each(|mapped| {
++                            for (window, _) in mapped.windows() {
++                                // no throttled fallback here: it would send a second callback for the owner's window (and, for X11, one per output)
++                                window.send_frame(output, time, None, should_send);
++                            }
++                        });
++                }
++            }
++
+             // other (throttled) windows
+             active.minimized_windows.iter().for_each(|m| {
+                 for window in m.windows() {
+diff --git a/src/wayland/handlers/compositor.rs b/src/wayland/handlers/compositor.rs
+index 995ca0f..59f4f07 100644
+--- a/src/wayland/handlers/compositor.rs
++++ b/src/wayland/handlers/compositor.rs
+@@ -276,6 +276,33 @@ impl CompositorHandler for State {
+         if let Some(output) = shell.visible_output_for_surface(surface) {
+             self.backend.schedule_render(output);
+         }
++        // a floating window draws on the outputs it sticks out into as well
++        if crate::shell::span_windows() {
++            // the root of a subsurface, and then the window of a popup (a popup is not a subsurface of its window)
++            let mut root = surface.clone();
++            while let Some(parent) = smithay::wayland::compositor::get_parent(&root) {
++                root = parent;
++            }
++            let popup = self.common.popups.find_popup(&root);
++            if let Some(popup) = popup.as_ref()
++                && let Some(toplevel) =
++                    crate::wayland::handlers::xdg_shell::popup::get_popup_toplevel(popup)
++            {
++                root = toplevel;
++            }
++            let outputs = if popup.is_some() {
++                // a popup can reach into an output that its window does not
++                shell.outputs_for_popups_of(&root)
++            } else {
++                shell
++                    .element_for_surface(&root)
++                    .map(|mapped| shell.outputs_reached_by(mapped))
++                    .unwrap_or_default()
++            };
++            for output in &outputs {
++                self.backend.schedule_render(output);
++            }
++        }
+ 
+         if mapped {
+             return;
+diff --git a/src/wayland/handlers/input_method.rs b/src/wayland/handlers/input_method.rs
+index 081d804..bc19250 100644
+--- a/src/wayland/handlers/input_method.rs
++++ b/src/wayland/handlers/input_method.rs
+@@ -9,6 +9,24 @@ use smithay::{
+ };
+ use tracing::warn;
+ 
++/// The candidate window of an input method can reach into another output (SGL_COSMIC_SPAN_WINDOWS): when it goes away or moves without a commit of its own,
++/// every output is rendered again (it is rare and short).
++fn render_all_outputs(state: &mut State) {
++    if !crate::shell::span_windows() {
++        return;
++    }
++    let outputs = state
++        .common
++        .shell
++        .read()
++        .outputs()
++        .cloned()
++        .collect::<Vec<_>>();
++    for output in &outputs {
++        state.backend.schedule_render(output);
++    }
++}
++
+ impl InputMethodHandler for State {
+     fn new_popup(&mut self, surface: PopupSurface) {
+         self.common
+@@ -25,6 +43,7 @@ impl InputMethodHandler for State {
+         if let Some(parent) = surface.get_parent().map(|parent| parent.surface.clone()) {
+             let _ = PopupManager::dismiss_popup(&parent, &PopupKind::from(surface));
+         }
++        render_all_outputs(self);
+     }
+ 
+     fn parent_geometry(&self, parent: &WlSurface) -> Rectangle<i32, smithay::utils::Logical> {
+@@ -38,5 +57,6 @@ impl InputMethodHandler for State {
+ 
+     fn popup_repositioned(&mut self, popup: PopupSurface) {
+         self.common.shell.read().unconstrain_popup(&popup.into());
++        render_all_outputs(self);
+     }
+ }
+diff --git a/src/wayland/handlers/xdg_shell/mod.rs b/src/wayland/handlers/xdg_shell/mod.rs
+index 186306d..0ea8cdf 100644
+--- a/src/wayland/handlers/xdg_shell/mod.rs
++++ b/src/wayland/handlers/xdg_shell/mod.rs
+@@ -163,6 +163,22 @@ impl XdgShellHandler for State {
+         }
+     }
+ 
++    fn popup_destroyed(&mut self, surface: PopupSurface) {
++        // what a popup showed on another output is wiped (SGL_COSMIC_SPAN_WINDOWS)
++        if !crate::shell::span_windows() {
++            return;
++        }
++        let Some(toplevel) = crate::wayland::handlers::xdg_shell::popup::get_popup_toplevel(
++            &smithay::desktop::PopupKind::Xdg(surface),
++        ) else {
++            return;
++        };
++        let outputs = self.common.shell.read().outputs_for_popups_of(&toplevel);
++        for output in &outputs {
++            self.backend.schedule_render(output);
++        }
++    }
++
+     fn reposition_request(
+         &mut self,
+         surface: PopupSurface,

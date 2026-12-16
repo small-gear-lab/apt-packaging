@@ -1,3 +1,12 @@
+cosmic-comp (1.12.0-1~smallgearlab26.04.2) resolute; urgency=medium
+
+  * A floating window that reaches into another output can be drawn there as well and not cut off at the edge of its own output (patches/0005). It is off unless
+    SGL_COSMIC_SPAN_WINDOWS=1 is in the environment of the compositor. The window belongs to the same output as before: only the drawing changes. The focus
+    indicator and the popups of the window stay on its own output. `SGL_COSMIC_FLAGS=-fno-span-windows` at the build leaves the patch out (packaging/cosmic/build.sh).
+  * The variable of patches/0004 is SGL_COSMIC_ABSOLUTE_POINTER_ACTIVE_OUTPUT now (it was COSMIC_ABSOLUTE_POINTER_ACTIVE_OUTPUT).
+
+ -- marie-222 <289302950+marie-222@users.noreply.github.com>  Tue, 15 Dec 2026 23:00:00 +0900
+
 cosmic-comp (1.12.0-1~smallgearlab26.04.1) resolute; urgency=medium
 
   * Built from the crates of the packages sgl-crate-* (the repository suite resolute-crates) and not from a vendor/ tree. The protocol file of cosmic-protocols that
