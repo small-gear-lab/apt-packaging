@@ -1,0 +1,11 @@
+oxihead (0.1.0+git20261218.fb22251-1~smallgearlab26.10.1) stonking; urgency=medium
+
+  * Packaging of oxihead at commit fb22251 of
+    https://github.com/small-gear-lab/oxihead (Cargo.toml says 0.1.0; upstream
+    has no tags yet). Built with the Rust of Ubuntu and the crates locked by
+    Cargo.lock, from the packages sgl-crate-*.
+  * The systemd user unit is /usr/lib/systemd/user/oxihead.service. Nothing
+    starts at install: the unit is the user's to enable.
+  * It replaces a copy built by hand with cargo install into ~/.local/bin.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Fri, 18 Dec 2026 20:09:11 +0900

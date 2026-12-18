@@ -42,6 +42,7 @@ STEPS = {
     "rbw": [["fetch"], ["@host", "crates"], ["build"]],
     "tree-sitter-cli": [["fetch"], ["@host", "crates"], ["build"]],
     "chatwork-cli": [["fetch"], ["@host", "crates"], ["build"]],
+    "oxihead": [["fetch"], ["@host", "crates"], ["build"]],
     "rustls-ffi": [["fetch"], ["@host", "crates"], ["build"]],
     "rustls-ffi-quic": [["fetch"], ["@host", "crates"], ["build"]],
     "sgl-apt-serve": [["fetch"], ["@host", "crates"], ["build"]],

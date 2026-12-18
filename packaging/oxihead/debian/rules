@@ -1,0 +1,25 @@
+#!/usr/bin/make -f
+# The crates come from the packages sgl-crate-* (build.sh sets CARGO_NET_OFFLINE and .cargo/config.toml), or, without them, from crates.io as locked by Cargo.lock (the network), like the other
+# Rust packages of this repository that are not vendored.
+export CARGO_HOME ?= $(HOME)/.cargo
+export CARGO_TERM_COLOR = never
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+	cargo build --release --locked --bin oxihead
+
+override_dh_auto_test:
+
+override_dh_auto_clean:
+
+override_dh_auto_install:
+	install -D -m 0755 target/release/oxihead debian/oxihead/usr/bin/oxihead
+	# a unit of the user, not of the system: dh_installsystemd looks at lib/systemd/system only, so nothing starts at install
+	install -D -m 0644 contrib/oxihead.service debian/oxihead/usr/lib/systemd/user/oxihead.service
+	install -D -m 0644 config.example.toml debian/oxihead/usr/share/doc/oxihead/examples/config.example.toml
+
+override_dh_dwz:

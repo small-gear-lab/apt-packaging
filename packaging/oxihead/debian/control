@@ -1,0 +1,22 @@
+Source: oxihead
+Section: net
+Priority: optional
+Maintainer: small-gear-lab <289302950+marie-222@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), cargo, rustc, ca-certificates, pkgconf
+Standards-Version: 4.7.0
+Homepage: https://github.com/small-gear-lab/oxihead
+Rules-Requires-Root: no
+
+Package: oxihead
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Suggests: libnss3-tools
+Description: local proxy that rewrites HTTP request headers per domain
+ A man-in-the-middle proxy for your own machine: for the hosts that have a
+ rule in its configuration it decrypts HTTPS, sets, adds or removes request
+ headers, and forwards the request. It speaks HTTP/1.1 and HTTP/2 over TCP and
+ HTTP/3 over QUIC (rustls, quinn), serves a PAC file so that a browser sends
+ only those hosts through it, and can limit its own certificate authority to
+ given domains with name constraints. The systemd user unit is
+ oxihead.service. libnss3-tools (certutil) is how Chrome and Edge are told to
+ trust the certificate authority.
