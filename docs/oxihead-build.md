@@ -8,7 +8,7 @@ serves a PAC file for browsers and limits its own CA with name constraints. It r
 
 | Suite | Version | What |
 |---|---|---|
-| `stonking` (priority 500) | `0.1.0+git20261218.fb22251-1~smallgearlab26.10.1` | `oxihead`. `apt upgrade` takes it. |
+| `stonking` (priority 500) | `0.1.0+git20261218.fb22251-1~smallgearlab26.10.2` | `oxihead`. `apt upgrade` takes it. |
 
 ## Version
 
@@ -31,8 +31,12 @@ Built with the Rust of Ubuntu (`rustc` 1.97.1 in the container of 26.10, from `/
 
 ## What the package does not do
 
-- **Nothing starts at install.** The unit is a unit of the user: `dh_installsystemd` looks at `lib/systemd/system` only, and `debian/rules` installs it
-  under `lib/systemd/user`. Each user turns it on: `systemctl --user enable --now oxihead`.
+- **Nothing is enabled or started at install.** The unit is a unit of the user (`/usr/lib/systemd/user`). By default `dh_installsystemduser` puts
+  `deb-systemd-helper --user enable` into the `postinst`, which turns the unit on for every user of the machine (a symlink in
+  `/etc/systemd/user/default.target.wants/`): a user with no configuration would have a service that fails and restarts every five seconds, and a proxy
+  that decrypts HTTPS would be on without anyone having asked. `debian/rules` runs it with `--no-enable`. The first build (`26.10.1`) did enable it: a machine
+  that installed that one has the symlink, and `sudo deb-systemd-helper --user disable oxihead.service` removes it. Each user turns the unit on:
+  `systemctl --user enable --now oxihead`.
 - **It never creates or touches the configuration and the CA of a user.** They are `~/.config/oxihead/config.toml` and `~/.local/share/oxihead/`
   (`ca.pem`, and `ca.key`, which is mode 0600 and the secret of the whole thing; the `ca_domains` of the configuration limit what it can sign).
   Removing the package leaves them, as it should.

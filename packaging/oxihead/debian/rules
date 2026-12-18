@@ -18,8 +18,13 @@ override_dh_auto_clean:
 
 override_dh_auto_install:
 	install -D -m 0755 target/release/oxihead debian/oxihead/usr/bin/oxihead
-	# a unit of the user, not of the system: dh_installsystemd looks at lib/systemd/system only, so nothing starts at install
 	install -D -m 0644 contrib/oxihead.service debian/oxihead/usr/lib/systemd/user/oxihead.service
 	install -D -m 0644 config.example.toml debian/oxihead/usr/share/doc/oxihead/examples/config.example.toml
+
+# A unit of the user, not of the system. By default dh_installsystemduser adds `deb-systemd-helper --user enable` to the postinst, which turns the
+# unit on for every user of the machine (a symlink in /etc/systemd/user/default.target.wants/). A user with no configuration would then have a service
+# that fails and restarts every few seconds, and a proxy that decrypts HTTPS would be on without anyone having asked. Each user enables it.
+override_dh_installsystemduser:
+	dh_installsystemduser --no-enable
 
 override_dh_dwz:
