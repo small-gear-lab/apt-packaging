@@ -1,0 +1,44 @@
+Description: rustls: initialize rustls_result with RUSTLS_RESULT_OK
+ With C23 headers rustls_result is an enum and zero is not a member.
+ Use the named success value to avoid Clang's -Wassign-enum warning.
+ .
+ Closes #24575
+ .
+ Backported from curl master, for rustls-ffi 0.15.8, which deprecates the process-default
+ crypto provider APIs that curl 8.24.0 uses; part of a series of seven commits.
+Author: Daniel McCarney <daniel@binaryparadox.net>
+Origin: upstream, https://github.com/curl/curl/commit/afb5a75b9489ef78e4c15248a43220e2e602a202
+Applied-Upstream: afb5a75b9489ef78e4c15248a43220e2e602a202 (master, after 8.24.0)
+Last-Update: 2026-12-21
+---
+diff --git a/lib/vtls/rustls.c b/lib/vtls/rustls.c
+index ab45e04a9ad0..f9357be8cb84 100644
+--- a/lib/vtls/rustls.c
++++ b/lib/vtls/rustls.c
+@@ -160,7 +160,7 @@ static ssize_t tls_recv_more(struct Curl_cfilter *cf,
+   struct io_ctx io_ctx;
+   size_t tls_bytes_read = 0;
+   rustls_io_result io_error;
+-  rustls_result rresult = 0;
++  rustls_result rresult = RUSTLS_RESULT_OK;
+ 
+   io_ctx.cf = cf;
+   io_ctx.data = data;
+@@ -203,7 +203,7 @@ static CURLcode cr_recv(struct Curl_cfilter *cf, struct Curl_easy *data,
+   struct rustls_connection *rconn = NULL;
+   CURLcode result = CURLE_OK;
+   size_t n = 0;
+-  rustls_result rresult = 0;
++  rustls_result rresult = RUSTLS_RESULT_OK;
+   bool eof = FALSE;
+ 
+   DEBUGASSERT(backend);
+@@ -1481,7 +1481,7 @@ static size_t cr_version(char *buffer, size_t size)
+ static CURLcode cr_random(struct Curl_easy *data, unsigned char *entropy,
+                           size_t length)
+ {
+-  rustls_result rresult = 0;
++  rustls_result rresult = RUSTLS_RESULT_OK;
+   (void)data;
+   rresult = rustls_default_crypto_provider_random(entropy, length);
+   return map_error(rresult);

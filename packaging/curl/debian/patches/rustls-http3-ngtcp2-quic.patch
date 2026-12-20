@@ -14,7 +14,7 @@ Description: HTTP/3 over Rustls, through ngtcp2 and the rustls-ffi-quic library
  Against plain rustls-ffi nothing changes: no QUIC, the same functions called.
 Author: Marie <289302950+marie-222@users.noreply.github.com>
 Forwarded: no
-Last-Update: 2026-12-10
+Last-Update: 2026-12-21
 ---
 diff --git a/configure.ac b/configure.ac
 --- a/configure.ac
@@ -226,7 +226,7 @@ diff --git a/lib/vquic/vquic-tls.h b/lib/vquic/vquic-tls.h
 diff --git a/lib/vtls/rustls.c b/lib/vtls/rustls.c
 --- a/lib/vtls/rustls.c
 +++ b/lib/vtls/rustls.c
-@@ -702,20 +702,20 @@ cleanup:
+@@ -747,20 +747,20 @@ cleanup:
  
  static void
  init_config_builder_alpn(struct Curl_easy *data,
@@ -253,7 +253,7 @@ diff --git a/lib/vtls/rustls.c b/lib/vtls/rustls.c
    infof(data, VTLS_INFOF_ALPN_OFFER_1STR, proto.data);
  }
  
-@@ -996,6 +996,7 @@ cleanup:
+@@ -1066,6 +1066,7 @@ cleanup:
  static CURLcode
  init_config_builder_ech(struct Curl_easy *data,
                          struct Curl_cfilter *cf,
@@ -261,7 +261,7 @@ diff --git a/lib/vtls/rustls.c b/lib/vtls/rustls.c
                          struct rustls_client_config_builder *builder)
  {
    struct ssl_filter_config *conn_config = Curl_ssl_cf_get_filter_config(cf);
-@@ -1047,11 +1048,10 @@ init_config_builder_ech(struct Curl_easy *data,
+@@ -1117,11 +1118,10 @@ init_config_builder_ech(struct Curl_easy *data,
      }
    }
    else {
@@ -275,7 +275,7 @@ diff --git a/lib/vtls/rustls.c b/lib/vtls/rustls.c
         !rinfo->echconfiglist) {
        failf(data, "rustls: ECH requested but no ECHConfig available");
        result = CURLE_SSL_CONNECT_ERROR;
-@@ -1082,14 +1082,17 @@ cleanup:
+@@ -1152,14 +1152,17 @@ cleanup:
  }
  #endif /* USE_ECH */
  
@@ -295,9 +295,9 @@ diff --git a/lib/vtls/rustls.c b/lib/vtls/rustls.c
      Curl_ssl_cf_get_filter_config(cf);
 -  struct rustls_connection *rconn = NULL;
    struct rustls_client_config_builder *config_builder = NULL;
+   const struct rustls_crypto_provider *provider = NULL;
  
-   const struct curl_blob *ca_info_blob = conn_config->ca_info_blob;
-@@ -1099,16 +1102,14 @@ static CURLcode cr_init_backend(struct Curl_cfilter *cf,
+@@ -1170,9 +1173,7 @@ static CURLcode cr_init_backend(struct Curl_cfilter *cf,
    CURLcode result = CURLE_OK;
    rustls_result rr;
  
@@ -305,9 +305,11 @@ diff --git a/lib/vtls/rustls.c b/lib/vtls/rustls.c
 -  rconn = backend->conn;
 -
 +  (void)origin; /* used for ECH only */
-   result = init_config_builder(cf, data, conn_config, &config_builder);
+   result = init_provider(data, conn_config, &provider);
    if(result != CURLE_OK) {
      return result;
+@@ -1186,8 +1187,8 @@ static CURLcode cr_init_backend(struct Curl_cfilter *cf,
+     goto cleanup;
    }
  
 -  if(connssl->alpn) {
@@ -317,26 +319,34 @@ diff --git a/lib/vtls/rustls.c b/lib/vtls/rustls.c
    }
  
    if(!conn_config->verifypeer) {
-@@ -1153,7 +1154,7 @@ static CURLcode cr_init_backend(struct Curl_cfilter *cf,
+@@ -1233,7 +1234,7 @@ static CURLcode cr_init_backend(struct Curl_cfilter *cf,
  
  #ifdef USE_ECH
    if(Curl_ssl_ech_enabled(cf)) {
 -    result = init_config_builder_ech(data, cf, config_builder);
 +    result = init_config_builder_ech(data, cf, origin, config_builder);
      if((result != CURLE_OK) && (conn_config->ech == CURLECH_HARD)) {
-       rustls_client_config_builder_free(config_builder);
-       return result;
-@@ -1167,11 +1168,30 @@ static CURLcode cr_init_backend(struct Curl_cfilter *cf,
-     return result;
+       goto cleanup;
+     }
+@@ -1245,7 +1246,7 @@ static CURLcode cr_init_backend(struct Curl_cfilter *cf,
+     goto cleanup;
    }
  
 -  rr = rustls_client_config_builder_build(config_builder, &backend->config);
 +  rr = rustls_client_config_builder_build(config_builder, pconfig);
+   config_builder = NULL; /* consumed by the build call above, even on error */
    if(rr != RUSTLS_RESULT_OK) {
      rustls_failf(data, rr, "failed to build client config");
-     return CURLE_SSL_CONNECT_ERROR;
+@@ -1253,6 +1254,31 @@ static CURLcode cr_init_backend(struct Curl_cfilter *cf,
+     goto cleanup;
    }
-+  return CURLE_OK;
+ 
++cleanup:
++  if(config_builder) {
++    rustls_client_config_builder_free(config_builder);
++  }
++  rustls_crypto_provider_free(provider);
++  return result;
 +}
 +
 +static CURLcode cr_init_backend(struct Curl_cfilter *cf,
@@ -355,10 +365,31 @@ diff --git a/lib/vtls/rustls.c b/lib/vtls/rustls.c
 +                           &backend->config);
 +  if(result)
 +    return result;
- 
++
    DEBUGASSERT(!rconn);
    rr = rustls_client_connection_new(backend->config,
-@@ -1472,12 +1492,60 @@ static void cr_close(struct Curl_cfilter *cf, struct Curl_easy *data)
+                                     connssl->peer.origin->hostname,
+@@ -1261,18 +1287,12 @@ static CURLcode cr_init_backend(struct Curl_cfilter *cf,
+     rustls_failf(data, rr, "rustls_client_connection_new");
+     rustls_client_config_free(backend->config);
+     backend->config = NULL;
+-    result = CURLE_COULDNT_CONNECT;
+-    goto cleanup;
++    return CURLE_COULDNT_CONNECT;
+   }
+   DEBUGASSERT(rconn);
+   rustls_connection_set_userdata(rconn, backend);
+   backend->conn = rconn;
+ 
+-cleanup:
+-  if(config_builder) {
+-    rustls_client_config_builder_free(config_builder);
+-  }
+-  rustls_crypto_provider_free(provider);
+   return result;
+ }
+ 
+@@ -1558,12 +1578,60 @@ static void cr_close(struct Curl_cfilter *cf, struct Curl_easy *data)
    }
  }
  

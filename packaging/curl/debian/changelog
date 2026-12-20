@@ -1,3 +1,37 @@
+curl (8.24.0-1~smallgearlab26.10.3) stonking; urgency=medium
+
+  * Built against libngtcp2-crypto-rustls 1.24.0-1~smallgearlab26.10.3, whose
+    shlibs make libcurl4t64-rustls depend on a helper that uses the same
+    rustls-ffi-quic (0.15.8) as libcurl itself; Build-Depends raised to it.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Mon, 21 Dec 2026 00:30:57 +0900
+
+curl (8.24.0-1~smallgearlab26.10.2) stonking; urgency=medium
+
+  * Backport from curl master the seven commits that move the Rustls backend
+    off the process-default crypto provider APIs, which rustls-ffi 0.15.8
+    deprecates (upstream-rustls-01 to -07; all the replacement APIs are in
+    rustls-ffi 0.15.7 already). lib/vtls/rustls.c is then the same as on
+    master. One call is left there on purpose,
+    rustls_crypto_provider_builder_new_from_default() in
+    cr_get_default_provider(), with its warning silenced: it lets rustls-ffi
+    choose its built-in provider until the API is removed.
+  * rustls-http3-ngtcp2-quic.patch: refreshed on top of them;
+    cr_build_config() now makes and frees the crypto provider, as
+    cr_init_backend() does upstream. rustls-capath.patch and
+    rustls-pinned-public-key.patch: refreshed (context only).
+  * rustls-sha256.patch: the SHA-256 of rustls-ffi-quic 0.15.8+quic1 with the
+    crypto provider of aws-lc-rs named explicitly
+    (rustls_crypto_provider_sha256_start, rustls_aws_lc_rs_crypto_provider),
+    instead of the start with the process-wide default provider, which is
+    deprecated now; configure looks for both functions.
+  * Built against rustls-ffi-quic 0.15.8+quic1 (rustls 0.23.49, post-quantum
+    key exchange first) and libngtcp2-crypto-rustls 1.24.0-1~smallgearlab26.10.2,
+    which hands rustls the encryption level of the handshake bytes:
+    Build-Depends raised to them.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Mon, 21 Dec 2026 00:02:18 +0900
+
 curl (8.24.0-1~smallgearlab1) resolute; urgency=medium
 
   * New upstream release 8.24.0 (security release: the fixes for the CVEs

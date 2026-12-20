@@ -7,7 +7,7 @@ Description: CURLOPT_PINNEDPUBLICKEY for Rustls
  then makes the connection fail, as it must not be ignored.
 Author: Marie <289302950+marie-222@users.noreply.github.com>
 Forwarded: no
-Last-Update: 2026-12-10
+Last-Update: 2026-12-21
 ---
 diff --git a/lib/vquic/vquic-tls.c b/lib/vquic/vquic-tls.c
 --- a/lib/vquic/vquic-tls.c
@@ -27,8 +27,8 @@ diff --git a/lib/vquic/vquic-tls.c b/lib/vquic/vquic-tls.c
 diff --git a/lib/vtls/rustls.c b/lib/vtls/rustls.c
 --- a/lib/vtls/rustls.c
 +++ b/lib/vtls/rustls.c
-@@ -1249,6 +1249,50 @@ static CURLcode cr_build_config(struct Curl_cfilter *cf,
-   return CURLE_OK;
+@@ -1335,6 +1335,50 @@ cleanup:
+   return result;
  }
  
 +/* CURLOPT_PINNEDPUBLICKEY: the public key of the server certificate, which
@@ -78,7 +78,7 @@ diff --git a/lib/vtls/rustls.c b/lib/vtls/rustls.c
  static CURLcode cr_init_backend(struct Curl_cfilter *cf,
                                  struct Curl_easy *data,
                                  struct rustls_ssl_backend_data * const backend)
-@@ -1384,6 +1428,17 @@ static CURLcode cr_connect(struct Curl_cfilter *cf, struct Curl_easy *data,
+@@ -1470,6 +1514,17 @@ static CURLcode cr_connect(struct Curl_cfilter *cf, struct Curl_easy *data,
                (int)kex_group_name.len,
                kex_group_name.data);
        }
@@ -96,7 +96,7 @@ diff --git a/lib/vtls/rustls.c b/lib/vtls/rustls.c
        if(data->set.ssl.certinfo) {
          size_t num_certs = 0;
          size_t i;
-@@ -1638,6 +1693,7 @@ const struct Curl_ssl Curl_ssl_rustls = {
+@@ -1728,6 +1783,7 @@ const struct Curl_ssl Curl_ssl_rustls = {
  #ifdef HAVE_DIRENT_H
    SSLSUPP_CA_PATH |
  #endif
