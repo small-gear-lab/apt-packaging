@@ -44,7 +44,7 @@ key_fpr=27EDEAF22F3ABCEB50DB9A125CC908FDB71E12C2
 
 case "$cmd" in
 fetch)
-    mkdir -p "$origdir"
+    mkdir -p "$origdir" "$dl"
     cd "$origdir"
     for f in "curl-$version.tar.xz" "curl-$version.tar.xz.asc"; do
         [ -f "$f" ] || env -u LD_LIBRARY_PATH /usr/bin/curl -fsSLO "https://curl.se/download/$f"

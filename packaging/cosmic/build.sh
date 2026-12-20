@@ -117,6 +117,7 @@ fetch)
         echo "$sum  $name" >> "$here/SHA256SUMS"
         echo "recorded sha256 $sum in SHA256SUMS (first use)"
     fi
+    mkdir -p "$dl"
     tmp=$(mktemp -d "$dl/fetch.XXXXXX")
     trap 'rm -rf "$tmp"' EXIT
     tree=$tmp/$comp-$upstream

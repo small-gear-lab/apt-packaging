@@ -50,7 +50,7 @@ work=$bd/software-properties-$version
 
 case "$cmd" in
 fetch)
-    mkdir -p "$origdir"
+    mkdir -p "$origdir" "$dl"
     tmp=$(mktemp -d "$dl/fetch.XXXXXX")
     trap 'rm -rf "$tmp"' EXIT
     (cd "$tmp" && apt-get source --download-only software-properties)

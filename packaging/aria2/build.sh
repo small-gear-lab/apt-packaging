@@ -36,7 +36,7 @@ work=$bd/aria2-$version
 
 case "$cmd" in
 fetch)
-    mkdir -p "$origdir"
+    mkdir -p "$origdir" "$dl"
     # apt-get source reads deb-src from /etc/apt/sources.list.d/ubuntu.sources. Only the orig tarball is kept.
     tmp=$(mktemp -d "$dl/fetch.XXXXXX")
     trap 'rm -rf "$tmp"' EXIT
