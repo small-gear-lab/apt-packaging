@@ -1,28 +1,30 @@
-# Packages from other people's repositories (vendors). `Recommends:` of sgl-workstation: apt installs them when the
+# Packages from other people's repositories (vendors): the `Recommends:` of the metapackages. apt installs them when the
 # repository is enabled and the release has them, and the metapackage is still installable when not.
+# The marks are those of `depends`: none for sgl-workstation-common, `[desktop]`, `[wsl]`. Under WSL the desktop applications of
+# vendors run on the Windows side, so they are `[desktop]`.
 
 # --- the development files kept for native builds (packaging/sgl-build-env); not a vendor, but optional on a machine that does not build
 sgl-build-env
 
 # --- vendors
 google-chrome-stable
-microsoft-edge-stable
-code
-firefox-devedition
-firefox-devedition-l10n-ja
+microsoft-edge-stable  [desktop]
+code  [desktop]
+firefox-devedition  [desktop]
+firefox-devedition-l10n-ja  [desktop]
 docker-ce
 docker-ce-cli
 containerd.io
 docker-buildx-plugin
 docker-compose-plugin
-cloudflare-warp
-zoom
+cloudflare-warp  [desktop]
+zoom  [desktop]
 google-cloud-cli
-sublime-merge
-claude-desktop
-chatgpt
+sublime-merge  [desktop]
+claude-desktop  [desktop]
+chatgpt  [desktop]
 bazel
-displaylink-driver
+displaylink-driver  [desktop]
 
 
 # Nothing is left that was installed by hand from a .deb: those were removed (balena-etcher, electron39, fig-headless, neofetch, pinta,

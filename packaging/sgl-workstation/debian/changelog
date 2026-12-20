@@ -1,3 +1,13 @@
+sgl-workstation (1.21~smallgearlab26.04.1) resolute; urgency=medium
+
+  * Split by the kind of machine. sgl-workstation-common has what every machine needs, sgl-workstation-desktop adds what only a
+    native desktop needs (COSMIC, v4l2loopback-dkms, mainline, libinput-gestures, OBS, PipeWire, discord, vlc, wireshark, onedrive,
+    the iOS device tools; the desktop applications of vendors in Recommends) and sgl-workstation-wsl what only Ubuntu under WSL
+    needs (nothing yet). The two conflict. sgl-workstation itself depends on sgl-workstation-desktop | sgl-workstation-wsl: an
+    upgrade of a desktop takes -desktop, WSL installs -wsl by name. The lists mark the lines with [desktop] or [wsl].
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 20 Dec 2026 16:30:00 +0900
+
 sgl-workstation (1.20~smallgearlab26.04.1) resolute; urgency=medium
 
   * php-include-lsp (the include-aware language server front-end, the MCP servers and the script tag index; our own project) joins Depends: it was
