@@ -1,3 +1,13 @@
+rustls-ffi (0.15.8-1~smallgearlab26.10.1) stonking; urgency=medium
+
+  * New upstream release 0.15.8: rustls 0.23.49; the aws-lc-rs provider prefers
+    the X25519MLKEM768 key exchange (TLS 1.3 clients send key shares for it and
+    P-384); the ring provider and the functions of the process-wide default
+    crypto provider are deprecated, each with a replacement that takes the
+    provider. The library package is librustls0.15.8.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Mon, 21 Dec 2026 00:14:50 +0900
+
 rustls-ffi (0.15.7-1~smallgearlab26.04.2) resolute; urgency=medium
 
   * The crates come from the packages sgl-crate-* (build.sh fetch, crates, build). The library is the same.

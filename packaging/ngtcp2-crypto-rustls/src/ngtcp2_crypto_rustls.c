@@ -988,11 +988,27 @@ int ngtcp2_crypto_read_write_crypto_data(
   const uint8_t *data, size_t datalen) {
   ngtcp2_crypto_rustls_session *s = ngtcp2_conn_get_tls_native_handle(conn);
   uint8_t alert;
+  uint32_t level;
 
-  (void)encryption_level; /* rustls keeps track of the level itself */
+  /* rustls checks that no handshake message spans two levels (packet number
+     spaces): 0-RTT and 1-RTT are one space */
+  switch (encryption_level) {
+  case NGTCP2_ENCRYPTION_LEVEL_INITIAL:
+    level = RUSTLS_QUIC_LEVEL_INITIAL;
+    break;
+  case NGTCP2_ENCRYPTION_LEVEL_HANDSHAKE:
+    level = RUSTLS_QUIC_LEVEL_HANDSHAKE;
+    break;
+  case NGTCP2_ENCRYPTION_LEVEL_0RTT:
+  case NGTCP2_ENCRYPTION_LEVEL_1RTT:
+    level = RUSTLS_QUIC_LEVEL_APPLICATION;
+    break;
+  default:
+    return -1;
+  }
 
   if (datalen > 0 &&
-      rustls_quic_connection_read_hs(s->tls, data, datalen) !=
+      rustls_quic_connection_read_hs(s->tls, level, data, datalen) !=
         RUSTLS_RESULT_OK) {
     if (rustls_quic_connection_get_alert(s->tls, &alert) == RUSTLS_RESULT_OK) {
       ngtcp2_conn_set_tls_alert(conn, alert);

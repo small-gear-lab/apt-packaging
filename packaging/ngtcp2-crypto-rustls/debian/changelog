@@ -1,3 +1,22 @@
+ngtcp2-crypto-rustls (1.24.0-1~smallgearlab26.10.3) stonking; urgency=medium
+
+  * debian/rules: the shlibs ask for this version. A libcurl built against
+    rustls-ffi-quic 0.15.8 hands objects of that library to the helper, so a
+    helper linked against 0.15.7 must not satisfy it; the shlibs named
+    1.16.0-1~smallgearlab2 until now.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Mon, 21 Dec 2026 00:30:57 +0900
+
+ngtcp2-crypto-rustls (1.24.0-1~smallgearlab26.10.2) stonking; urgency=medium
+
+  * Built against rustls-ffi-quic 0.15.8+quic1: ngtcp2_crypto_read_write_crypto_data
+    passes the encryption level of the bytes to rustls_quic_connection_read_hs
+    (RUSTLS_QUIC_LEVEL_INITIAL, _HANDSHAKE, and _APPLICATION for 0-RTT and
+    1-RTT), so that rustls fails a handshake message that spans two levels.
+    Before, the level was dropped. Depends on librustls-quic0.15.8.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Mon, 21 Dec 2026 00:15:11 +0900
+
 ngtcp2-crypto-rustls (1.16.0-1~smallgearlab4) resolute; urgency=medium
 
   * Defines ngtcp2_crypto_get_path_challenge_data2_cb when the ngtcp2 it is built

@@ -1,3 +1,20 @@
+rustls-ffi-quic (0.15.8+quic1-1~smallgearlab26.10.1) stonking; urgency=medium
+
+  * New upstream release: rustls-ffi-quic v0.15.8+quic1, the QUIC API on
+    rustls-ffi 0.15.8 (rustls 0.23.49). The library package is
+    librustls-quic0.15.8.
+  * rustlsq_quic_connection_read_hs takes the encryption level of the bytes
+    (RUSTLS_QUIC_LEVEL_*) and uses read_hs_in_space of rustls, which fails the
+    handshake when a handshake message spans two levels; rustls deprecated the
+    read_hs without a level. libngtcp2-crypto-rustls has to be built against
+    this version.
+  * SHA-256: rustlsq_crypto_provider_sha256_start takes the crypto provider;
+    rustlsq_default_crypto_provider_sha256_start, with the process-wide
+    default provider, is deprecated.
+  * debian/rules: the shlibs ask for +quic1 of 0.15.8.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Mon, 21 Dec 2026 00:14:50 +0900
+
 rustls-ffi-quic (0.15.7+quic4-1~smallgearlab26.04.2) resolute; urgency=medium
 
   * The crates come from the packages sgl-crate-* (build.sh fetch, crates, build). The library is the same.

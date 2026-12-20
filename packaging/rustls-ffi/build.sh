@@ -31,7 +31,7 @@ set -- ${args[@]+"${args[@]}"}
 nc=()
 [ "$noclean" = 1 ] && nc=(-nc)
 cmd=${1:-}
-version=${2:-0.15.7}
+version=${2:-0.15.8}
 dl=${XDG_CACHE_HOME:-$HOME/.cache}/rustls-ffi-dl
 origdir=${XDG_DATA_HOME:-$HOME/.local/share}/sgl-packaging/${SGL_CODENAME:-$(. /etc/os-release && echo "$VERSION_CODENAME")}/rustls-ffi/orig   # the sources the debs are built from: not a cache
 orig=$origdir/rustls-ffi-$version.tar.gz
