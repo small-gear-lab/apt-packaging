@@ -188,7 +188,7 @@ build)
         rm -rf "$work/vendor" "$work/.cargo"
         mkdir "$work/.cargo"
         cp "$cratesdir/cargo-config.toml" "$work/.cargo/config.toml"
-        crate_dirs=$(printf '%s:' /usr/share/cargo/sgl-registry /usr/share/cargo/sgl-git/*)
+        crate_dirs=$(for d in /usr/share/cargo/sgl-registry /usr/share/cargo/sgl-git/*; do if [ -d "$d" ]; then printf '%s:' "$d"; fi; done)   # only what exists: with no git crate the pattern stays as it is
         # A build.rs that writes below `target/` of its own crate directory finds /usr/share/cargo, root's: those directories are made writable (in this container only).
         for rs in $(rg -l --glob build.rs -e 'from\("target' -e '"target/' /usr/share/cargo 2>/dev/null); do
             sudo install -d -o "$(id -u)" -g "$(id -g)" "$(dirname "$rs")/target"
