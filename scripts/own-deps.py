@@ -2,11 +2,12 @@
 """The dependencies between our own packages, from what is on disk: the Packages index of the repository of a release
 (what is registered, with its Depends) and every debian/control under packaging/ (Build-Depends).
 
-  scripts/own-deps.py [--release resolute] [--dot] [--order] [--check]
+  scripts/own-deps.py [--release resolute] [--dot] [--order [--declared]] [--check]
 
 Prints, for each source package of ours, the other sources of ours it needs to build (Build-Depends) and to run (Depends
 of its binary packages). --order prints a build order (a topological order of the declared build edges), --dot a graph
-for graphviz. --check compares what is declared (packaging/<dir>/own-build-deps, the source of truth for the build order)
+for graphviz. --order orders the sources that are registered; with --declared it orders every source that a packaging/*/own-build-deps
+declares, registered or not: the order for a machine whose repositories are still empty (every recipe built from nothing). --check compares what is declared (packaging/<dir>/own-build-deps, the source of truth for the build order)
 with what is registered and with the Build-Depends of the debian/control files, and exits 1 on any difference.
 A release whose repository has a FROZEN file (repos/small-gear-lab/<release>/FROZEN) is not built for any more: --check does not fail on what is
 missing from it, only on what is registered there and not declared, and on the rest. A line `dropped: <source> (...)` of the FROZEN file names a
@@ -47,6 +48,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--release', default='resolute')
 ap.add_argument('--dot', action='store_true')
 ap.add_argument('--order', action='store_true')
+ap.add_argument('--declared', action='store_true', help='with --order: every declared source, not only the registered ones')
 ap.add_argument('--check', action='store_true')
 a = ap.parse_args()
 
@@ -201,9 +203,9 @@ if a.dot:
 
 if a.order:
     # build edge s -> t: t must be built (and installed) before s
-    srcs = sorted(ours_src)
+    srcs = sorted(set(declared) if a.declared else ours_src)
     done, order = set(), []
-    deps = {s: set(declared.get(s, ())) & ours_src for s in srcs}
+    deps = {s: set(declared.get(s, ())) & set(srcs) for s in srcs}
     while len(done) < len(srcs):
         ready = [s for s in srcs if s not in done and deps[s] <= done]
         if not ready:

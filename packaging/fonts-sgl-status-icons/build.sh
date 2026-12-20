@@ -1,5 +1,6 @@
 #!/bin/bash
 # Build the fonts-sgl-status-icons .deb (the SGL Status Icons font used by kitty's sgl__program_status_symbol).
+# Suite: stable (Architecture: all, a font: the same deb for every release).
 #
 # Usage: build.sh [--regen] [--no-clean] [version] [debian-revision]
 #        (--no-clean is accepted for the same interface as the other build.sh and changes nothing)

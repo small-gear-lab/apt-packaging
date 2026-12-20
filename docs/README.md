@@ -124,6 +124,14 @@ machine is upgraded to it.
 source to `~/.cache/sgl-build/<to>/status.tsv`; a failure does not stop the run, a source that is already registered is skipped. `--only a,b` and `--level N` narrow it.
 `sgl-workstation` is last.
 
+**A machine whose repositories are empty** (a second machine, set up from this tree: the generated repositories are not kept) has nothing registered to start
+from. `scripts/release-plan.py --from declared --to stonking --skip cosmic --run` takes every source that a `packaging/*/own-build-deps` declares instead,
+in the order of `scripts/own-deps.py --order --declared`. A directory whose `build.sh` says `Suite: stable` in its header goes to `stable` and is built in the
+container of the machine's own release (`--stable-release`), so that a changelog written for that release keeps its plain `~smallgearlab<N>`
+(`build-in-release.sh` leaves a changelog whose distribution is `stable` as it is in every release). `--skip` takes packaging directories as well as sources:
+`--skip cosmic` leaves out COSMIC, which a machine under WSL does not need. The Rust builds need `sgl-cargo` on the host (the `crates` step, `cargo install --path`
+of the sgl-cargo repository) and `sgl-rust-<version>` installed from `stable`.
+
 ## Frozen releases
 
 `resolute` (Ubuntu 26.04) is frozen since 2026-12-15, after the machine moved to 26.10 (`stonking`, `docs/release-upgrade.md`):

@@ -1,5 +1,7 @@
 #!/bin/bash
 # Build the kitty-slang-compiler .deb from the official Slang release archive.
+# Suite: stable (the same deb for every release: a repack of the official binary, which needs only glibc 2.27; built in a 26.04 and a 26.10
+# container, it came out with the same files and the same Depends).
 #
 # Usage: build.sh [--no-clean] [slang-version] [smallgearlab-number]
 #        (--no-clean is accepted for the same interface as the other build.sh and changes nothing)

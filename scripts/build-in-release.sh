@@ -111,7 +111,7 @@ src="printf 'Acquire::http::Timeout \"30\";\nAcquire::https::Timeout \"30\";\nAc
 # debian/**/changelog of the package is written for this release: when the distribution there is not the container's codename,
 # `~smallgearlab<anything>` becomes `~smallgearlab<VERSION_ID>.1` (or `$SGL_BUILD_NUMBER`: release-plan --force sets the next number of a registered source; or `+smallgearlab...`) and the distribution becomes the
 # codename (docs/README.md, "Version rules"). The files of this tree are not touched. For the release a package was written
-# for (the same distribution) nothing changes.
+# for (the same distribution) nothing changes, nor for a changelog whose distribution is `stable`.
 prep='w=${XDG_CACHE_HOME:-$HOME/.cache}/sgl-work/'"$package"'; rm -rf $w; mkdir -p $w;
   tar -C "'"$here"'" --exclude=./repos --exclude=./.git -cf - . | tar -C $w -xf -;
   . /etc/os-release;
@@ -121,7 +121,7 @@ import os, re, sys
 p, codename, vid = sys.argv[1:4]
 lines = open(p).read().split("\n")
 m = re.match(r"^(\S+) \((\S+)\) (\S+); (.*)$", lines[0])
-if m and m.group(3) != codename:
+if m and m.group(3) not in (codename, "stable"):   # a changelog written for `stable` is the same for every release
     name, ver, dist, rest = m.groups()
     new = re.sub(r"smallgearlab[0-9.]*$", "smallgearlab" + (os.environ.get("SGL_BUILD_NUMBER") or vid + ".1"), ver) if "smallgearlab" in ver else ver
     lines[0] = f"{name} ({new}) {codename}; {rest}"

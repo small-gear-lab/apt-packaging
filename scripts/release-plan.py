@@ -11,6 +11,11 @@ With --run it runs the steps, then registers the debs (without -dbgsym) with `sg
 source to ~/.cache/sgl-build/<to>/status.tsv (source, result, seconds). A source that is already registered in --to is skipped. A failure
 does not stop the run (--stop-on-error does); what failed is in the status file and the log of the container run.
 The steps of a directory come from the first lines of its build.sh (`build.sh fetch` and `build.sh build` verbs); STEPS below overrides.
+--from declared: for a machine whose repositories are still empty. The sources are every one that a packaging/*/own-build-deps declares
+(scripts/own-deps.py --order --declared), not those registered in a release. A directory whose build.sh says `Suite: stable` (or
+`includedeb stable`) in its header goes to the repository `stable`, built once in the container of --stable-release (default: the
+release of this machine, so that a changelog written for it keeps its plain `~smallgearlab<N>`); the others go to <to>.
+--skip takes source names and packaging directories (--skip cosmic leaves out every component of COSMIC).
 """
 import argparse, glob, os, re, subprocess, sys, time
 
@@ -99,29 +104,41 @@ def steps_for(d, source):
         return [["build"]]
     return [[]]
 
+def stable_dir(d):
+    """packaging/<d> goes to the repository `stable` (its build.sh says so in its header)"""
+    head = open(os.path.join(here, "packaging", d, "build.sh")).read().split("set -e", 1)[0]
+    return re.search(r"^#.*(Suite: stable\b|includedeb stable\b)", head, re.M) is not None
+
+def declared_order():
+    out = subprocess.run([os.path.join(here, "scripts", "own-deps.py"), "--order", "--declared"], capture_output=True, text=True, check=True).stdout
+    return [(int(m.group(1)), m.group(2).split()) for m in (re.match(r"(\d+): (.*)", l) for l in out.splitlines()) if m]
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--from", dest="src", default="resolute")
+    ap.add_argument("--from", dest="src", default="resolute", help="a release, or `declared`: every declared source (see above)")
     ap.add_argument("--to", default="stonking")
     ap.add_argument("--run", action="store_true")
     ap.add_argument("--only", default="")
     ap.add_argument("--force", action="store_true", help="build the sources that are registered in the release already too (their version must be a new one)")
     ap.add_argument("--skip", default="", help="sources left out (e.g. one whose files are being edited: the container gets a copy of the working tree, uncommitted changes included)")
     ap.add_argument("--level", type=int)
+    ap.add_argument("--stable-release", default=None, help="the container that builds what goes to `stable` (default: the release of this machine)")
     ap.add_argument("--stop-on-error", action="store_true")
     a = ap.parse_args()
     dirs = declared()
-    from_main, from_test = packages(a.src, a.src), packages(a.src, a.src + "-testing")
+    all_declared = a.src == "declared"
+    from_main, from_test = ({}, {}) if all_declared else (packages(a.src, a.src), packages(a.src, a.src + "-testing"))
     to_main, to_test = packages(a.to, a.to), packages(a.to, a.to + "-testing")
+    in_stable = packages("stable", "stable")
     only = set(filter(None, a.only.split(",")))
     skip = set(filter(None, a.skip.split(",")))
     plan = []
-    levels = order()
+    levels = declared_order() if all_declared else order()
     # the metapackage depends on everything and is needed by nothing to build: last
     levels = [(l, [s for s in ss if s != "sgl-workstation"]) for l, ss in levels] + [(99, ["sgl-workstation"])]
     for lvl, srcs in levels:
         for s in srcs:
-            if s not in from_main and s not in from_test:
+            if not all_declared and s not in from_main and s not in from_test:
                 continue
             if s not in dirs:
                 print(f"# {s}: registered in {a.src} but declared in no own-build-deps: left out", file=sys.stderr)
@@ -130,11 +147,14 @@ def main():
             if why:
                 print(f"# {s}: not built for {a.to}: {why}", file=sys.stderr)
                 continue
-            suite = a.to + "-testing" if s in from_test and s not in from_main else a.to
-            done = s in to_main or s in to_test
+            if all_declared and stable_dir(dirs[s]):
+                suite, done = "stable", s in in_stable
+            else:
+                suite = a.to + "-testing" if s in from_test and s not in from_main else a.to
+                done = s in to_main or s in to_test
             plan.append((lvl, s, dirs[s], suite, steps_for(dirs[s], s), done))
     for lvl, s, d, suite, steps, done in plan:
-        if (only and s not in only) or (a.level and lvl != a.level) or s in skip:
+        if (only and s not in only) or (a.level and lvl != a.level) or s in skip or d in skip:
             continue
         print(f"L{lvl} {s:<28} {d:<24} -> {suite:<18} {'DONE ' if done else ''}{' ; '.join(' '.join(x) or '(plain)' for x in steps)}")
     if not a.run:
@@ -143,11 +163,14 @@ def main():
     os.makedirs(state, exist_ok=True)
     stat = open(os.path.join(state, "status.tsv"), "a")
     env = dict(os.environ, SGL_REPREPRO_RELEASE=a.to, PATH=os.path.expanduser("~/.cargo/bin") + ":" + os.environ["PATH"])
+    stable_rel = a.stable_release or subprocess.run(["sh", "-c", ". /etc/os-release && echo $VERSION_CODENAME"], capture_output=True, text=True).stdout.strip()
     built_dirs = set()
     for lvl, s, d, suite, steps, done in plan:
-        if (only and s not in only) or (a.level and lvl != a.level) or (done and not a.force) or s in skip:
+        if (only and s not in only) or (a.level and lvl != a.level) or (done and not a.force) or s in skip or d in skip:
             continue
         t0, result = time.time(), "ok"
+        rel = stable_rel if suite == "stable" else a.to                      # the container (and its cache) that builds it
+        renv = dict(env, SGL_REPREPRO_RELEASE="stable" if suite == "stable" else a.to)
         print(f"##### {s} ({d}) -> {suite}", flush=True)
         # A source that is registered already (--force) gets the next number: ~smallgearlab<VERSION_ID>.<N+1>, so that it is a new version (build-in-release.sh and the build.sh that
         # make their own number take it from SGL_BUILD_NUMBER). Not registered: nothing is set and the number is <VERSION_ID>.1.
@@ -155,8 +178,8 @@ def main():
         if done:
             top = 0
             prefix = None
-            for su in (a.to, a.to + "-testing"):
-                r = subprocess.run(["sgl-reprepro", "listfilter", su, f"Package (== {s}) | Source (== {s})"], capture_output=True, text=True, env=env)
+            for su in (("stable",) if suite == "stable" else (a.to, a.to + "-testing")):
+                r = subprocess.run(["sgl-reprepro", "listfilter", su, f"Package (== {s}) | Source (== {s})"], capture_output=True, text=True, env=renv)
                 for m in re.finditer(r"smallgearlab(\d+\.\d+)\.(\d+)\b", r.stdout):
                     if int(m.group(2)) >= top:
                         top, prefix = int(m.group(2)), m.group(1)
@@ -170,18 +193,18 @@ def main():
             else:
                 for st in steps:
                     if st and st[0] == "@host":
-                        subprocess.run([os.path.join(here, "packaging", d, "build.sh"), *st[1:]], check=True, env=dict(env, SGL_CODENAME=a.to))
+                        subprocess.run([os.path.join(here, "packaging", d, "build.sh"), *st[1:]], check=True, env=dict(renv, SGL_CODENAME=rel))
                     else:
-                        subprocess.run([os.path.join(here, "scripts", "build-in-release.sh"), a.to, d, *st], check=True, env=step_env)
+                        subprocess.run([os.path.join(here, "scripts", "build-in-release.sh"), rel, d, *st], check=True, env=step_env)
                 built_dirs.add(key)
-            home = os.path.join(CACHE, "sgl-build", a.to, "home")
+            home = os.path.join(CACHE, "sgl-build", rel, "home")
             # the debs of a build are somewhere in .cache of the container's home; mozc's are in .local/src/mozc (see DEB_ROOTS)
             roots = [os.path.join(home, ".cache")] + [os.path.join(home, r) for r in DEB_ROOTS.get(d, [])]
             debs = [f for r in roots for f in glob.glob(os.path.join(r, "**", "*.deb"), recursive=True)
                     if "-dbgsym" not in f and os.path.getmtime(f) >= t0 - 1]
             if not debs:
                 raise RuntimeError("no deb was produced")
-            subprocess.run(["sgl-reprepro", "includedeb", suite, *debs], check=True, env=env)
+            subprocess.run(["sgl-reprepro", "includedeb", suite, *debs], check=True, env=renv)
         except Exception as e:
             result = f"FAILED: {e}"
             print(result, flush=True)
