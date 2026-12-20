@@ -128,7 +128,9 @@ source to `~/.cache/sgl-build/<to>/status.tsv`; a failure does not stop the run,
 
 `resolute` (Ubuntu 26.04) is frozen since 2026-12-15, after the machine moved to 26.10 (`stonking`, `docs/release-upgrade.md`):
 
-- Nothing is built or registered for it any more. Its repository (`repos/small-gear-lab/resolute`, about 1.2 GB) stays as it was and is still served by
+- Nothing is built or registered for it any more, with the exceptions that a machine still on 26.04 needs: `libssl4` 4.0.3 and `llvm-defaults` (taken over by
+  the archive at the upgrade, `docs/release-upgrade.md`), `sgl-apt-serve`, `neovide` (patched, `docs/neovide-patched.md`) and `sgl-workstation` (its
+  dependencies, which an upgrade checks). Its repository (`repos/small-gear-lab/resolute`, about 1.2 GB) stays as it was and is still served by
   `sgl-apt-serve`, so a machine that stays on 26.04 keeps working with the last versions. Those do not get updates.
 - `stonking` is the release to build for. The recipes are written for `resolute` in their headers (suite, `debian/changelog`): `scripts/build-in-release.sh stonking <package>`
   runs them for `stonking` (the container rewrites the release in the changelog), from the live tree `~/.local/share/apt`, not from a worktree.
@@ -136,7 +138,10 @@ source to `~/.cache/sgl-build/<to>/status.tsv`; a failure does not stop the run,
   `resolute` repository, because `packaging/llvm-defaults` is not built for `stonking` (Ubuntu 26.10 has LLVM 22 itself). For the next release, `release-plan.py --from stonking --to <next>`.
 - The file `repos/small-gear-lab/resolute/FROZEN` marks the release as frozen. `own-deps.py --check` does not fail on what is missing from a frozen release (a source that is
   declared in `packaging/*/own-build-deps` but was never built for it, such as one that exists for `stonking` only). Freeze the next release the same way: add that file.
-- Recipes that only served 26.04 are removed, as `packaging/openssl4` was (`libssl4` is in the 26.10 archive).
+- Recipes that only served 26.04 are removed, as `packaging/openssl4` was (`libssl4` is in the 26.10 archive). To build its last version again for a machine
+  still on 26.04, take the recipe from the history (`git checkout 0e6d478 -- packaging/openssl4`) into the tree for that build, without committing it.
+  Its packages stay registered: the line `dropped: openssl (...)` of `repos/small-gear-lab/resolute/FROZEN` says so, and `own-deps.py --check` does not report
+  a source named there as registered but not declared.
 
 - The versions and the distribution of the top entry of every `debian/**/changelog` are rewritten for the release inside the container's copy (`~smallgearlab26.10.1`).
 - **The Rust toolchain** (cosmic, rustls-ffi, storytold-*) is the package `sgl-rust-<major.minor>` of `RUST_VERSION` (`docs/sgl-rust.md`): `build-in-release.sh` installs it in the container when it starts

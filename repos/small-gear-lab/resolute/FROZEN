@@ -1,2 +1,5 @@
 Frozen since 2026-12-15: nothing is built or registered for this release any more (docs/README.md, "Frozen releases").
 The checks of the scripts do not fail on what is missing from it or old in it.
+
+Sources whose recipe is removed while their packages stay registered here, for the machines still on 26.04 (scripts/own-deps.py --check reads these lines):
+dropped: openssl (packaging/openssl4, removed in a098e2b: Ubuntu 26.10 has libssl4 itself; libssl4 4.0.3-1ubuntu1~smallgearlab26.04.1 stays, built from 0e6d478)

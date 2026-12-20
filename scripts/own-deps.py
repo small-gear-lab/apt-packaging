@@ -9,7 +9,8 @@ of its binary packages). --order prints a build order (a topological order of th
 for graphviz. --check compares what is declared (packaging/<dir>/own-build-deps, the source of truth for the build order)
 with what is registered and with the Build-Depends of the debian/control files, and exits 1 on any difference.
 A release whose repository has a FROZEN file (repos/small-gear-lab/<release>/FROZEN) is not built for any more: --check does not fail on what is
-missing from it, only on what is registered there and not declared, and on the rest.
+missing from it, only on what is registered there and not declared, and on the rest. A line `dropped: <source> (...)` of the FROZEN file names a
+source whose recipe was removed while its packages stay registered in that release (they still serve the machines on it): it is not reported.
 Names that only one side knows are reported at the end, so that a package that is registered but has no debian/control
 (a repack with a build.sh) is visible as such: its Build-Depends cannot be read from here.
 """
@@ -49,7 +50,10 @@ ap.add_argument('--order', action='store_true')
 ap.add_argument('--check', action='store_true')
 a = ap.parse_args()
 
-frozen = os.path.exists(os.path.join(here, 'repos', 'small-gear-lab', a.release, 'FROZEN'))
+frozen_file = os.path.join(here, 'repos', 'small-gear-lab', a.release, 'FROZEN')
+frozen = os.path.exists(frozen_file)
+# `dropped: <source> (...)`: the recipe is gone, the packages stay registered in the frozen release
+dropped = set(re.findall(r'(?m)^dropped:\s*(\S+)', open(frozen_file).read())) if frozen else set()
 
 # 1. what is registered: binary package -> source, and its Depends
 # the release's own repository, and `stable`, the one for packages that do not depend on a release
@@ -133,7 +137,7 @@ for d in sorted(os.listdir(f'{here}/packaging')):
             declared_in[src] = d
 
 def check():
-    for src in sorted(ours_src - set(declared)):
+    for src in sorted(ours_src - set(declared) - dropped):
         problems.append(f'{src}: registered in {a.release} but declared in no packaging/*/own-build-deps')
     for src in sorted(set(declared) - ours_src):
         if frozen:   # nothing is registered for a frozen release any more: a source that was never built for it is not a problem
@@ -176,6 +180,8 @@ if a.check:
         print('FAIL ' + line)
     if frozen:
         print(f'{a.release} is frozen: what is not registered in it is not checked')
+        for src in sorted(dropped):
+            print(f'{a.release}: {src} is registered and its recipe is dropped (FROZEN)' + ('' if src in ours_src else ', but it is not registered: take the line out of FROZEN'))
     kn = sum(1 for s in declared if s in control_of)
     print(f'{len(declared)} sources declared in {len(set(declared_in.values()))} directories; '
           f'{kn} compared with a debian/control, {len(declared) - kn} declared only')
