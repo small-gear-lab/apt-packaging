@@ -1,6 +1,6 @@
 Types: deb
 URIs: http://apt.small-gear-lab.com/
-Suites: resolute resolute-testing
+Suites: stonking stonking-testing
 Components: main
 Signed-By: @HOME@/.local/share/apt/pubkeys/small-gear-lab.asc
 

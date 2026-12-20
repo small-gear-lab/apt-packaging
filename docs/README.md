@@ -15,7 +15,7 @@ To reproduce the setup elsewhere, see `../system/README.md` (the files that live
 
 | Where | What |
 |---|---|
-| `/etc/apt/sources.list.d/small-gear-lab.sources` | `file:` URI of `repos/small-gear-lab/resolute`, `Suites: resolute resolute-testing`, `Signed-By` = the public key above |
+| `/etc/apt/sources.list.d/small-gear-lab.sources` | `file:` URI of `repos/small-gear-lab/stonking`, `Suites: stonking stonking-testing`, `Signed-By` = the public key above |
 | `/etc/apt/preferences.d/small-gear-lab` | lowers the ESM pin (510 -> 500) for the kitty packages and rclone only, so that they compete on version |
 | `~/.local/bin/sgl-reprepro` | runs reprepro with the signing passphrase supplied from a password manager |
 | `~/.local/bin/pinentry-secret-tool` | pinentry for rbw: answers the master password from the desktop keyring |
@@ -33,7 +33,7 @@ and `pool/`. The signing key and `pubkeys/small-gear-lab.asc` are shared. This i
   version suffix is for, see "Version rules".)
 - **A machine reads the suites of its own release.** `/etc/apt/sources.list.d/small-gear-lab.sources` names `http://apt.small-gear-lab.com/`
   (`sgl-apt-serve` serves the repositories of every release as one: `/dists/<suite>` from the repository that has the suite, `/pool` from the first
-  that has the file) and the two suites of its own release (`Suites: resolute resolute-testing`). Packages built for another release are never
+  that has the file) and the two suites of its own release (`Suites: stonking stonking-testing`). Packages built for another release are never
   candidates there. The URI does not name a release, so that `do-release-upgrade --allow-third-party` can move the suites to the next release and
   find `<URI>/dists/<new suite>/Release` (`docs/release-upgrade.md`).
 - **`sgl-reprepro` picks the repository** of `$SGL_REPREPRO_RELEASE`, else of the codename of the machine it runs on

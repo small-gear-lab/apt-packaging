@@ -1,6 +1,6 @@
 Types: deb
-URIs: file://@HOME@/.local/share/apt/repos/small-gear-lab/resolute
-Suites: resolute resolute-testing
+URIs: file://@HOME@/.local/share/apt/repos/small-gear-lab/stonking
+Suites: stonking stonking-testing
 Components: main
 Signed-By: @HOME@/.local/share/apt/pubkeys/small-gear-lab.asc
 
