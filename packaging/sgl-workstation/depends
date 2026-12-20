@@ -51,7 +51,7 @@ storytold-craft-fonts
 
 # --- ours: vendors' .deb files taken as they are (packaging/discord, packaging/obsidian; docs/vendor-debs.md)
 discord  [desktop]
-obsidian
+obsidian  [desktop]
 
 # --- ours: kernel module, curl
 v4l2loopback-dkms  [desktop]

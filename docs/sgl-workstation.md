@@ -12,7 +12,7 @@ Since 1.21 one source makes four packages, by the mark after a name in the lists
 | Package | Depends on |
 |---|---|
 | `sgl-workstation-common` | the names with no mark: what every kind of machine needs (the command line tools, development files, LLVM, curl, fonts, the input method, kitty, neovim, neovide) |
-| `sgl-workstation-desktop` | `-common` and the names marked `[desktop]`: what only Ubuntu on its own hardware needs (COSMIC, `v4l2loopback-dkms`, `mainline`, `libinput-gestures`, OBS, PipeWire, the iOS device tools, `discord`, `vlc`, `wireshark`, `onedrive`; in `Recommends` the desktop applications of vendors, which run on the Windows side under WSL) |
+| `sgl-workstation-desktop` | `-common` and the names marked `[desktop]`: what only Ubuntu on its own hardware needs (COSMIC, `v4l2loopback-dkms`, `mainline`, `libinput-gestures`, OBS, PipeWire, the iOS device tools, `discord`, `obsidian`, `vlc`, `wireshark`, `onedrive`; in `Recommends` the desktop applications of vendors, which run on the Windows side under WSL) |
 | `sgl-workstation-wsl` | `-common` and the names marked `[wsl]`: what only Ubuntu under WSL needs (none yet) |
 | `sgl-workstation` | `sgl-workstation-desktop \| sgl-workstation-wsl`: the choice of the kind of machine |
 

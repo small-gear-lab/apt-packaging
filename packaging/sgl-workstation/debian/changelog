@@ -1,3 +1,9 @@
+sgl-workstation (1.22~smallgearlab26.04.1) resolute; urgency=medium
+
+  * obsidian moves to sgl-workstation-desktop: under WSL it is the application of the Windows side that is used.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 20 Dec 2026 19:10:00 +0900
+
 sgl-workstation (1.21~smallgearlab26.04.1) resolute; urgency=medium
 
   * Split by the kind of machine. sgl-workstation-common has what every machine needs, sgl-workstation-desktop adds what only a
