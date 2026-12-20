@@ -25,7 +25,8 @@ repositories hold repacks of software that may not be redistributed.)
    `pool/` path with different content (a package that is in both `resolute` and `stonking` with a version that has no release in it is a `stable` package
    by the rules above, or it gets the release in its version).
 2. `Prompt=normal` in `/etc/update-manager/release-upgrades` (`lts` only offers the next LTS).
-3. On a text console, in `tmux`, with the language set to English (the console has no Japanese font):
+3. On a text console, in `tmux`, with the language set to English (the Linux console cannot show Japanese,
+   whatever the font: a console font holds 512 glyphs at most and no wide characters):
    `sudo env LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 LANGUAGE=en_US:en do-release-upgrade --allow-third-party`.
    Keep a root shell and `tail -f /var/log/dist-upgrade/main.log` in a second pane.
    Before it: every update installed (otherwise it stops at once: `Please install all available updates`), and **the Ubuntu Pro ESM sources switched
@@ -37,6 +38,26 @@ repositories hold repacks of software that may not be redistributed.)
    ended, `x` closes the window. Answer `n` there to rehearse with the real upgrader: it restores the sources and the machine is as before.
 4. Afterwards: the `stable` entry and the other sources that the upgrader switched off (`*.sources.distUpgrade`), the `resolute-testing` suite
    (now `stonking-testing`), and the third-party sources whose suite has no new release yet (keep the old suite name: a suite is only a name).
+
+## A machine under WSL
+
+The same way, with what WSL changes:
+
+- **The terminal is Windows Terminal** (`wsl.exe`), not a console and not kitty: kitty runs on WSLg (Weston, Xwayland, fcitx5), which the upgrade
+  replaces under it. Windows Terminal shows Japanese, so the locale is not fixed to English (step 3 does that only because the Linux console
+  cannot show Japanese at all): `sudo do-release-upgrade --allow-third-party`. The upgrader runs in its own GNU screen window: after a lost connection,
+  `sudo screen -r` takes it back.
+- **A copy of the whole distribution first**: in PowerShell, `wsl --shutdown`, then `wsl --export Ubuntu <file>.tar`. `wsl --import` brings it back.
+- **No end of the instance during the upgrade**: no `wsl --shutdown`, no closing of the last Windows Terminal window (WSL stops an instance that no
+  terminal uses), no restart or sleep of Windows.
+- Before it, besides step 3: every update installed (`sudo apt full-upgrade`; not while a container build runs, because an update of `docker-ce` or
+  `containerd.io` restarts dockerd), and `sgl-apt-serve@<user>` active with `http://apt.small-gear-lab.com/dists/<new suite>/InRelease` answering.
+  There is no Ubuntu Pro to switch off: the machine is detached (`pro detach`) and the ESM sources are removed.
+- **No restart from the inside**: answer `N` to the restart at the end, then `wsl --shutdown` in PowerShell and open the distribution again. The
+  line of `apt.small-gear-lab.com` comes back into `/etc/hosts` by the drop-in of `sgl-apt-serve@.service` (`system/README.md`).
+- Afterwards, step 4 (the `stable` entry and `<new suite>-testing`: `system/apt/small-gear-lab.sources.in` with the new codename), a look at the suite of
+  `docker.sources` (the upgrader moves it; Docker has had a `stonking` suite since before the release), and
+  `sudo apt install sgl-workstation-wsl sgl-workstation`, which names what the new release does not have.
 
 ## Rehearsal, without touching the machine
 
