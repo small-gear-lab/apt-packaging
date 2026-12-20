@@ -125,11 +125,13 @@ source to `~/.cache/sgl-build/<to>/status.tsv`; a failure does not stop the run,
 `sgl-workstation` is last.
 
 **A machine whose repositories are empty** (a second machine, set up from this tree: the generated repositories are not kept) has nothing registered to start
-from. `scripts/release-plan.py --from declared --to stonking --skip cosmic --run` takes every source that a `packaging/*/own-build-deps` declares instead,
+from. `scripts/release-plan.py --from declared --to stonking --run` takes every source that a `packaging/*/own-build-deps` declares instead,
 in the order of `scripts/own-deps.py --order --declared`. A directory whose `build.sh` says `Suite: stable` in its header goes to `stable` and is built in the
 container of the machine's own release (`--stable-release`), so that a changelog written for that release keeps its plain `~smallgearlab<N>`
 (`build-in-release.sh` leaves a changelog whose distribution is `stable` as it is in every release). `--skip` takes packaging directories as well as sources:
-`--skip cosmic` leaves out COSMIC, which a machine under WSL does not need. The Rust builds need `sgl-cargo` on the host (the `crates` step, `cargo install --path`
+`--skip cosmic` leaves out COSMIC. What a machine never builds (a machine under WSL needs no desktop: COSMIC, the kernel modules, the devices, the
+applications of the Windows side) is written down on that machine, outside this tree: `${XDG_CONFIG_HOME:-~/.config}/sgl-apt-packaging.d/*.conf`, one source or
+packaging directory a line, `#` comments; the plan names what it leaves out for that reason (`skipped on this machine`). The Rust builds need `sgl-cargo` on the host (the `crates` step, `cargo install --path`
 of the sgl-cargo repository) and `sgl-rust-<version>` installed from `stable`.
 
 ## Frozen releases

@@ -13,6 +13,7 @@ at the destinations below.
 | `apt/small-gear-lab.sources.in` | `/etc/apt/sources.list.d/small-gear-lab.sources` | the repository as an apt source, over http from `sgl-apt-serve` (`@HOME@` is replaced) |
 | `apt/small-gear-lab-file.sources.in` | the same | the repository as a `file:` source: for a machine without `sgl-apt-serve` (`do-release-upgrade` switches it off) |
 | `systemd/sgl-apt-serve@.service.d/wsl-hosts.conf` | `/etc/systemd/system/sgl-apt-serve@.service.d/` | under WSL only: puts the line of `apt.small-gear-lab.com` back into `/etc/hosts`, which WSL writes again at every start, before the server starts |
+| (none: written on each machine) | `~/.config/sgl-apt-packaging.d/*.conf` | what this machine never builds (`scripts/release-plan.py`): one source or packaging directory a line; under WSL, the desktop (`docs/README.md`) |
 | `apt/preferences.d/small-gear-lab` | `/etc/apt/preferences.d/small-gear-lab` | lowers Ubuntu ESM's pin for the kitty packages and rclone only, and keeps Synaptics' own evdi from being installed (ours repacks it with a patch) |
 
 ## Installing

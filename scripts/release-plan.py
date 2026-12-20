@@ -16,6 +16,9 @@ The steps of a directory come from the first lines of its build.sh (`build.sh fe
 `includedeb stable`) in its header goes to the repository `stable`, built once in the container of --stable-release (default: the
 release of this machine, so that a changelog written for it keeps its plain `~smallgearlab<N>`); the others go to <to>.
 --skip takes source names and packaging directories (--skip cosmic leaves out every component of COSMIC).
+What this machine never builds is written down outside the tree, in ${XDG_CONFIG_HOME:-~/.config}/sgl-apt-packaging.d/*.conf (every file, in
+the order of their names): one source or packaging directory a line, `#` starts a comment. It is left out like --skip, and the plan says so
+(`# <source>: skipped on this machine (<file>)`). A machine under WSL, for one, needs no desktop (docs/README.md).
 """
 import argparse, glob, os, re, subprocess, sys, time
 
@@ -113,6 +116,17 @@ def declared_order():
     out = subprocess.run([os.path.join(here, "scripts", "own-deps.py"), "--order", "--declared"], capture_output=True, text=True, check=True).stdout
     return [(int(m.group(1)), m.group(2).split()) for m in (re.match(r"(\d+): (.*)", l) for l in out.splitlines()) if m]
 
+def machine_skips():
+    """what this machine never builds: name (source or packaging directory) -> the file that says so"""
+    conf = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "sgl-apt-packaging.d")
+    out = {}
+    for f in sorted(glob.glob(os.path.join(conf, "*.conf"))):
+        for line in open(f):
+            name = line.split("#", 1)[0].strip()
+            if name:
+                out.setdefault(name, f.replace(os.path.expanduser("~"), "~", 1))
+    return out
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--from", dest="src", default="resolute", help="a release, or `declared`: every declared source (see above)")
@@ -132,6 +146,7 @@ def main():
     in_stable = packages("stable", "stable")
     only = set(filter(None, a.only.split(",")))
     skip = set(filter(None, a.skip.split(",")))
+    mskip = machine_skips()
     plan = []
     levels = declared_order() if all_declared else order()
     # the metapackage depends on everything and is needed by nothing to build: last
@@ -146,6 +161,10 @@ def main():
             why = skipped_for(dirs[s], a.to)
             if why:
                 print(f"# {s}: not built for {a.to}: {why}", file=sys.stderr)
+                continue
+            m = mskip.get(s) or mskip.get(dirs[s])
+            if m:
+                print(f"# {s}: skipped on this machine ({m})", file=sys.stderr)
                 continue
             if all_declared and stable_dir(dirs[s]):
                 suite, done = "stable", s in in_stable
