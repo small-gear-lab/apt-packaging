@@ -1,8 +1,8 @@
 #!/bin/bash
-# Build the gemini-api-cli deb from a tag of https://github.com/google-gemini/gemini-api-cli. Suite: resolute.
+# Build the gemini-api-cli deb from a tag of https://github.com/google-gemini/gemini-api-cli. Suite: stonking.
 #
 # Usage: build.sh [--no-clean] [version]
-#        build.sh                 ->  builds 0.7.0 with the debian/ in this directory
+#        build.sh                 ->  builds 0.8.0 with the debian/ in this directory
 #        build.sh --no-clean      ->  keeps the work tree
 #
 # What it does:
@@ -26,7 +26,7 @@ for a in "$@"; do
     if [ "$a" = --no-clean ]; then noclean=1; else args+=("$a"); fi
 done
 set -- ${args[@]+"${args[@]}"}
-version=${1:-0.7.0}
+version=${1:-0.8.0}
 repo=google-gemini/gemini-api-cli
 dl=${XDG_CACHE_HOME:-$HOME/.cache}/gemini-api-cli-dl/dl
 root=${XDG_CACHE_HOME:-$HOME/.cache}/gemini-api-cli-dl/build
