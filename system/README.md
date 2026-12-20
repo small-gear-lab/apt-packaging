@@ -12,6 +12,7 @@ at the destinations below.
 | `gnupg/gpg-agent.conf` | `~/.gnupg/gpg-agent.conf` | `allow-preset-passphrase`, so that gpg-preset-passphrase can seed the cache |
 | `apt/small-gear-lab.sources.in` | `/etc/apt/sources.list.d/small-gear-lab.sources` | the repository as an apt source, over http from `sgl-apt-serve` (`@HOME@` is replaced) |
 | `apt/small-gear-lab-file.sources.in` | the same | the repository as a `file:` source: for a machine without `sgl-apt-serve` (`do-release-upgrade` switches it off) |
+| `systemd/sgl-apt-serve@.service.d/wsl-hosts.conf` | `/etc/systemd/system/sgl-apt-serve@.service.d/` | under WSL only: puts the line of `apt.small-gear-lab.com` back into `/etc/hosts`, which WSL writes again at every start, before the server starts |
 | `apt/preferences.d/small-gear-lab` | `/etc/apt/preferences.d/small-gear-lab` | lowers Ubuntu ESM's pin for the kitty packages and rclone only, and keeps Synaptics' own evdi from being installed (ours repacks it with a patch) |
 
 ## Installing
@@ -24,6 +25,8 @@ cat system/gnupg/gpg-agent.conf >> ~/.gnupg/gpg-agent.conf && gpgconf --kill gpg
 sed "s|@HOME@|$HOME|g" system/apt/small-gear-lab-file.sources.in | sudo tee /etc/apt/sources.list.d/small-gear-lab.sources
 sudo apt-get update && sudo apt-get install sgl-apt-serve
 echo '127.0.0.80 apt.small-gear-lab.com' | sudo tee -a /etc/hosts     # the name that only this machine resolves
+# under WSL (/etc/hosts is made again at every start): the drop-in that puts the line back
+sudo install -D -m 644 system/systemd/sgl-apt-serve@.service.d/wsl-hosts.conf /etc/systemd/system/sgl-apt-serve@.service.d/wsl-hosts.conf
 sudo systemctl enable --now sgl-apt-serve@$USER                       # serves ~/.local/share/apt/repos/small-gear-lab on 127.0.0.1:8199
                                                                       # and sends port 80 of 127.0.0.80 to it (nftables): port 80 is not taken
 sed "s|@HOME@|$HOME|g" system/apt/small-gear-lab.sources.in | sudo tee /etc/apt/sources.list.d/small-gear-lab.sources
