@@ -1,3 +1,11 @@
+fdk-aac (3.0.0-1~smallgearlab26.10.2) stonking; urgency=medium
+
+  * debian/control: debhelper-compat (= 14), as Ubuntu 26.10 has debhelper 14: the control file names no ${misc:Depends} and
+    ${shlibs:Depends}, which only compatibility level 14 adds by itself, so with 13 libfdk-aac2 and libfdk-xhe-aac0 were built with no
+    Depends at all.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 20 Dec 2026 23:35:12 +0900
+
 fdk-aac (3.0.0-1~smallgearlab26.04.1) resolute; urgency=medium
 
   * Rebuilt for Ubuntu 26.04 from the archive of the upstream release (https://github.com/mstorsjo/fdk-aac/archive/refs/tags/v3.0.0.tar.gz) with the debian/ of the

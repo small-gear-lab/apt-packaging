@@ -7,7 +7,7 @@ Build-Depends:
  appstream,
  cmake (>= 3.13),
  dbus-daemon <!nocheck>,
- debhelper-compat (= 13),
+ debhelper-compat (= 14),
  dh-exec,
  extra-cmake-modules,
  gettext,

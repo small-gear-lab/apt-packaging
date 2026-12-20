@@ -1,3 +1,11 @@
+fcitx5 (5.1.25-2~smallgearlab26.10.2) stonking; urgency=medium
+
+  * debian/control: debhelper-compat (= 14) again, as in Debian: Ubuntu 26.10 has debhelper 14. Debian dropped the explicit
+    ${misc:Depends} and ${shlibs:Depends} with level 14, which adds them by itself; with 13, fcitx5, fcitx5-modules and the
+    libraries were built without the dependencies on the libraries they link against.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Sun, 20 Dec 2026 23:35:12 +0900
+
 fcitx5 (5.1.25-2~smallgearlab26.04.1) resolute; urgency=medium
 
   * Rebuild of Debian's 5.1.25-2 for Ubuntu 26.04 (resolute).

@@ -4,7 +4,7 @@ Maintainer: Christian Marillat <marillat@deb-multimedia.org>
 Bugs: mailto:marillat@deb-multimedia.org
 Homepage: https://github.com/mstorsjo/fdk-aac
 Standards-Version: 4.7.4
-Build-Depends: debhelper-compat (= 13), cmake, ninja-build,
+Build-Depends: debhelper-compat (= 14), cmake, ninja-build,
 
 Package: libfdk-aac2
 Architecture: any
