@@ -93,6 +93,11 @@ systemctl cat oxihead | head -3                                               # 
 
 While the service is down, nothing is redirected: HTTPS goes out directly (and a host that needs the header gets a 401), for a few seconds.
 
+Done on one machine on 2026-12-22, with these checks first, and nothing was changed unless all of them held: the unit of `/etc` equals the one of the package once its two paths
+are turned back, `/etc/oxihead/redirect.nft` and `/etc/sysusers.d/oxihead.conf` equal the packaged files byte for byte. The four files that go away were copied first
+(`cmp` against the originals), and a start that did not come up would have put them back. The service was down for about two seconds; the unit, the binary and the
+enable link are the package's now; the CA in `/var/lib/oxihead` has the same fingerprint (the configuration names it, and the journal has no `created a new CA`).
+
 ## Depends
 
 `libc6 (>= 2.34)` and `libgcc-s1 (>= 4.2)`: the highest symbol version the binary uses is `GLIBC_2.34` (checked with `objdump -T`), which is what `dpkg-shlibdeps`
