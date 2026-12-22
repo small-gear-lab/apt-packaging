@@ -103,4 +103,7 @@ system unit runs `nft`. `Suggests: libnss3-tools`: `certutil` is how Chrome and 
 
 No manual page (lintian: `no-manual-page`; the README is the documentation). The package is in `sgl-workstation-common` (no mark in `depends`: every kind of machine can
 use it). The unit and the sysusers line were tried in a clean container of 26.10 without systemd (the user is made, nothing is enabled), not on a clean machine with
-systemd. The restart of a running proxy in the postinst has been read, not yet run.
+systemd: that a fresh install does not start the unit is read from the generated scripts, not seen. What was seen, on a machine whose transparent proxy was installed by
+hand and running: upgrading from `26.10.2` restarted the active service once (stopped and started within the same second, the redirect back at once), the unit in
+`/etc/systemd/system` still won (`systemctl cat` names it), `ExecStart` stayed `/usr/local/bin/oxihead`, the user `oxihead` kept its uid, and the symlink of the
+enable that the administrator had made was not touched.
