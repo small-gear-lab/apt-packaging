@@ -48,7 +48,7 @@ symbols file of their own (it would bind other packages to a flavour).
 
 ## The Rustls flavour
 
-- TLS by Rustls (`rustls-ffi-quic`, packages `librustls-quic0.15.7` and `-dev`), HTTP/3 by ngtcp2 with the helper
+- TLS by Rustls (`rustls-ffi-quic`, packages `librustls-quic0.15.8` and `-dev`), HTTP/3 by ngtcp2 with the helper
   `libngtcp2-crypto-rustls` (see `packaging/ngtcp2-crypto-rustls`). **Encrypted Client Hello** works, over HTTP/3 too.
 - **None of the OpenSSL-only options** (`--enable-proxy-http3`, `--with-ca-fallback`). (NTLM is gone upstream since 8.24.0.) The CA is `/etc/ssl/certs/ca-certificates.crt`, read at run time.
 - **`--pinnedpubkey` works**, over TCP and over HTTP/3 (`rustls-pinned-public-key.patch`, and `-quic.patch` for HTTP/3:
@@ -59,7 +59,7 @@ symbols file of their own (it would bind other packages to a flavour).
   `configure` names (`--with-ca-path`, `/etc/ssl/certs`) is not, as it holds what the bundle holds and would add to the
   CAs that `--cacert` chose. As with OpenSSL, `--capath` adds to the default bundle; `--cacert X --capath Y` trusts X and Y.
 - No session resumption and no 0-RTT over QUIC yet: every connection does the full handshake.
-- `curl -V` says `rustls-ffi/0.15.7/rustls/0.23.46/aws-lc-rs ... ngtcp2/1.16.0 nghttp3/1.12.0`, features `ECH HTTP3`.
+- `curl -V` says `rustls-ffi/0.15.8/rustls/0.23.49/aws-lc-rs ... ngtcp2/1.24.0 nghttp3/1.17.0`, features `ECH HTTP3`.
 - The patches are `debian/patches/rustls-http3-ngtcp2-quic.patch` (9 files), `rustls-capath.patch` and
   `rustls-pinned-public-key.patch` (both in `lib/vtls/rustls.c`; the second also in `rustls.h` and `vquic-tls.c`) and
   `rustls-pinned-public-key-quic.patch` (`vquic-tls.c`). The first splits `cr_build_config()` out of
@@ -171,7 +171,7 @@ curl 8.24.0 removed its own SHA-256 ("removed local crypto implementations") and
 `Curl_sha256it()` then returns `CURLE_NOT_BUILT_IN`, which broke every `--pinnedpubkey sha256//` pin (the error was 4
 instead of 90 for a mismatch, and a right pin failed too), and leaves Digest SHA-256 and AWS SigV4 without a hash.
 
-`rustls-sha256.patch` uses the SHA-256 of `librustls-quic` (0.15.7+quic4: `rustlsq_default_crypto_provider_sha256_start`
+`rustls-sha256.patch` uses the SHA-256 of `librustls-quic` (0.15.8+quic1: `rustlsq_default_crypto_provider_sha256_start`
 and `rustlsq_sha256_context_{update,finish,free}`, the hash of the TLS 1.3 cipher suites of aws-lc-rs) as one more
 backend of `lib/sha256.c`. `configure` looks for the function (`HAVE_RUSTLSQ_DEFAULT_CRYPTO_PROVIDER_SHA256_START`);
 **check `checking for rustlsq_default_crypto_provider_sha256_start... yes` in the log of the Rustls build**: with `no`

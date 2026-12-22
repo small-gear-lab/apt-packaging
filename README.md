@@ -23,7 +23,7 @@ Packages built here:
 - `rustls-ffi-quic` (`librustls-quic`): rustls-ffi with a C API over `rustls::quic`, from
   <https://github.com/small-gear-lab/rustls-ffi-quic>, and `ngtcp2-crypto-rustls`, the ngtcp2 helper that uses
   it. Both are what the Rustls flavour of curl needs for HTTP/3.
-- `rustls-ffi` 0.15.7 as upstream has it (not used by the packages above)
+- `rustls-ffi` 0.15.8 as upstream has it (not used by the packages above)
 - `mozc` 3.35.6354 with the UT dictionaries merged into the system dictionary (`mozc-server`, `mozc-data`,
   `mozc-utils-gui`, `fcitx5-mozc`, `fcitx-mozc-data`, `ibus-mozc`, `emacs-mozc`, `emacs-mozc-bin`), built with Bazel from
   the `debian/` of phoepsilonix/mozc-deb; no fcitx4 package. Ubuntu has 2.29 without UT dictionaries
