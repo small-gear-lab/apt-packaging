@@ -6,7 +6,7 @@
 #   build.sh build [--no-clean]   download evdi <synaptics-version> (default below) with apt, check that the version is
 #                                 the one asked for, apply the patches in patches/ to the DKMS source in the package
 #                                 (usr/src/evdi-<upstream>/), change the version to <synaptics-version>+smallgearlab<N>
-#                                 (N: REVISION in the environment, default 1) and pack it again with dpkg-deb. The deb
+#                                 (N: REVISION in the environment, default 2) and pack it again with dpkg-deb. The deb
 #                                 ends up in ~/.cache/evdi-dl/out/. Nothing is compiled here: the package builds the
 #                                 module with DKMS when it is installed, for every kernel that has headers.
 #                                 --no-clean is accepted and does nothing (there is nothing to keep).
@@ -26,7 +26,7 @@ cmd=${1:-}
 [ "$cmd" = build ] || { echo "usage: $0 build [--no-clean]   (see --help)" >&2; exit 2; }
 syn_version=${SYNAPTICS_VERSION:-1.15.1-197}
 upstream=${syn_version%-*}
-revision=${REVISION:-1}
+revision=${REVISION:-2}
 new_version="${syn_version}+smallgearlab${revision}"
 
 root=${XDG_CACHE_HOME:-$HOME/.cache}/evdi-dl
