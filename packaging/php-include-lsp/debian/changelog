@@ -1,3 +1,10 @@
+php-include-lsp (0.4.0-1~smallgearlab26.10.1) stonking; urgency=medium
+
+  * Upstream 0.4.0: an <img> of 1x1 (or 0x0, or hidden) of another host is a script tag record of kind beacon-pixel, so that find_js_tags finds the
+    measurement pixels of a template as well.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Wed, 16 Dec 2026 15:00:00 +0900
+
 php-include-lsp (0.3.3-1~smallgearlab26.04.1) resolute; urgency=medium
 
   * Upstream 0.3.3: pages_of lists every page of a template or PHP file, with a cursor that is the path of the last page.
