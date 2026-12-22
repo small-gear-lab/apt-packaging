@@ -1,3 +1,10 @@
+sgl-workstation (1.23~smallgearlab26.04.1) resolute; urgency=medium
+
+  * oxihead (our proxy that rewrites HTTP request headers per domain, with a PAC file for browsers; our own project) joins sgl-workstation-common, with no mark:
+    every kind of machine can use it. It was built by hand with cargo install until it became a package of its own.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Tue, 22 Dec 2026 12:20:21 +0900
+
 sgl-workstation (1.22~smallgearlab26.04.1) resolute; urgency=medium
 
   * obsidian moves to sgl-workstation-desktop: under WSL it is the application of the Windows side that is used.
