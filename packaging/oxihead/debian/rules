@@ -20,11 +20,37 @@ override_dh_auto_install:
 	install -D -m 0755 target/release/oxihead debian/oxihead/usr/bin/oxihead
 	install -D -m 0644 contrib/oxihead.service debian/oxihead/usr/lib/systemd/user/oxihead.service
 	install -D -m 0644 config.example.toml debian/oxihead/usr/share/doc/oxihead/examples/config.example.toml
+	# The transparent mode: the unit of the system service (a user of its own, an nftables redirect of TCP 443 for as long as it runs) is upstream's
+	# contrib/transparent/oxihead.service with two paths of the package: the binary in /usr/bin, the redirect in /usr/share/oxihead. The build fails when
+	# upstream's file no longer has the text that is replaced, instead of shipping a unit that points at /usr/local.
+	grep -q '^ExecStart=/usr/local/bin/oxihead ' contrib/transparent/oxihead.service
+	grep -q '^ExecStartPost=+/usr/sbin/nft -f /etc/oxihead/redirect.nft$$' contrib/transparent/oxihead.service
+	install -d debian/oxihead/usr/lib/systemd/system
+	sed -e 's#^ExecStart=/usr/local/bin/oxihead #ExecStart=/usr/bin/oxihead #' \
+	    -e 's#^ExecStartPost=+/usr/sbin/nft -f /etc/oxihead/redirect.nft$$#ExecStartPost=+/usr/sbin/nft -f /usr/share/oxihead/redirect.nft#' \
+	    contrib/transparent/oxihead.service > debian/oxihead/usr/lib/systemd/system/oxihead.service
+	chmod 0644 debian/oxihead/usr/lib/systemd/system/oxihead.service
+	grep -q '^ExecStart=/usr/bin/oxihead ' debian/oxihead/usr/lib/systemd/system/oxihead.service
+	grep -q ' /usr/share/oxihead/redirect.nft$$' debian/oxihead/usr/lib/systemd/system/oxihead.service
+	! grep -q '/usr/local' debian/oxihead/usr/lib/systemd/system/oxihead.service
+	install -D -m 0644 contrib/transparent/redirect.nft debian/oxihead/usr/share/oxihead/redirect.nft
+	# the user of the unit: dh_installsysusers installs debian/oxihead.sysusers as /usr/lib/sysusers.d/oxihead.conf
+	install -m 0644 contrib/transparent/oxihead.sysusers debian/oxihead.sysusers
 
 # A unit of the user, not of the system. By default dh_installsystemduser adds `deb-systemd-helper --user enable` to the postinst, which turns the
 # unit on for every user of the machine (a symlink in /etc/systemd/user/default.target.wants/). A user with no configuration would then have a service
 # that fails and restarts every few seconds, and a proxy that decrypts HTTPS would be on without anyone having asked. Each user enables it.
 override_dh_installsystemduser:
 	dh_installsystemduser --no-enable
+
+# The system service of the transparent mode takes every HTTPS connection of the machine, so the package puts it in place and leaves it alone: it is not
+# enabled and not started at install (--no-enable does not stop a start: --no-start does), and an upgrade does not stop it (--no-stop-on-upgrade; the
+# postinst restarts it after an upgrade, when it was running, see debian/oxihead.postinst).
+override_dh_installsystemd:
+	dh_installsystemd --no-enable --no-start --no-stop-on-upgrade
+
+# dh_installsysusers is not in the sequence of compat 13.
+execute_after_dh_installsystemd:
+	dh_installsysusers
 
 override_dh_dwz:

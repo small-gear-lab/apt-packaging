@@ -1,3 +1,26 @@
+oxihead (0.1.0+git20261222.bdce2da-1~smallgearlab26.10.1) stonking; urgency=medium
+
+  * A new snapshot, commit bdce2da of https://github.com/small-gear-lab/oxihead
+    (Cargo.toml still says 0.1.0; upstream has no tags). It can run as a
+    transparent proxy for the whole machine: `listen_tls` takes a list of
+    addresses, and a connection that is not decrypted (a host in `bypass` or
+    outside `ca_domains`, no SNI, not TLS) is passed on to the address it was
+    going to. The explicit proxy and the PAC file are as before.
+  * The transparent mode is in the package: the system unit
+    /usr/lib/systemd/system/oxihead.service (upstream's contrib/transparent
+    unit, with the binary in /usr/bin and the redirect in
+    /usr/share/oxihead/redirect.nft), the user `oxihead` (sysusers.d) and the
+    nftables redirect of TCP 443. Nothing is enabled or started by the
+    installation: the unit takes every HTTPS connection of the machine, and
+    --no-enable alone would have started it (--no-start as well). An upgrade
+    does not stop it; the postinst restarts it when it was running. nftables
+    is a Recommends. The build fails if upstream's unit no longer has the two
+    paths that are replaced.
+  * socket2 is a dependency of its own now; it was in Cargo.lock already, as
+    one of tokio's.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Tue, 22 Dec 2026 12:17:51 +0900
+
 oxihead (0.1.0+git20261218.fb22251-1~smallgearlab26.10.2) stonking; urgency=medium
 
   * The unit is no longer enabled at install. dh_installsystemduser had added

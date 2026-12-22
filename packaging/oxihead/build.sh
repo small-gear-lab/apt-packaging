@@ -17,6 +17,6 @@ here=$(cd "$(dirname "$0")" && pwd)
 name=oxihead
 repo=small-gear-lab/oxihead
 ref_mode=commit
-default_version=fb22251222e139ac2ac610aeef955171fe38342d
+default_version=bdce2dabac208b3cdf4db073b5d60d22effe3707
 . "$here/../../scripts/lib/rust-tool.sh"
 rust_tool_main "$@"

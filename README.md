@@ -54,7 +54,8 @@ Packages built here:
 - `chatwork-cli` (snapshot 0.1.0+git): the Chatwork command line client of small-gear-lab/chatwork-cli, built with Ubuntu's Rust and
   the crates of its Cargo.lock; `chatwork` and `cw` (`docs/chatwork-cli-build.md`)
 - `oxihead` (snapshot 0.1.0+git): our proxy that rewrites HTTP request headers per domain (HTTP/1.1, HTTP/2 and HTTP/3; a PAC file for browsers; a CA limited
-  by name constraints), built with Ubuntu's Rust and the crates of its Cargo.lock; `/usr/bin/oxihead` and a systemd user unit (`docs/oxihead-build.md`)
+  by name constraints), built with Ubuntu's Rust and the crates of its Cargo.lock; `/usr/bin/oxihead`, a systemd user unit, and the system unit of its transparent
+  mode (a user of its own, an nftables redirect of TCP 443; nothing is enabled or started by the installation; `docs/oxihead-build.md`)
 - `php-include-lsp` 0.2.0: our own include-aware front-end for Intelephense, with the daemon, the MCP servers and the analysis of script tags (`js-tags-scan`, `js-lsp-proxy`), built from the tag
   with Ubuntu's Rust (six programs in `/usr/bin`; `docs/php-include-lsp-build.md`)
 - `mcp-language-server` 0.1.1: isaacphi's MCP server for language servers, built from the tag with Ubuntu's Go (static binary;

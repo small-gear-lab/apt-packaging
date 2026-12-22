@@ -10,6 +10,7 @@ Rules-Requires-Root: no
 Package: oxihead
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends}
+Recommends: nftables
 Suggests: libnss3-tools
 Description: local proxy that rewrites HTTP request headers per domain
  A man-in-the-middle proxy for your own machine: for the hosts that have a
@@ -17,6 +18,14 @@ Description: local proxy that rewrites HTTP request headers per domain
  headers, and forwards the request. It speaks HTTP/1.1 and HTTP/2 over TCP and
  HTTP/3 over QUIC (rustls, quinn), serves a PAC file so that a browser sends
  only those hosts through it, and can limit its own certificate authority to
- given domains with name constraints. The systemd user unit is
- oxihead.service. libnss3-tools (certutil) is how Chrome and Edge are told to
- trust the certificate authority.
+ given domains with name constraints.
+ .
+ It runs in two ways. As a service of a user (the systemd user unit
+ oxihead.service), a browser or a program is pointed at it. As a transparent
+ proxy for the whole machine (the system unit oxihead.service, with a user of
+ its own and an nftables redirect of TCP 443), nothing needs a setting, but
+ every HTTPS connection of the machine goes through it, so nothing is enabled
+ or started by the installation: that is for the administrator to do.
+ .
+ libnss3-tools (certutil) is how Chrome and Edge are told to trust the
+ certificate authority.

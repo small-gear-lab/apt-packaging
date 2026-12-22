@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+
+#DEBHELPER#
+
+# After an upgrade, restart the transparent proxy, but only when it is running: the debhelper snippets are told not to touch it (rules: --no-start,
+# --no-stop-on-upgrade), because a plain restart would also start a service that nobody enabled, and it takes every HTTPS connection of the machine.
+if [ "$1" = configure ] && [ -n "${2:-}" ] && [ -d /run/systemd/system ]; then
+	if systemctl --quiet is-active oxihead.service; then
+		deb-systemd-invoke restart oxihead.service >/dev/null || true
+	fi
+fi
+
+exit 0
