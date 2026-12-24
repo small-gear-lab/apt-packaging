@@ -1,3 +1,12 @@
+git (1:2.98.0-1~smallgearlab26.10.1) stonking; urgency=medium
+
+  * Upstream 2.98.0 (tag v2.98.0 of git/git).
+    Still no patches: the one of Ubuntu's 1:2.55.0-1ubuntu1.1 (credentials stripped from curl's effective URL) is in 2.98.0
+    (it applies backwards), and so are the fixes of the earlier security problems (checked against the source).
+  * debian/copyright of Ubuntu's 1:2.55.0-1ubuntu1.1.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Thu, 24 Dec 2026 13:00:00 +0900
+
 git (1:2.56.1-1~smallgearlab26.04.1) resolute; urgency=medium
 
   * Upstream 2.56.1 (tag v2.56.1 of git/git), instead of the package of the git-core PPA (a PPA is disabled by a release upgrade).

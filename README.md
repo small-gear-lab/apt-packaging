@@ -76,7 +76,7 @@ Packages built here:
 - `sgl-clamav-scan`: the weekly and dependency-cache ClamAV scans and their timers, with the Chatwork report (`docs/sgl-clamav-scan.md`)
 - `ffmpeg` 9.1 (with libfdk-aac, libvvenc, libvmaf, libklvanc) and its libraries, and `obs-studio` 33.0.3 (browser source, AJA): built from the upstream sources with the packaging
   of the ubuntuhandbook1 and OBS PPAs, which they replace (`docs/ffmpeg-build.md`, `docs/obs-studio-build.md`)
-- `git` 2.56.1 (all its packages) and `mainline` 1.4.15: built from the tags, replacing the packages of the `git-core` and `cappelikan` PPAs (`docs/git-build.md`,
+- `git` 2.98.0 (all its packages) and `mainline` 1.4.15: built from the tags, replacing the packages of the `git-core` and `cappelikan` PPAs (`docs/git-build.md`,
   `docs/mainline-build.md`)
 - `rbw` 1.15.0: the Bitwarden command line client, built from the tag (the signing of this repository uses it, and it has to follow the
   Bitwarden API; `docs/rbw-build.md`)

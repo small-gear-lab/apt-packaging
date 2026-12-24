@@ -1,13 +1,13 @@
 #!/bin/bash
-# Build the git deb from a tag of https://github.com/git/git (the tags are v<version>, e.g. v2.56.1). Suite: resolute.
+# Build the git deb from a tag of https://github.com/git/git (the tags are v<version>, e.g. v2.98.0). Suite: stonking.
 #
 # Usage: build.sh [--no-clean] [version]
-#        build.sh                 ->  builds 2.56.1 with the debian/ in this directory
+#        build.sh                 ->  builds 2.98.0 with the debian/ in this directory
 #        build.sh --no-clean      ->  keeps the work tree
 #
-# The debian/ of this directory is the one of Ubuntu's git (1:2.53.0-1ubuntu1.2) without its patches, put on the new upstream version.
-# The patches of Ubuntu are fixes of security problems that the new upstream contains; check this again against the next version
-# (the patches are in the source package of Ubuntu: apt-get source git) before building a version that is not 2.56.x.
+# The debian/ of this directory is the one of Ubuntu's git (1:2.55.0-1ubuntu1.1) without its patches, put on the new upstream version.
+# The patches of Ubuntu are fixes that the new upstream contains; check this again against the next version
+# (the patches are in the source package of Ubuntu: apt-get source git) before building a version that is not 2.98.x.
 # Tests are not run (DEB_BUILD_OPTIONS=nocheck): they need a long time and a lot of tools; the binaries are tried by hand.
 #
 # What it does:
@@ -28,7 +28,7 @@ for a in "$@"; do
     if [ "$a" = --no-clean ]; then noclean=1; else args+=("$a"); fi
 done
 set -- ${args[@]+"${args[@]}"}
-version=${1:-2.56.1}
+version=${1:-2.98.0}
 repo=git/git
 dl=${XDG_CACHE_HOME:-$HOME/.cache}/git-dl/dl
 root=${XDG_CACHE_HOME:-$HOME/.cache}/git-dl/build
