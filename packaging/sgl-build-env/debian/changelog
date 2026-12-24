@@ -1,3 +1,9 @@
+sgl-build-env (1.0~smallgearlab26.10.2) stonking; urgency=medium
+
+  * sgl-build-env-kernel: add gcc-16 (DKMS modules for the mainline kernels of stonking).
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Thu, 24 Dec 2026 12:00:00 +0900
+
 sgl-build-env (1.0~smallgearlab26.04.6) resolute; urgency=medium
 
   * sgl-build-env-unclassified: drop the 18 development packages that `apt-get build-dep mutter` brought (2026-11-30); the patches for mutter are not kept any more.
