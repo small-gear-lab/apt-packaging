@@ -1,3 +1,12 @@
+ripgsed (0.2.2-1~smallgearlab26.10.3) stonking; urgency=medium
+
+  * A second package, grep, takes the place of GNU grep under its name, with
+    an epoch (5:), so that apt upgrades to it and nothing Essential is removed.
+    /usr/bin/grep is a link to ripgsed; egrep, fgrep and rgrep call it. The
+    alternative for grep at /usr/local/bin is gone; the one for sed stays.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Fri, 25 Dec 2026 11:10:00 +0900
+
 ripgsed (0.2.2-1~smallgearlab26.04.2) resolute; urgency=medium
 
   * The crates come from the packages sgl-crate-* (build.sh fetch, crates, build): the build needs no network. The program is the same.

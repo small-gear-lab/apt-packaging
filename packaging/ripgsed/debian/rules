@@ -17,5 +17,17 @@ override_dh_auto_clean:
 
 override_dh_auto_install:
 	install -D -m 0755 target/release/ripgsed debian/ripgsed/usr/bin/ripgsed
+	install -d debian/grep/usr/bin
+	ln -s ripgsed debian/grep/usr/bin/grep
+	printf '#!/bin/sh\nexec grep -E "$$@"\n' > debian/grep/usr/bin/egrep
+	printf '#!/bin/sh\nexec grep -F "$$@"\n' > debian/grep/usr/bin/fgrep
+	printf '#!/bin/sh\nexec grep -r "$$@"\n' > debian/grep/usr/bin/rgrep
+	chmod 0755 debian/grep/usr/bin/egrep debian/grep/usr/bin/fgrep debian/grep/usr/bin/rgrep
+
+# grep has an epoch, to be above the grep of Ubuntu; it needs the ripgsed of the same build.
+include /usr/share/dpkg/pkg-info.mk
+override_dh_gencontrol:
+	dh_gencontrol -pripgsed
+	dh_gencontrol -pgrep -- -v5:$(DEB_VERSION) -Vripgsed:Version=$(DEB_VERSION)
 
 override_dh_dwz:

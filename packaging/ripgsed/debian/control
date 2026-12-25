@@ -17,7 +17,19 @@ Description: GNU sed 4.9 compatible stream editor and grep, in Rust
  several threads. The same program is also a grep: it works as one when it is
  started under the name grep (or as ripgsed --grep).
  .
- The package installs /usr/bin/ripgsed and registers it as an alternative for
- sed and for grep at /usr/local/bin (which precedes /usr/bin in PATH); the
- sed and grep of Ubuntu in /usr/bin are not touched, and
- `update-alternatives --set sed /usr/bin/sed` (or --auto) switches back.
+ This package registers it as an alternative for sed at /usr/local/bin;
+ Ubuntu's /usr/bin/sed is not touched. The package grep built from the same
+ source takes the place of GNU grep.
+
+Package: grep
+Architecture: any
+Essential: yes
+Pre-Depends: ripgsed (= ${ripgsed:Version})
+Depends: ${misc:Depends}
+Conflicts: rgrep
+Replaces: rgrep
+Provides: rgrep
+Description: grep, egrep, fgrep and rgrep, done by ripgsed
+ Takes the place of GNU grep under the same package name: /usr/bin/grep is a
+ link to ripgsed, which works as grep when it is started under that name. The
+ version has an epoch so that it stays above the grep of Ubuntu.

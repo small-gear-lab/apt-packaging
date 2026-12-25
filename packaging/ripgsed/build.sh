@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build the ripgsed deb from a tag of https://github.com/small-gear-lab/ripgsed. Suite: resolute.
+# Build the ripgsed deb from a tag of https://github.com/small-gear-lab/ripgsed. Suite: stonking.
 #
 #   build.sh fetch [version]     download the tag tarball, check it against the tag, then `cargo vendor` every crate (needs the network)
 #   build.sh crates [version]    (on the host) make the packages sgl-crate-* of the crates of Cargo.lock, register those that <codename>-crates has not, list them for `build`

@@ -1,11 +1,11 @@
 #!/bin/sh
 set -e
-# sed and grep at /usr/local/bin, which precedes /usr/bin in PATH: Ubuntu's own are not touched. The program looks at the name it is
-# started under (a symlink keeps it), so /usr/local/bin/grep -> /etc/alternatives/grep -> /usr/bin/ripgsed works as a grep.
+# sed at /usr/local/bin, which precedes /usr/bin in PATH: Ubuntu's own is not touched. grep is the package's own /usr/bin/grep
+# (GNU grep is removed by Conflicts), so the alternative that earlier versions registered for it goes away.
 case "$1" in
 configure)
     update-alternatives --install /usr/local/bin/sed sed /usr/bin/ripgsed 50
-    update-alternatives --install /usr/local/bin/grep grep /usr/bin/ripgsed 50
+    update-alternatives --remove-all grep 2>/dev/null || true
     ;;
 esac
 #DEBHELPER#

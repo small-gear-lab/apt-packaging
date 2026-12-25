@@ -3,7 +3,6 @@ set -e
 case "$1" in
 remove|deconfigure)
     update-alternatives --remove sed /usr/bin/ripgsed
-    update-alternatives --remove grep /usr/bin/ripgsed
     ;;
 esac
 #DEBHELPER#
