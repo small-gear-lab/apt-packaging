@@ -1,3 +1,13 @@
+ripgsed (0.2.3-1~smallgearlab26.10.1) stonking; urgency=medium
+
+  * Upstream 0.2.3: -i keeps the ownership, permissions and ACL as GNU sed does.
+  * A third package, sed, takes the place of GNU sed under its name, with an
+    epoch (5:). The alternative for sed at /usr/local/bin is gone.
+  * /usr/bin/sed and /usr/bin/grep are copies of the program, not links to
+    /usr/bin/ripgsed, which AppArmor profiles that allow sed or grep would deny.
+
+ -- small-gear-lab <289302950+marie-222@users.noreply.github.com>  Fri, 25 Dec 2026 12:20:00 +0900
+
 ripgsed (0.2.2-1~smallgearlab26.10.3) stonking; urgency=medium
 
   * A second package, grep, takes the place of GNU grep under its name, with

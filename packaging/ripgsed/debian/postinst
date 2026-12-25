@@ -1,10 +1,10 @@
 #!/bin/sh
 set -e
-# sed at /usr/local/bin, which precedes /usr/bin in PATH: Ubuntu's own is not touched. grep is the package's own /usr/bin/grep
-# (GNU grep is removed by Conflicts), so the alternative that earlier versions registered for it goes away.
+# sed and grep are the files /usr/bin/sed and /usr/bin/grep of the packages of those names, so the alternatives that earlier
+# versions registered at /usr/local/bin go away.
 case "$1" in
 configure)
-    update-alternatives --install /usr/local/bin/sed sed /usr/bin/ripgsed 50
+    update-alternatives --remove-all sed 2>/dev/null || true
     update-alternatives --remove-all grep 2>/dev/null || true
     ;;
 esac

@@ -1,9 +1,0 @@
-#!/bin/sh
-set -e
-case "$1" in
-remove|deconfigure)
-    update-alternatives --remove sed /usr/bin/ripgsed
-    ;;
-esac
-#DEBHELPER#
-exit 0
