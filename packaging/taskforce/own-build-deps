@@ -1,0 +1,3 @@
+# Which packages of ours must be built, registered and installed BEFORE this one can be built (docs/README.md, "Dependencies between our own packages").
+# Built with the Rust of Ubuntu (cargo, rustc) and the crates locked by the Cargo.lock of the source.
+taskforce: none

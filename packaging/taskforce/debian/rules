@@ -1,0 +1,31 @@
+#!/usr/bin/make -f
+# The crates come from the packages sgl-crate-* (build.sh sets CARGO_NET_OFFLINE and .cargo/config.toml), or, without them, from crates.io as locked by Cargo.lock.
+export CARGO_HOME ?= $(HOME)/.cargo
+export CARGO_TERM_COLOR = never
+
+# The commit of the tag that build.sh builds. build.rs asks git, and the tarball has no .git.
+COMMIT = cef0779
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+	grep -q '"unknown"' build.rs
+	sed -i 's/"unknown"/"$(COMMIT)"/' build.rs
+	cargo build --release --locked --bin taskforce
+
+override_dh_auto_test:
+
+override_dh_auto_clean:
+
+# No systemd unit: each user keeps their own in ~/.config/systemd/user.
+# The catalogs and the example plugins are not searched in /usr/share: a user links them into ~/.config/taskforce (README.Debian).
+override_dh_auto_install:
+	install -D -m 0755 target/release/taskforce debian/taskforce/usr/bin/taskforce
+	install -D -m 0644 locale/ja/LC_MESSAGES/taskforce.mo debian/taskforce/usr/share/taskforce/locale/ja/LC_MESSAGES/taskforce.mo
+	install -d debian/taskforce/usr/share/taskforce/plugins
+	cp -r --no-preserve=mode,ownership examples/plugins/. debian/taskforce/usr/share/taskforce/plugins/
+
+override_dh_dwz:

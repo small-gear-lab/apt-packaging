@@ -1,0 +1,19 @@
+Source: taskforce
+Section: utils
+Priority: optional
+Maintainer: small-gear-lab <289302950+marie-222@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), cargo, rustc, ca-certificates, pkgconf
+Standards-Version: 4.7.0
+Homepage: https://github.com/small-gear-lab/taskforce
+Rules-Requires-Root: no
+
+Package: taskforce
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: task manager with a command line and a local web UI
+ Tasks are kept in SQLite or PostgreSQL, handled from the command line and
+ shown by a local web server (`taskforce serve`). Plugin manifests add fields
+ and their place in the UI.
+ .
+ No systemd unit is shipped. The Japanese catalog and the example plugins are
+ under /usr/share/taskforce, to be linked into ~/.config/taskforce.

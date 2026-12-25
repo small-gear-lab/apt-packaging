@@ -1,0 +1,8 @@
+taskforce looks for its catalogs and plugins in ~/.config/taskforce, not in
+/usr/share. To use the ones of the package, link them:
+
+  ln -sfn /usr/share/taskforce/locale ~/.config/taskforce/locale
+  ln -sfn /usr/share/taskforce/plugins/<id> ~/.config/taskforce/plugins/<id>
+
+No systemd unit is shipped. A unit of your own in ~/.config/systemd/user runs
+`/usr/bin/taskforce serve`.
